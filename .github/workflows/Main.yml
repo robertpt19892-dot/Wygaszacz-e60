@@ -155,6 +155,10 @@ jobs:
               listOf("Prawa: 3D", "Prawa: Zwykła", "Prawa: Brak").forEachIndexed { idx, txt -> rStyleRow.addView(Button(ctx).apply { text = txt; textSize = 11f; setOnClickListener { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() } }) }
               box.addView(rStyleRow)
               box.addView(SeekBar(ctx).apply { max = 350; progress = prefs.getInt("free_size", 230); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("free_size", p.coerceAtLeast(110)).apply(); onRefresh() }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
+              scroll.addView(box)
+              bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
           EOF
           
       - name: Step 4 Manager
