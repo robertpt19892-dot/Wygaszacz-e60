@@ -279,6 +279,7 @@ jobs:
                           MotionEvent.ACTION_MOVE -> { view.x = (ev.rawX + dX).coerceIn(minX, (rootLayout.width - view.width).toFloat().coerceAtLeast(minX)); view.y = (ev.rawY + dY).coerceIn(0f, (rootLayout.height - view.height).toFloat().coerceAtLeast(0f)) }
                           MotionEvent.ACTION_UP -> prefs.edit().putFloat(keyX, view.x).putFloat(keyY, view.y).apply()
                       }; true
+                    }
                   }
                                 fun applySettings() {
                   updateBackgroundPhoto(); gNm.setMaxValue(prefs.getInt("max_nm", 400).toFloat()); gKm.setMaxValue(prefs.getInt("max_km", 200).toFloat())
