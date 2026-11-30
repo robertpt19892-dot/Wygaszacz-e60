@@ -307,6 +307,7 @@ jobs:
                   }
                   leftResizeHandle.visibility = if (editMode) View.VISIBLE else View.GONE; leftResizeHandle.layoutParams = FrameLayout.LayoutParams(16, -1, Gravity.START).apply { leftMargin = leftW - 8 }
                   rightResizeHandle.visibility = if (editMode && rightFrameMode) View.VISIBLE else View.GONE; rightResizeHandle.layoutParams = FrameLayout.LayoutParams(16, -1, Gravity.END).apply { rightMargin = rightW - 8 }
+                   }
               }
 
               private fun buildFrameDrawable(style: Int): GradientDrawable? = when (style) {
