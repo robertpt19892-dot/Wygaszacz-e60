@@ -313,7 +313,7 @@ jobs:
                   1 -> GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#CC162033"), Color.parseColor("#D9090D16"))).apply { setStroke(3, Color.parseColor("#5538BDF8")); cornerRadius = 24f }
                   2 -> GradientDrawable().apply { setColor(Color.parseColor("#B30B0F19")); setStroke(2, Color.parseColor("#475569")); cornerRadius = 16f }
                   else -> null
-              }
+               }
           }
           EOF
       - name: Step 5 MainActivity
