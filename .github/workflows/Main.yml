@@ -266,7 +266,7 @@ jobs:
               private fun createResizeHandle(onDrag: (Float) -> Unit) = View(ctx).apply {
                   setBackgroundColor(Color.parseColor("#AA38BDF8")); var lastX = 0f
                   setOnTouchListener { _, ev -> if (!editMode) return@setOnTouchListener false; when (ev.action) { MotionEvent.ACTION_DOWN -> lastX = ev.rawX; MotionEvent.ACTION_MOVE -> { onDrag(ev.rawX - lastX); lastX = ev.rawX } }; true }
-                }
+                  }
               }
 
               @SuppressLint("ClickableViewAccessibility")
