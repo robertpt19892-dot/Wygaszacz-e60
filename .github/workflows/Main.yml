@@ -289,7 +289,298 @@ jobs:
               return bg
           }
           EOF
-          
+
+      - name: Step 3b iDriveMedia
+        run: |
+          cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/IDriveFeatures.kt
+          package com.example.bmwe60cockpit
+          import android.annotation.SuppressLint
+          import android.bluetooth.BluetoothAdapter
+          import android.content.Context
+          import android.content.Intent
+          import android.content.SharedPreferences
+          import android.graphics.*
+          import android.media.MediaPlayer
+          import android.net.Uri
+          import android.os.Handler
+          import android.os.Looper
+          import android.provider.CallLog
+          import android.provider.ContactsContract
+          import android.provider.MediaStore
+          import android.provider.Settings
+          import android.view.*
+          import android.widget.*
+          import kotlin.math.abs
+
+          class BmwIDriveCrossView(c: Context, private val onAction: (Int) -> Unit) : View(c) {
+              private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+              private var activeDir = -1
+              private var downX = 0f; private var downY = 0f
+
+              override fun onDraw(cv: Canvas) {
+                  val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 8f
+                  if (r <= 20f) return
+                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#CC080C14")
+                  cv.drawCircle(cx, cy, r, p)
+                  p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.parseColor("#38BDF8")
+                  cv.drawCircle(cx, cy, r, p)
+
+                  val dirs = listOf(Triple(0, "▲", "TEL / BT"), Triple(1, "▶", "NAVI"), Triple(2, "◀", "MUZYKA"), Triple(3, "●", "ZEGARY"))
+                  dirs.forEach { (id, arrow, lbl) ->
+                      val isAct = activeDir == id
+                      p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
+                      p.color = if (isAct) Color.parseColor("#E21B22") else Color.WHITE
+                      when (id) {
+                          0 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx, cy - r * 0.62f, p); p.textSize = r * 0.11f; cv.drawText(lbl, cx, cy - r * 0.44f, p) }
+                          1 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx + r * 0.66f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx + r * 0.56f, cy + r * 0.24f, p) }
+                          2 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx - r * 0.66f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx - r * 0.54f, cy + r * 0.24f, p) }
+                          3 -> {
+                              p.color = if (isAct) Color.parseColor("#E21B22") else Color.parseColor("#1E293B")
+                              cv.drawCircle(cx, cy, r * 0.25f, p)
+                              p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = Color.parseColor("#94A3B8")
+                              cv.drawCircle(cx, cy, r * 0.25f, p)
+                              p.style = Paint.Style.FILL; p.color = Color.WHITE; p.textSize = r * 0.10f
+                              cv.drawText(lbl, cx, cy + 5f, p)
+                          }
+                      }
+                  }
+              }
+
+              @SuppressLint("ClickableViewAccessibility")
+              override fun onTouchEvent(ev: MotionEvent): Boolean {
+                  val cx = width / 2f; val cy = height / 2f
+                  when (ev.action) {
+                      MotionEvent.ACTION_DOWN -> {
+                          downX = ev.x; downY = ev.y
+                          activeDir = detectDir(ev.x - cx, ev.y - cy, cx * 0.35f)
+                          invalidate(); return true
+                      }
+                      MotionEvent.ACTION_MOVE -> {
+                          val dx = ev.x - downX; val dy = ev.y - downY
+                          if (abs(dx) > 24 || abs(dy) > 24) {
+                              activeDir = if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3)
+                              invalidate()
+                          }
+                          return true
+                      }
+                      MotionEvent.ACTION_UP -> {
+                          val dir = activeDir; activeDir = -1; invalidate()
+                          if (dir in 0..3) onAction(dir)
+                          return true
+                      }
+                      MotionEvent.ACTION_CANCEL -> { activeDir = -1; invalidate(); return true }
+                  }
+                  return super.onTouchEvent(ev)
+              }
+
+              private fun detectDir(dx: Float, dy: Float, centerR: Float): Int {
+                  if (abs(dx) < centerR && abs(dy) < centerR) return 3
+                  return if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3)
+              }
+          }
+
+          fun launchConfiguredNavi(ctx: Context, prefs: SharedPreferences, onPickNavi: () -> Unit) {
+              val pkg = prefs.getString("navi_pkg", "") ?: ""
+              if (pkg.isNotEmpty()) {
+                  ctx.packageManager.getLaunchIntentForPackage(pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let {
+                      ctx.startActivity(it); return
+                  }
+              }
+              onPickNavi()
+          }
+
+          fun buildNaviPickerOverlay(ctx: Context, prefs: SharedPreferences, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              val scroll = ScrollView(ctx)
+              val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = "WYBIERZ PROGRAM NAWIGACJI (▶ PRAWO)"; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              box.addView(top)
+
+              val pm = ctx.packageManager
+              val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0)
+                  .sortedBy { it.loadLabel(pm).toString() }
+              apps.forEach { info ->
+                  val appName = info.loadLabel(pm).toString()
+                  val pkgName = info.activityInfo.packageName
+                  if (pkgName != ctx.packageName) {
+                      box.addView(make3dButton(ctx, appName, "#1E293B", "#0F172A", "#38BDF8") {
+                          prefs.edit().putString("navi_pkg", pkgName).apply()
+                          Toast.makeText(ctx, "Nawigacja: " + appName, Toast.LENGTH_SHORT).show()
+                          onClose()
+                          pm.getLaunchIntentForPackage(pkgName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
+                      })
+                  }
+              }
+              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
+
+          fun buildPhoneBluetoothOverlay(ctx: Context, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              val scroll = ScrollView(ctx)
+              val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
+
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = "TELEFON I BLUETOOTH BMW E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              box.addView(top)
+
+              val row1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              row1.addView(make3dButton(ctx, "KLAWIATURA / TELEFON", "#10B981", "#047857", "#6EE7B7") {
+                  try { ctx.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              row1.addView(make3dButton(ctx, "KONTAKTY", "#2563EB", "#1E3A8A", "#60A5FA") {
+                  try { ctx.startActivity(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(row1)
+
+              val row2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              row2.addView(make3dButton(ctx, "HISTORIA POŁĄCZEŃ", "#1E293B", "#0F172A", "#38BDF8") {
+                  try { ctx.startActivity(Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              row2.addView(make3dButton(ctx, "USTAWIENIA BLUETOOTH", "#0284C7", "#0369A1", "#38BDF8") {
+                  try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(row2)
+              box.addView(make3dButton(ctx, "USTAWIENIA DŹWIĘKU I POŁĄCZEŃ ANDROID", "#334155", "#0F172A", "#64748B") {
+                  try { ctx.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              })
+
+              box.addView(TextView(ctx).apply { text = "\nSPAROWANE URZĄDZENIA BLUETOOTH:"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              try {
+                  @Suppress("DEPRECATION")
+                  val bt = BluetoothAdapter.getDefaultAdapter()
+                  if (bt == null) {
+                      box.addView(TextView(ctx).apply { text = "Brak modułu Bluetooth"; setTextColor(Color.GRAY) })
+                  } else {
+                      box.addView(make3dButton(ctx, if (bt.isEnabled) "BLUETOOTH: WŁĄCZONY (Kliknij aby ustawić)" else "BLUETOOTH: WYŁĄCZONY (Włącz w ustawieniach)", if (bt.isEnabled) "#10B981" else "#E21B22", "#0F172A", "#38BDF8") {
+                          try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                      })
+                      @SuppressLint("MissingPermission")
+                      val paired = bt.bondedDevices
+                      if (paired.isNullOrEmpty()) {
+                          box.addView(TextView(ctx).apply { text = "Brak sparowanych telefonów / urządzeń audio."; setTextColor(Color.LTGRAY) })
+                      } else {
+                          paired.forEach { dev ->
+                              @SuppressLint("MissingPermission")
+                              val name = dev.name ?: dev.address
+                              box.addView(make3dButton(ctx, "📱 " + name + " (" + dev.address + ")", "#1E293B", "#0F172A", "#475569") {
+                                  try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                              })
+                          }
+                      }
+                  }
+              } catch (_: Exception) {
+                  box.addView(TextView(ctx).apply { text = "Nadaj uprawnienie Bluetooth w ustawieniach Androida."; setTextColor(Color.LTGRAY) })
+              }
+
+              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
+
+          class E60MusicEngine(private val ctx: Context) {
+              data class Track(val title: String, val artist: String, val uri: Uri)
+              val tracks = mutableListOf<Track>()
+              private var player: MediaPlayer? = null
+              var currentIdx = -1
+              var isPlaying = false
+
+              fun scanTracks() {
+                  tracks.clear()
+                  try {
+                      val proj = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST)
+                      ctx.contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj, MediaStore.Audio.Media.IS_MUSIC + "!= 0", null, MediaStore.Audio.Media.TITLE + " ASC")?.use { c ->
+                          val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                          val tCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                          val aCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                          while (c.moveToNext()) {
+                              val id = c.getLong(idCol)
+                              val uri = Uri.withAppendedPath(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id.toString())
+                              tracks.add(Track(c.getString(tCol) ?: "Utwór", c.getString(aCol) ?: "Nieznany", uri))
+                          }
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              fun playIndex(idx: Int, onUpdate: () -> Unit) {
+                  if (tracks.isEmpty() || idx !in tracks.indices) return
+                  currentIdx = idx
+                  try {
+                      player?.release()
+                      player = MediaPlayer().apply { setDataSource(ctx, tracks[idx].uri); prepare(); start(); setOnCompletionListener { next(onUpdate) } }
+                      isPlaying = true; onUpdate()
+                  } catch (_: Exception) {}
+              }
+
+              fun togglePlay(onUpdate: () -> Unit) {
+                  val p = player
+                  if (p == null && tracks.isNotEmpty()) { playIndex(0, onUpdate); return }
+                  if (p != null) { if (p.isPlaying) { p.pause(); isPlaying = false } else { p.start(); isPlaying = true }; onUpdate() }
+              }
+
+              fun next(onUpdate: () -> Unit) { if (tracks.isNotEmpty()) playIndex((currentIdx + 1) % tracks.size, onUpdate) }
+              fun prev(onUpdate: () -> Unit) { if (tracks.isNotEmpty()) playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, onUpdate) }
+              fun getPosition(): Int = try { player?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+              fun getDuration(): Int = try { player?.duration ?: 1 } catch (_: Exception) { 1 }
+              fun seekTo(ms: Int) { try { player?.seekTo(ms) } catch (_: Exception) {} }
+              fun release() { try { player?.release() } catch (_: Exception) {}; player = null }
+          }
+
+          fun buildMusicPlayerOverlay(ctx: Context, engine: E60MusicEngine, onPickAudioFile: () -> Unit, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              val mainBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 28, 40, 28) }
+
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = "ODTWARZACZ MUZYKI BMW E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "OTWÓRZ PLIK", "#1E50A2", "#1E3A8A", "#60A5FA") { onPickAudioFile() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 10 } })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              mainBox.addView(top)
+
+              val tvTitle = TextView(ctx).apply { text = "Wybierz utwór z listy"; setTextColor(Color.parseColor("#38BDF8")); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 14, 0, 4) }
+              val tvArtist = TextView(ctx).apply { text = ""; setTextColor(Color.LTGRAY); textSize = 13f }
+              mainBox.addView(tvTitle); mainBox.addView(tvArtist)
+
+              val seek = SeekBar(ctx).apply { max = 1000; setPadding(0, 14, 0, 14) }
+              seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                  override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) engine.seekTo((engine.getDuration() * (p / 1000f)).toInt()) }
+                  override fun onStartTrackingTouch(s: SeekBar?) {}
+                  override fun onStopTrackingTouch(s: SeekBar?) {}
+              })
+              mainBox.addView(seek)
+
+              lateinit var btnPlay: Button
+              val refreshUi = {
+                  if (engine.currentIdx in engine.tracks.indices) { tvTitle.text = engine.tracks[engine.currentIdx].title; tvArtist.text = engine.tracks[engine.currentIdx].artist }
+                  btnPlay.text = if (engine.isPlaying) "⏸ PAUZA" else "▶ GRAJ"
+              }
+
+              val ctrlRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+              ctrlRow.addView(make3dButton(ctx, "⏮ POPRZEDNI", "#1E293B", "#0F172A", "#38BDF8") { engine.prev(refreshUi) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 10 } })
+              btnPlay = make3dButton(ctx, "▶ GRAJ", "#E21B22", "#991B1B", "#FCA5A5") { engine.togglePlay(refreshUi) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 10 } }
+              ctrlRow.addView(btnPlay)
+              ctrlRow.addView(make3dButton(ctx, "NASTĘPNY ⏭", "#1E293B", "#0F172A", "#38BDF8") { engine.next(refreshUi) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              mainBox.addView(ctrlRow)
+
+              if (engine.tracks.isEmpty()) engine.scanTracks(); refreshUi()
+
+              val h = Handler(Looper.getMainLooper())
+              val tick = object : Runnable { override fun run() { if (bg.parent != null) { val dur = engine.getDuration().coerceAtLeast(1); seek.progress = ((engine.getPosition().toFloat() / dur) * 1000).toInt(); h.postDelayed(this, 500) } } }
+              h.post(tick)
+
+              val scroll = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
+              val listBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 12, 0, 12) }
+              if (engine.tracks.isEmpty()) {
+                  listBox.addView(TextView(ctx).apply { text = "Brak zeskanowanych utworów MP3/FLAC (kliknij OTWÓRZ PLIK u góry lub nadaj uprawnienie Muzyka i dźwięk w Androidzie)."; setTextColor(Color.GRAY) })
+              } else {
+                  engine.tracks.forEachIndexed { idx, tr -> listBox.addView(make3dButton(ctx, "♪  " + tr.title + " — " + tr.artist, "#0F172A", "#070B14", "#334155") { engine.playIndex(idx, refreshUi) }) }
+              }
+              scroll.addView(listBox); mainBox.addView(scroll); bg.addView(mainBox, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
+          EOF
+
       - name: Step 4 Manager
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt
