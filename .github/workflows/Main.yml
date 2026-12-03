@@ -155,6 +155,13 @@ jobs:
           import android.view.View
           import android.widget.*
 
+          fun makeGaugeStyleDrawable(corner: Float = 26f, accentStroke: String = "#64748B"): GradientDrawable {
+              return GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#24324A"), Color.parseColor("#070A10"), Color.parseColor("#1E293B"))).apply {
+                  cornerRadius = corner
+                  setStroke(4, Color.parseColor(accentStroke))
+              }
+          }
+
           @SuppressLint("ClickableViewAccessibility")
           fun make3dButton(ctx: Context, label: String, topHex: String, botHex: String, strokeHex: String, onClick: () -> Unit): Button {
               return Button(ctx).apply {
@@ -164,9 +171,9 @@ jobs:
                   textSize = 14f
                   elevation = 14f
                   setPadding(24, 22, 24, 22)
-                  background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor(topHex), Color.parseColor(botHex))).apply {
+                  background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor(strokeHex), Color.parseColor("#070A10"), Color.parseColor(topHex))).apply {
                       cornerRadius = 28f
-                      setStroke(3, Color.parseColor(strokeHex))
+                      setStroke(4, Color.parseColor(strokeHex))
                   }
                   layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 8 }
                   setOnTouchListener { v, ev ->
@@ -190,7 +197,7 @@ jobs:
               try { ctx.startActivity(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK }) } catch (_: Exception) {}
           }
 
-          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
+          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
               val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -207,15 +214,27 @@ jobs:
                   try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
               })
 
+              box.addView(TextView(ctx).apply { text = "\nKONFIGURACJA POKRĘTŁA iDRIVE (CAN / HID)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              box.addView(TextView(ctx).apply { text = "Ostatni odebrany sygnał pokrętła: " + lastKeyInfo; setTextColor(Color.LTGRAY); textSize = 12f; setPadding(0, 4, 0, 8) })
+              val idriveModeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              listOf("Tryb 1: D-Pad", "Tryb 2: Lista/Utwory", "Tryb 3: Zamień Góra/Dół").forEachIndexed { idx, txt ->
+                  idriveModeRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") {
+                      prefs.edit().putInt("idrive_knob_mode", idx).apply()
+                      Toast.makeText(ctx, "Tryb pokrętła iDrive: " + txt, Toast.LENGTH_SHORT).show()
+                  }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              }
+              box.addView(idriveModeRow)
+              box.addView(Switch(ctx).apply { text = "Wciśnięcie pokrętła (CENTER) = Play / Pauza"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("idrive_center_play", false); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("idrive_center_play", chk).apply() } })
+
               box.addView(Switch(ctx).apply { text = "Logo BMW 3D przy starcie / zapłonie"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("boot_logo", true); textSize = 15f; setPadding(0, 16, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("boot_logo", chk).apply() } })
-              box.addView(make3dButton(ctx, "POKAŻ ANIMACJĘ STARTOWĄ BMW 3D", "#1E293B", "#0F172A", "#475569") { onClose(); onShowBootSplash() })
+              box.addView(make3dButton(ctx, "POKAŻ ANIMACJĘ STARTOWĄ BMW 3D", "#1E293B", "#0F172A", "#64748B") { onClose(); onShowBootSplash() })
 
               box.addView(Switch(ctx).apply { text = "Autostart po włączeniu radia / zapłonu"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("auto_boot", true); textSize = 15f; setPadding(0, 14, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("auto_boot", chk).apply(); if (chk && Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) { try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } } })
 
               box.addView(TextView(ctx).apply { text = "\nZDJĘCIA TŁA PULPITU (3 STANY ŚWIATEŁ CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               val photoRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               listOf("1: WYŁ", "2: POSTOJOWE", "3: MIJANIA").forEachIndexed { idx, txt ->
-                  photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#38BDF8") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                  photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               }
               box.addView(photoRow)
 
@@ -234,7 +253,6 @@ jobs:
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
           }
-
           fun buildSaverSettingsOverlay(ctx: Context, prefs: SharedPreferences, isDemo: Boolean, onDemoToggle: (Boolean) -> Unit, onPickSaverPhoto: (() -> Unit)?, onOpenPreview: () -> Unit, onRefresh: () -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
@@ -248,6 +266,7 @@ jobs:
               box.addView(make3dButton(ctx, "WYBIERZ ZDJĘCIE TŁA WYGASZACZA", "#2563EB", "#1E3A8A", "#60A5FA") { onPickSaverPhoto?.invoke() })
               box.addView(TextView(ctx).apply { text = "\nJASNOŚĆ WYGASZACZA (10% - 100%)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               box.addView(SeekBar(ctx).apply { max = 90; progress = (prefs.getInt("saver_bright", 100) - 10).coerceIn(0, 90); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("saver_bright", p + 10).apply(); onRefresh() }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
+
               fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply(); onRefresh() } }) }
               box.addView(Switch(ctx).apply { text = "Symulacja jazdy (Test zegarów 3D)"; setTextColor(Color.WHITE); isChecked = isDemo; setOnCheckedChangeListener { _, chk -> onDemoToggle(chk) } })
 
@@ -259,7 +278,7 @@ jobs:
               addSwitch("Znaczek BMW 3D na górze", "show_logo", true); addSwitch("Zegar: Temperatura płynu (ECT)", "show_ect", true); addSwitch("Zegar: Temperatura oleju (EOT)", "show_eot", true); addSwitch("Zegar: Napięcie ładowania (V)", "show_volt", true)
               val lStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               listOf("Ramka 3D", "Zwykła", "Brak ramki").forEachIndexed { idx, txt ->
-                  lStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#38BDF8") { prefs.edit().putInt("left_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                  lStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("left_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               }
               box.addView(lStyleRow)
 
@@ -274,7 +293,7 @@ jobs:
               addSwitch("Umieść Nm i KM w prawej ramce", "right_frame_mode", false)
               val rStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               listOf("Prawa: 3D", "Prawa: Zwykła", "Prawa: Brak").forEachIndexed { idx, txt ->
-                  rStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#38BDF8") { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                  rStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               }
               box.addView(rStyleRow)
 
@@ -299,16 +318,11 @@ jobs:
           import android.content.Intent
           import android.content.SharedPreferences
           import android.graphics.*
-          import android.graphics.drawable.GradientDrawable
           import android.media.MediaPlayer
-          import android.net.Uri
           import android.os.Environment
-          import android.os.Handler
-          import android.os.Looper
           import android.provider.CallLog
           import android.provider.ContactsContract
           import android.provider.Settings
-          import android.text.TextUtils
           import android.view.*
           import android.widget.*
           import java.io.File
@@ -318,33 +332,47 @@ jobs:
               private val p = Paint(Paint.ANTI_ALIAS_FLAG)
               private var activeDir = -1
               private var downX = 0f; private var downY = 0f
+              var saverPaused: Boolean = false
 
               override fun onDraw(cv: Canvas) {
                   val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 10f
                   if (r <= 20f) return
-                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#B8080C14")
-                  cv.drawCircle(cx, cy, r, p)
-                  p.style = Paint.Style.STROKE; p.strokeWidth = 3.5f; p.color = Color.parseColor("#38BDF8")
-                  cv.drawCircle(cx, cy, r, p)
+                  p.style = Paint.Style.FILL; p.setShadowLayer(14f, 0f, 8f, Color.parseColor("#CC000000"))
+                  p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#070A10"), Color.parseColor("#111927"), Color.parseColor("#2A3B54")), floatArrayOf(0.35f, 0.78f, 1f), Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
 
-                  val dirs = listOf(Triple(0, "▲", "TEL / BT"), Triple(1, "▶", "NAVI"), Triple(2, "◀", "MUZYKA"), Triple(3, "●", "ZEGARY"))
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.06f
+                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r * 0.96f, p); p.shader = null
+
+                  val dirs = listOf(Triple(0, "▲", "TEL / BT"), Triple(1, "▶", "NAVI"), Triple(2, "◀", "MUZYKA"))
                   dirs.forEach { (id, arrow, lbl) ->
                       val isAct = activeDir == id
                       p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
                       p.color = if (isAct) Color.parseColor("#E21B22") else Color.WHITE
                       when (id) {
-                          0 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx, cy - r * 0.62f, p); p.textSize = r * 0.11f; cv.drawText(lbl, cx, cy - r * 0.44f, p) }
-                          1 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx + r * 0.66f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx + r * 0.56f, cy + r * 0.24f, p) }
-                          2 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx - r * 0.66f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx - r * 0.54f, cy + r * 0.24f, p) }
-                          3 -> {
-                              p.color = if (isAct) Color.parseColor("#E21B22") else Color.parseColor("#1E293B")
-                              cv.drawCircle(cx, cy, r * 0.25f, p)
-                              p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = Color.parseColor("#94A3B8")
-                              cv.drawCircle(cx, cy, r * 0.25f, p)
-                              p.style = Paint.Style.FILL; p.color = Color.WHITE; p.textSize = r * 0.10f
-                              cv.drawText(lbl, cx, cy + 5f, p)
-                          }
+                          0 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx, cy - r * 0.64f, p); p.textSize = r * 0.11f; cv.drawText(lbl, cx, cy - r * 0.46f, p) }
+                          1 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx + r * 0.68f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx + r * 0.58f, cy + r * 0.24f, p) }
+                          2 -> { p.textSize = r * 0.16f; cv.drawText(arrow, cx - r * 0.68f, cy + 6f, p); p.textSize = r * 0.10f; cv.drawText(lbl, cx - r * 0.56f, cy + r * 0.24f, p) }
                       }
+                  }
+
+                  val lr = r * 0.30f
+                  p.style = Paint.Style.FILL; p.setShadowLayer(10f, 0f, 4f, Color.BLACK)
+                  p.shader = LinearGradient(cx - lr, cy - lr, cx + lr, cy + lr, intArrayOf(Color.WHITE, Color.parseColor("#64748B"), Color.parseColor("#E2E8F0")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, lr, p); p.shader = null; p.clearShadowLayer()
+                  p.color = Color.parseColor("#090D16"); cv.drawCircle(cx, cy, lr * 0.89f, p)
+                  val ir = lr * 0.62f; val rc = RectF(cx - ir, cy - ir, cx + ir, cy + ir)
+                  p.color = Color.parseColor("#008AC9"); cv.drawArc(rc, 180f, 90f, true, p); cv.drawArc(rc, 0f, 90f, true, p)
+                  p.color = Color.WHITE; cv.drawArc(rc, 270f, 90f, true, p); cv.drawArc(rc, 90f, 90f, true, p)
+                  p.shader = LinearGradient(cx, cy - lr, cx, cy + lr * 0.2f, Color.parseColor("#55FFFFFF"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, lr * 0.88f, p); p.shader = null
+
+                  if (saverPaused) {
+                      p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.parseColor("#F59E0B")
+                      cv.drawCircle(cx, cy, lr * 1.08f, p)
+                      p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.color = Color.parseColor("#F59E0B"); p.textSize = r * 0.09f
+                      cv.drawText("PAUZA EKR.", cx, cy + r * 0.55f, p)
                   }
               }
 
@@ -352,10 +380,10 @@ jobs:
               override fun onTouchEvent(ev: MotionEvent): Boolean {
                   val cx = width / 2f; val cy = height / 2f
                   when (ev.action) {
-                      MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; activeDir = detectDir(ev.x - cx, ev.y - cy, cx * 0.35f); invalidate(); return true }
+                      MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; activeDir = detectDir(ev.x - cx, ev.y - cy, cx * 0.34f); invalidate(); return true }
                       MotionEvent.ACTION_MOVE -> {
                           val dx = ev.x - downX; val dy = ev.y - downY
-                          if (abs(dx) > 24 || abs(dy) > 24) { activeDir = if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3); invalidate() }
+                          if (abs(dx) > 22 || abs(dy) > 22) { activeDir = if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3); invalidate() }
                           return true
                       }
                       MotionEvent.ACTION_UP -> { val dir = activeDir; activeDir = -1; invalidate(); if (dir in 0..3) onAction(dir); return true }
@@ -377,35 +405,21 @@ jobs:
               override fun onDraw(cv: Canvas) {
                   val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 6f
                   if (r <= 12f) return
-                  p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.parseColor("#AA000000"))
-                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#881E293B"), Color.parseColor("#99090D16")), null, Shader.TileMode.CLAMP)
+                  p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.parseColor("#CC000000"))
+                  p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#66070A10"), Color.parseColor("#99152033"), Color.parseColor("#CC334155")), floatArrayOf(0.3f, 0.75f, 1f), Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
 
-                  p.style = Paint.Style.STROKE; p.strokeWidth = 3f
-                  p.color = if (pressed) Color.parseColor("#E21B22") else Color.parseColor("#AA38BDF8")
-                  cv.drawCircle(cx, cy, r * 0.94f, p)
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.08f
+                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r * 0.94f, p); p.shader = null
+                  if (pressed) { p.color = Color.parseColor("#E21B22"); cv.drawCircle(cx, cy, r * 0.94f, p) }
 
                   p.style = Paint.Style.FILL; p.color = Color.WHITE
                   val s = r * 0.34f
                   when (symbolType) {
-                      0 -> {
-                          cv.drawRect(cx - s * 0.85f, cy - s * 0.65f, cx - s * 0.55f, cy + s * 0.65f, p)
-                          val path = Path().apply { moveTo(cx + s * 0.7f, cy - s * 0.7f); lineTo(cx - s * 0.35f, cy); lineTo(cx + s * 0.7f, cy + s * 0.7f); close() }
-                          cv.drawPath(path, p)
-                      }
-                      1 -> {
-                          val path = Path().apply { moveTo(cx - s * 0.45f, cy - s * 0.75f); lineTo(cx + s * 0.8f, cy); lineTo(cx - s * 0.45f, cy + s * 0.75f); close() }
-                          cv.drawPath(path, p)
-                      }
-                      2 -> {
-                          cv.drawRect(cx - s * 0.6f, cy - s * 0.68f, cx - s * 0.18f, cy + s * 0.68f, p)
-                          cv.drawRect(cx + s * 0.18f, cy - s * 0.68f, cx + s * 0.6f, cy + s * 0.68f, p)
-                      }
-                      3 -> {
-                          cv.drawRect(cx + s * 0.55f, cy - s * 0.65f, cx + s * 0.85f, cy + s * 0.65f, p)
-                          val path = Path().apply { moveTo(cx - s * 0.7f, cy - s * 0.7f); lineTo(cx + s * 0.35f, cy); lineTo(cx - s * 0.7f, cy + s * 0.7f); close() }
-                          cv.drawPath(path, p)
-                      }
+                      0 -> { cv.drawRect(cx - s * 0.85f, cy - s * 0.65f, cx - s * 0.55f, cy + s * 0.65f, p); val path = Path().apply { moveTo(cx + s * 0.7f, cy - s * 0.7f); lineTo(cx - s * 0.35f, cy); lineTo(cx + s * 0.7f, cy + s * 0.7f); close() }; cv.drawPath(path, p) }
+                      1 -> { val path = Path().apply { moveTo(cx - s * 0.45f, cy - s * 0.75f); lineTo(cx + s * 0.8f, cy); lineTo(cx - s * 0.45f, cy + s * 0.75f); close() }; cv.drawPath(path, p) }
+                      3 -> { cv.drawRect(cx + s * 0.55f, cy - s * 0.65f, cx + s * 0.85f, cy + s * 0.65f, p); val path = Path().apply { moveTo(cx - s * 0.7f, cy - s * 0.7f); lineTo(cx + s * 0.35f, cy); lineTo(cx - s * 0.7f, cy + s * 0.7f); close() }; cv.drawPath(path, p) }
                   }
               }
 
@@ -424,75 +438,51 @@ jobs:
               data class Track(val title: String, val path: String)
               val tracks = mutableListOf<Track>()
               private var player: MediaPlayer? = null
-              var currentIdx = -1
-              var isPlaying = false
-              var onStateChanged: (() -> Unit)? = null
+              var currentIdx = -1; var isPlaying = false; var onStateChanged: (() -> Unit)? = null
 
               fun getRootMusicDir(): File {
                   val saved = prefs.getString("music_root_dir", "") ?: ""
                   if (saved.isNotEmpty() && File(saved).exists()) return File(saved)
                   return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
               }
-
               fun listSubfolders(base: File): List<File> {
                   val list = mutableListOf<File>()
-                  if (base.exists() && base.isDirectory) {
-                      list.add(base)
-                      base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) }
-                  }
+                  if (base.exists() && base.isDirectory) { list.add(base); base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) } }
                   return list
               }
-
               fun findUsbRoots(): List<File> {
                   val res = mutableListOf<File>()
-                  File("/storage").listFiles()?.forEach { f ->
-                      if (f.isDirectory && f.canRead() && f.name != "emulated" && f.name != "self") res.add(f)
-                  }
+                  File("/storage").listFiles()?.forEach { f -> if (f.isDirectory && f.canRead() && f.name != "emulated" && f.name != "self") res.add(f) }
                   return res
               }
-
               fun loadFolder(dir: File, autoRestoreTrack: Boolean = false) {
-                  tracks.clear()
-                  prefs.edit().putString("active_playlist_dir", dir.absolutePath).apply()
+                  tracks.clear(); prefs.edit().putString("active_playlist_dir", dir.absolutePath).apply()
                   val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac")
                   if (dir.exists() && dir.isDirectory) {
-                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f ->
-                          tracks.add(Track(f.nameWithoutExtension, f.absolutePath))
-                      }
+                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f -> tracks.add(Track(f.nameWithoutExtension, f.absolutePath)) }
                   }
                   if (autoRestoreTrack && tracks.isNotEmpty()) {
                       val lastPath = prefs.getString("last_track_path", "") ?: ""
                       val idx = tracks.indexOfFirst { it.path == lastPath }
                       currentIdx = if (idx >= 0) idx else 0
-                  } else {
-                      currentIdx = if (tracks.isNotEmpty()) 0 else -1
-                  }
+                  } else currentIdx = if (tracks.isNotEmpty()) 0 else -1
                   onStateChanged?.invoke()
               }
-
               fun restoreLastSession() {
                   val savedDir = prefs.getString("active_playlist_dir", "") ?: ""
                   val dir = if (savedDir.isNotEmpty() && File(savedDir).exists()) File(savedDir) else getRootMusicDir()
                   loadFolder(dir, autoRestoreTrack = true)
               }
-
               fun playIndex(idx: Int, autoStart: Boolean = true) {
                   if (tracks.isEmpty() || idx !in tracks.indices) return
-                  currentIdx = idx
-                  prefs.edit().putString("last_track_path", tracks[idx].path).apply()
-                  try {
-                      player?.release()
-                      player = MediaPlayer().apply { setDataSource(tracks[idx].path); prepare(); if (autoStart) start(); setOnCompletionListener { next() } }
-                      isPlaying = autoStart; onStateChanged?.invoke()
-                  } catch (_: Exception) {}
+                  currentIdx = idx; prefs.edit().putString("last_track_path", tracks[idx].path).apply()
+                  try { player?.release(); player = MediaPlayer().apply { setDataSource(tracks[idx].path); prepare(); if (autoStart) start(); setOnCompletionListener { next() } }; isPlaying = autoStart; onStateChanged?.invoke() } catch (_: Exception) {}
               }
-
               fun togglePlay() {
                   if (tracks.isEmpty()) return
                   if (player == null) { playIndex(if (currentIdx >= 0) currentIdx else 0, true); return }
                   player?.let { p -> if (p.isPlaying) { p.pause(); isPlaying = false } else { p.start(); isPlaying = true }; onStateChanged?.invoke() }
               }
-
               fun next() { if (tracks.isNotEmpty()) playIndex((currentIdx + 1) % tracks.size, true) }
               fun prev() { if (tracks.isNotEmpty()) playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę ☰"
@@ -515,7 +505,7 @@ jobs:
               fun renderDir(dir: File) {
                   curDir = dir; tvPath.text = dir.absolutePath; listBox.removeAllViews()
                   dir.parentFile?.let { par -> if (par.canRead()) listBox.addView(make3dButton(ctx, "⬆  .. (Folder wyżej)", "#334155", "#1E293B", "#64748B") { renderDir(par) }) }
-                  dir.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.forEach { sub -> listBox.addView(make3dButton(ctx, "📁  " + sub.name, "#1E293B", "#0F172A", "#38BDF8") { renderDir(sub) }) }
+                  dir.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.forEach { sub -> listBox.addView(make3dButton(ctx, "📁  " + sub.name, "#1E293B", "#0F172A", "#64748B") { renderDir(sub) }) }
               }
               renderDir(curDir); scroll.addView(listBox); mainBox.addView(scroll); bg.addView(mainBox, FrameLayout.LayoutParams(-1, -1))
               return bg
@@ -538,7 +528,7 @@ jobs:
               pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0).sortedBy { it.loadLabel(pm).toString() }.forEach { info ->
                   val pkgName = info.activityInfo.packageName
                   if (pkgName != ctx.packageName) {
-                      box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#0F172A", "#38BDF8") {
+                      box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#0F172A", "#64748B") {
                           prefs.edit().putString("navi_pkg", pkgName).apply(); onClose()
                           pm.getLaunchIntentForPackage(pkgName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
                       })
@@ -560,7 +550,7 @@ jobs:
               row1.addView(make3dButton(ctx, "KONTAKTY", "#2563EB", "#1E3A8A", "#60A5FA") { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               box.addView(row1)
               val row2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              row2.addView(make3dButton(ctx, "HISTORIA POŁĄCZEŃ", "#1E293B", "#0F172A", "#38BDF8") { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              row2.addView(make3dButton(ctx, "HISTORIA POŁĄCZEŃ", "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               row2.addView(make3dButton(ctx, "USTAWIENIA BLUETOOTH", "#0284C7", "#0369A1", "#38BDF8") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               box.addView(row2)
               box.addView(TextView(ctx).apply { text = "\nSPAROWANE URZĄDZENIA BLUETOOTH:"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
@@ -572,15 +562,14 @@ jobs:
                   devs?.forEach { dev ->
                       @Suppress("MissingPermission")
                       val n = dev.name ?: dev.address
-                      box.addView(make3dButton(ctx, "📱 " + n, "#1E293B", "#0F172A", "#475569") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
+                      box.addView(make3dButton(ctx, "📱 " + n, "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
                   }
-
               } catch (_: Exception) {}
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
           }
           EOF
-
+          
       - name: Step 4 Manager
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt
@@ -616,10 +605,9 @@ jobs:
               private var homePlayerBox: LinearLayout? = null; private var tvMarqueeTitle: TextView? = null
               private var drawerHandleBtn: TextView? = null; private var playlistDrawer: LinearLayout? = null
               private var playlistScroll: ScrollView? = null; private var playlistItemsBox: LinearLayout? = null
-              private var drawerOpen = false
+              private var drawerOpen = false; private var saverPaused = false; var lastKnobKeyInfo = "Brak (obróć lub wciśnij pokrętło)"
               private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
               private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0
-
               private val colorPalette = listOf("#E21B22", "#00A3E0", "#FFFFFF", "#F59E0B", "#10B981", "#A855F7")
 
               private val beepRunnable = object : Runnable {
@@ -645,13 +633,65 @@ jobs:
 
               init {
                   musicEngine.onStateChanged = { refreshPlayerAndPlaylist() }
-                  buildUI()
-                  musicEngine.restoreLastSession()
-                  applySettings()
+                  buildUI(); musicEngine.restoreLastSession(); applySettings()
                   handler.postDelayed(beepRunnable, 3000)
                   if (!isScreensaver) triggerBootSplash()
               }
               fun destroy() { demoMode = false; musicEngine.release(); handler.removeCallbacksAndMessages(null) }
+              fun isSaverPaused(): Boolean = saverPaused
+
+              fun handleHardwareKey(keyCode: Int, event: KeyEvent?): Boolean {
+                  if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
+                  lastKnobKeyInfo = KeyEvent.keyCodeToString(keyCode) + " (" + keyCode + ")"
+                  val mode = prefs.getInt("idrive_knob_mode", 0)
+                  val centerPlay = prefs.getBoolean("idrive_center_play", false)
+                  when (keyCode) {
+                      KeyEvent.KEYCODE_DPAD_UP -> {
+                          if (drawerOpen) { musicEngine.prev(); return true }
+                          if (mode == 2) launchConfiguredNavi(ctx, prefs) { openNaviPicker() } else openPhoneBtOverlay()
+                          return true
+                      }
+                      KeyEvent.KEYCODE_DPAD_DOWN -> {
+                          if (drawerOpen) { musicEngine.next(); return true }
+                          if (mode == 2) openPhoneBtOverlay() else toggleSaverPause()
+                          return true
+                      }
+                      KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                          if (mode == 1) musicEngine.next() else launchConfiguredNavi(ctx, prefs) { openNaviPicker() }
+                          return true
+                      }
+                      KeyEvent.KEYCODE_DPAD_LEFT -> {
+                          if (mode == 1) musicEngine.prev() else togglePlaylistDrawer(!drawerOpen)
+                          return true
+                      }
+                      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                          if (centerPlay) musicEngine.togglePlay() else toggleSaverPause()
+                          return true
+                      }
+                      KeyEvent.KEYCODE_MEDIA_NEXT -> { musicEngine.next(); return true }
+                      KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { musicEngine.prev(); return true }
+                      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { musicEngine.togglePlay(); return true }
+                      KeyEvent.KEYCODE_BACK -> {
+                          if (drawerOpen) { togglePlaylistDrawer(false); return true }
+                          if (previewMode) { previewMode = false; applySettings(); return true }
+                      }
+                  }
+                  return false
+              }
+
+              fun handleRotaryScroll(delta: Float): Boolean {
+                  if (delta == 0f) return false
+                  lastKnobKeyInfo = if (delta > 0) "OBRÓT W PRAWO (+)" else "OBRÓT W LEWO (-)"
+                  if (delta > 0) musicEngine.next() else musicEngine.prev()
+                  return true
+              }
+
+              private fun toggleSaverPause() {
+                  saverPaused = !saverPaused
+                  iDriveView?.saverPaused = saverPaused
+                  iDriveView?.invalidate()
+                  Toast.makeText(ctx, if (saverPaused) "Wygaszacz WSTRZYMANY" else "Wygaszacz AKTYWNY", Toast.LENGTH_SHORT).show()
+              }
 
               fun triggerBootSplash() {
                   if (!prefs.getBoolean("boot_logo", true)) return
@@ -662,9 +702,7 @@ jobs:
                   rootLayout.addView(box, FrameLayout.LayoutParams(-1, -1))
                   splashOverlay = box
                   bigLogo.animate().alpha(1f).scaleX(1.05f).scaleY(1.05f).setDuration(750).start()
-                  handler.postDelayed({
-                      box.animate().alpha(0f).setDuration(600).withEndAction { rootLayout.removeView(box); if (splashOverlay == box) splashOverlay = null }.start()
-                  }, 2100)
+                  handler.postDelayed({ box.animate().alpha(0f).setDuration(600).withEndAction { rootLayout.removeView(box); if (splashOverlay == box) splashOverlay = null }.start() }, 2100)
               }
 
               fun handlePickedUri(slot: Int, uri: Uri) {
@@ -675,20 +713,13 @@ jobs:
                       if (slot in 0..2) lightState = slot
                       updateBackgroundPhoto()
                       Toast.makeText(ctx, "Zapisano tapetę!", Toast.LENGTH_SHORT).show()
-                  } catch (_: Exception) {
-                      Toast.makeText(ctx, "Błąd zapisu tapety", Toast.LENGTH_SHORT).show()
-                  }
+                  } catch (_: Exception) { Toast.makeText(ctx, "Błąd zapisu tapety", Toast.LENGTH_SHORT).show() }
               }
 
               private fun updateBackgroundPhoto() {
                   val showSaver = isScreensaver || previewMode
-                  val target = if (showSaver) {
-                      val sf = File(ctx.filesDir, "e60_saver_bg.jpg")
-                      if (sf.exists()) sf else null
-                  } else {
-                      val f = File(ctx.filesDir, "e60_bg_" + lightState + ".jpg"); val fb = File(ctx.filesDir, "e60_bg_0.jpg")
-                      if (f.exists()) f else if (fb.exists()) fb else null
-                  }
+                  val target = if (showSaver) { val sf = File(ctx.filesDir, "e60_saver_bg.jpg"); if (sf.exists()) sf else null }
+                  else { val f = File(ctx.filesDir, "e60_bg_" + lightState + ".jpg"); val fb = File(ctx.filesDir, "e60_bg_0.jpg"); if (f.exists()) f else if (fb.exists()) fb else null }
                   if (target != null && target.exists()) {
                       val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
                       val bmp = BitmapFactory.decodeFile(target.absolutePath, opts) ?: BitmapFactory.decodeFile(target.absolutePath)
@@ -701,7 +732,6 @@ jobs:
               private fun buildUI() {
                   rootLayout.setBackgroundColor(Color.parseColor("#05070B"))
                   bgImage = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }; rootLayout.addView(bgImage, FrameLayout.LayoutParams(-1, -1))
-
                   saverLayer = FrameLayout(ctx); rootLayout.addView(saverLayer, FrameLayout.LayoutParams(-1, -1))
                   freeLayer = FrameLayout(ctx); saverLayer.addView(freeLayer, FrameLayout.LayoutParams(-1, -1))
 
@@ -725,27 +755,15 @@ jobs:
 
                   if (!isScreensaver) {
                       buildHomePlayerAndDrawer()
-
                       iDriveView = BmwIDriveCrossView(ctx) { dir ->
-                          when (dir) {
-                              0 -> openPhoneBtOverlay()
-                              1 -> launchConfiguredNavi(ctx, prefs) { openNaviPicker() }
-                              2 -> togglePlaylistDrawer(true)
-                              3 -> { previewMode = true; applySettings() }
-                          }
+                          when (dir) { 0 -> openPhoneBtOverlay(); 1 -> launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; 2 -> togglePlaylistDrawer(true); 3 -> toggleSaverPause() }
                       }
-                      rootLayout.addView(iDriveView, FrameLayout.LayoutParams(260, 260, Gravity.BOTTOM or Gravity.END))
+                      rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END))
 
                       val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 40f }
-                      val btnHome = Button(ctx).apply { text = "🏠"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = GradientDrawable().apply { setColor(Color.parseColor("#E60F172A")); setStroke(3, Color.parseColor("#E21B22")); cornerRadius = 45f }; layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { openStockDisplayMenu(ctx) } }
-                      val btnGear = Button(ctx).apply {
-                          text = "⚙"; textSize = 22f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0)
-                          background = GradientDrawable().apply { setColor(Color.parseColor("#E60F172A")); setStroke(3, Color.parseColor("#38BDF8")); cornerRadius = 45f }
-                          layoutParams = LinearLayout.LayoutParams(80, 74)
-                          setOnClickListener { openMainSettings() }
-                      }
-                      btns.addView(btnHome); btns.addView(btnGear)
-                      topBtns = btns
+                      val btnHome = Button(ctx).apply { text = "🏠"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#E21B22"); layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { openStockDisplayMenu(ctx) } }
+                      val btnGear = Button(ctx).apply { text = "⚙"; textSize = 22f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#64748B"); layoutParams = LinearLayout.LayoutParams(80, 74); setOnClickListener { openMainSettings() } }
+                      btns.addView(btnHome); btns.addView(btnGear); topBtns = btns
                       rootLayout.addView(btns, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = 20; rightMargin = 24 })
                       buildPreviewBar()
                   }
@@ -758,25 +776,22 @@ jobs:
                       text = musicEngine.currentTitle(); setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD
                       isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; isSelected = true
                       gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 3f, Color.BLACK)
-                      layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 16 }
+                      layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 }
                   }
                   tvMarqueeTitle = titleTv; pBox.addView(titleTv)
 
                   val btnRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-                  val bPrev = Round3dMediaButton(ctx, 0) { musicEngine.prev() }
-                  val bPlay = Round3dMediaButton(ctx, 1) { musicEngine.togglePlay() }
-                  val bNext = Round3dMediaButton(ctx, 3) { musicEngine.next() }
-                  btnRow.addView(bPrev, LinearLayout.LayoutParams(0, 96, 1f))
-                  btnRow.addView(bPlay, LinearLayout.LayoutParams(0, 96, 1f))
-                  btnRow.addView(bNext, LinearLayout.LayoutParams(0, 96, 1f))
+                  btnRow.addView(Round3dMediaButton(ctx, 0) { musicEngine.prev() }, LinearLayout.LayoutParams(0, 96, 1f))
+                  btnRow.addView(Round3dMediaButton(ctx, 1) { musicEngine.togglePlay() }, LinearLayout.LayoutParams(0, 96, 1f))
+                  btnRow.addView(Round3dMediaButton(ctx, 3) { musicEngine.next() }, LinearLayout.LayoutParams(0, 96, 1f))
                   pBox.addView(btnRow, LinearLayout.LayoutParams(-1, -2))
                   homePlayerBox = pBox
-                  rootLayout.addView(pBox, FrameLayout.LayoutParams(340, 220, Gravity.BOTTOM or Gravity.START))
+                  rootLayout.addView(pBox, FrameLayout.LayoutParams(340, 180, Gravity.BOTTOM or Gravity.START))
 
                   val handle = TextView(ctx).apply {
                       text = "☰"; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-                      background = GradientDrawable().apply {
-                          setColor(Color.parseColor("#880F172A")); setStroke(2, Color.parseColor("#AA38BDF8"))
+                      background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#2A3B54"), Color.parseColor("#070A10"), Color.parseColor("#1E293B"))).apply {
+                          setStroke(3, Color.parseColor("#64748B"))
                           cornerRadii = floatArrayOf(0f, 0f, 24f, 24f, 24f, 24f, 0f, 0f)
                       }
                       setOnClickListener { togglePlaylistDrawer(!drawerOpen) }
@@ -786,36 +801,37 @@ jobs:
 
                   val drawer = LinearLayout(ctx).apply {
                       orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; elevation = 45f; isClickable = true
-                      background = GradientDrawable().apply { setColor(Color.parseColor("#CC080C14")); setStroke(2, Color.parseColor("#38BDF8")) }
+                      background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#E624324A"), Color.parseColor("#F0070A10"), Color.parseColor("#E61E293B"))).apply {
+                          setStroke(4, Color.parseColor("#64748B"))
+                          cornerRadii = floatArrayOf(0f, 0f, 28f, 28f, 28f, 28f, 0f, 0f)
+                      }
                       setPadding(16, 16, 16, 16)
                   }
                   val sc = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, -1, 1f) }
                   val itemsBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-                  sc.addView(itemsBox)
-                  playlistScroll = sc; playlistItemsBox = itemsBox; drawer.addView(sc)
+                  sc.addView(itemsBox); playlistScroll = sc; playlistItemsBox = itemsBox; drawer.addView(sc)
 
                   val sideBtns = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(190, -1).apply { leftMargin = 12 } }
                   sideBtns.addView(make3dButton(ctx, "PLAYLISTA\n(FOLDER)", "#1E50A2", "#1E3A8A", "#60A5FA") { openSubfolderPicker() })
                   sideBtns.addView(make3dButton(ctx, "PENDRIVE\n/ USB", "#10B981", "#047857", "#6EE7B7") { openUsbPicker() })
                   sideBtns.addView(make3dButton(ctx, "◀ UKRYJ", "#334155", "#0F172A", "#94A3B8") { togglePlaylistDrawer(false) })
-                  drawer.addView(sideBtns)
-
-                  playlistDrawer = drawer
+                  drawer.addView(sideBtns); playlistDrawer = drawer
                   rootLayout.addView(drawer, FrameLayout.LayoutParams(520, -1, Gravity.START))
               }
-
               private fun togglePlaylistDrawer(open: Boolean) {
-                  drawerOpen = open
-                  playlistDrawer?.visibility = if (open) View.VISIBLE else View.GONE
-                  if (open) { playlistDrawer?.bringToFront(); refreshPlayerAndPlaylist() }
+                  val dr = playlistDrawer ?: return
+                  val w = (rootLayout.width / 2).coerceAtLeast(320)
+                  if (open && !drawerOpen) {
+                      drawerOpen = true; dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront(); refreshPlayerAndPlaylist()
+                      dr.animate().translationX(0f).setDuration(1000).start()
+                  } else if (!open && drawerOpen) {
+                      drawerOpen = false; dr.animate().translationX(-w.toFloat()).setDuration(1000).withEndAction { if (!drawerOpen) dr.visibility = View.GONE }.start()
+                  }
               }
 
               private fun refreshPlayerAndPlaylist() {
-                  tvMarqueeTitle?.text = musicEngine.currentTitle()
-                  tvMarqueeTitle?.isSelected = true
-                  val box = playlistItemsBox ?: return
-                  box.removeAllViews()
-                  var activeRow: View? = null
+                  tvMarqueeTitle?.text = musicEngine.currentTitle(); tvMarqueeTitle?.isSelected = true
+                  val box = playlistItemsBox ?: return; box.removeAllViews(); var activeRow: View? = null
                   if (musicEngine.tracks.isEmpty()) {
                       box.addView(TextView(ctx).apply { text = "Brak plików audio w folderze.\nWybierz PLAYLISTA lub PENDRIVE po prawej."; setTextColor(Color.LTGRAY); setPadding(12, 24, 12, 12) })
                   } else {
@@ -824,33 +840,19 @@ jobs:
                           val row = TextView(ctx).apply {
                               text = (if (isCur) "▶  " else "♪  ") + tr.title
                               setTextColor(if (isCur) Color.WHITE else Color.parseColor("#CBD5E1"))
-                              textSize = if (isCur) 15f else 13f
-                              typeface = if (isCur) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                              setPadding(16, 16, 16, 16)
-                              background = GradientDrawable().apply {
-                                  setColor(if (isCur) Color.parseColor("#661E50A2") else Color.parseColor("#330F172A"))
-                                  setStroke(if (isCur) 3 else 1, if (isCur) Color.parseColor("#38BDF8") else Color.parseColor("#334155"))
-                                  cornerRadius = 16f
-                              }
+                              textSize = if (isCur) 15f else 13f; typeface = if (isCur) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                              setPadding(16, 16, 16, 16); background = makeGaugeStyleDrawable(16f, if (isCur) "#38BDF8" else "#334155")
                               layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
                               setOnClickListener { musicEngine.playIndex(idx, true) }
                           }
-                          if (isCur) activeRow = row
-                          box.addView(row)
+                          if (isCur) activeRow = row; box.addView(row)
                       }
                   }
-                  activeRow?.let { target ->
-                      playlistScroll?.post {
-                          val scrollH = playlistScroll?.height ?: 0
-                          val y = (target.top - scrollH / 2 + target.height / 2).coerceAtLeast(0)
-                          playlistScroll?.smoothScrollTo(0, y)
-                      }
-                  }
+                  activeRow?.let { target -> playlistScroll?.post { val y = (target.top - (playlistScroll?.height ?: 0) / 2 + target.height / 2).coerceAtLeast(0); playlistScroll?.smoothScrollTo(0, y) } }
               }
 
               private fun openSubfolderPicker() {
-                  val base = musicEngine.getRootMusicDir()
-                  val folders = musicEngine.listSubfolders(base)
+                  val base = musicEngine.getRootMusicDir(); val folders = musicEngine.listSubfolders(base)
                   if (folders.size <= 1) { musicEngine.loadFolder(base, false); return }
                   val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
                   val sc = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -858,57 +860,31 @@ jobs:
                   top.addView(TextView(ctx).apply { text = "WYBIERZ PLAYLISTĘ (FOLDER)"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
                   top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { rootLayout.removeView(bg) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
                   box.addView(top)
-                  folders.forEach { dir ->
-                      box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#38BDF8") { musicEngine.loadFolder(dir, false); rootLayout.removeView(bg) })
-                  }
-                  sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1))
-                  rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
+                  folders.forEach { dir -> box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#64748B") { musicEngine.loadFolder(dir, false); rootLayout.removeView(bg) }) }
+                  sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
               }
 
               private fun openUsbPicker() {
-                  val usbs = musicEngine.findUsbRoots()
-                  val start = if (usbs.isNotEmpty()) usbs.first() else File("/storage")
-                  var ov: View? = null
-                  ov = buildFolderChooserOverlay(ctx, "WYBIERZ FOLDER Z PENDRIVE / USB", start, { dir -> musicEngine.loadFolder(dir, false) }) { ov?.let { rootLayout.removeView(it) } }
+                  val usbs = musicEngine.findUsbRoots(); val start = if (usbs.isNotEmpty()) usbs.first() else File("/storage")
+                  var ov: View? = null; ov = buildFolderChooserOverlay(ctx, "WYBIERZ FOLDER Z PENDRIVE / USB", start, { dir -> musicEngine.loadFolder(dir, false) }) { ov?.let { rootLayout.removeView(it) } }
                   rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
               }
 
               private fun openMainMusicFolderPicker() {
                   var ov: View? = null
                   ov = buildFolderChooserOverlay(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", musicEngine.getRootMusicDir(), { dir ->
-                      prefs.edit().putString("music_root_dir", dir.absolutePath).apply()
-                      musicEngine.loadFolder(dir, false)
-                      Toast.makeText(ctx, "Folder muzyki: " + dir.name, Toast.LENGTH_SHORT).show()
+                      prefs.edit().putString("music_root_dir", dir.absolutePath).apply(); musicEngine.loadFolder(dir, false); Toast.makeText(ctx, "Folder muzyki: " + dir.name, Toast.LENGTH_SHORT).show()
                   }) { ov?.let { rootLayout.removeView(it) } }
                   rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
               }
 
-              private fun openPhoneBtOverlay() {
-                  var ov: View? = null
-                  ov = buildPhoneBluetoothOverlay(ctx) { ov?.let { rootLayout.removeView(it) } }
-                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-              }
-
-              private fun openNaviPicker() {
-                  var ov: View? = null
-                  ov = buildNaviPickerOverlay(ctx, prefs) { ov?.let { rootLayout.removeView(it) } }
-                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-              }
-
-              private fun openMainSettings() {
-                  var ov: View? = null
-                  ov = buildMainSettingsOverlay(ctx, prefs, onPickFile, { openMainMusicFolderPicker() }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { ov?.let { rootLayout.removeView(it) } })
-                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-              }
-
-              private fun openSaverSettings() {
-                  var ov: View? = null
-                  ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { ov?.let { rootLayout.removeView(it) } })
-                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-              }
+              private fun openPhoneBtOverlay() { var ov: View? = null; ov = buildPhoneBluetoothOverlay(ctx) { ov?.let { rootLayout.removeView(it) } }; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
+              private fun openNaviPicker() { var ov: View? = null; ov = buildNaviPickerOverlay(ctx, prefs) { ov?.let { rootLayout.removeView(it) } }; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
+              private fun openMainSettings() { var ov: View? = null; ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, onPickFile, { openMainMusicFolderPicker() }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { ov?.let { rootLayout.removeView(it) } }); rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
+              private fun openSaverSettings() { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { ov?.let { rootLayout.removeView(it) } }); rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
 
               private fun buildPreviewBar() {
-                  val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setBackgroundColor(Color.parseColor("#E60F172A")); setPadding(16, 12, 16, 12); elevation = 50f }
+                  val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = makeGaugeStyleDrawable(22f, "#64748B"); setPadding(16, 12, 16, 12); elevation = 50f }
                   val items = listOf("Nm", "KM", "Zegar M", "Cyfrowy", "Lewy")
                   val btnTarget = Button(ctx).apply { text = "Edytujesz: Nm"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1E50A2")); setOnClickListener { selectedItem = (selectedItem + 1) % 5; text = "Edytujesz: " + items[selectedItem] } }
                   val btnMinus = Button(ctx).apply { text = " - "; textSize = 14f; setTextColor(Color.WHITE); setOnClickListener { adjustSelectedSize(-20) } }
@@ -916,21 +892,11 @@ jobs:
                   val btnColor = Button(ctx).apply { text = "KOLOR"; textSize = 11f; setTextColor(Color.WHITE); setOnClickListener { cycleSelectedColor() } }
                   val btnExit = Button(ctx).apply { text = "ZAKOŃCZ PODGLĄD"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#E21B22")); setOnClickListener { previewMode = false; applySettings() } }
                   bar.addView(btnTarget); bar.addView(btnMinus); bar.addView(btnPlus); bar.addView(btnColor); bar.addView(btnExit)
-                  rootLayout.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 16 })
-                  previewBar = bar
+                  rootLayout.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 16 }); previewBar = bar
               }
 
-              private fun adjustSelectedSize(delta: Int) {
-                  val keys = listOf("nm_size", "km_size", "aclk_size", "dclk_size", "left_w")
-                  val k = keys[selectedItem]; val def = if (selectedItem == 3) 110 else 230
-                  prefs.edit().putInt(k, (prefs.getInt(k, def) + delta).coerceIn(80, 480)).apply(); applySettings()
-              }
-
-              private fun cycleSelectedColor() {
-                  val keys = listOf("nm_col", "km_col", "aclk_col", "dclk_col", "ect_col")
-                  val k = keys[selectedItem]; val idx = (prefs.getInt(k, 0) + 1) % colorPalette.size
-                  prefs.edit().putInt(k, idx).apply(); applySettings()
-              }
+              private fun adjustSelectedSize(delta: Int) { val keys = listOf("nm_size", "km_size", "aclk_size", "dclk_size", "left_w"); val k = keys[selectedItem]; val def = if (selectedItem == 3) 110 else 230; prefs.edit().putInt(k, (prefs.getInt(k, def) + delta).coerceIn(80, 480)).apply(); applySettings() }
+              private fun cycleSelectedColor() { val keys = listOf("nm_col", "km_col", "aclk_col", "dclk_col", "ect_col"); val k = keys[selectedItem]; prefs.edit().putInt(k, (prefs.getInt(k, 0) + 1) % colorPalette.size).apply(); applySettings() }
 
               @SuppressLint("ClickableViewAccessibility")
               private fun setupDragAndSelect(v: View, keyX: String, keyY: String, itemIdx: Int) {
@@ -951,37 +917,27 @@ jobs:
                   iDriveView?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
                   homePlayerBox?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
                   drawerHandleBtn?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
-                  if (showSaver) playlistDrawer?.visibility = View.GONE
+                  if (showSaver) { drawerOpen = false; playlistDrawer?.visibility = View.GONE }
                   previewBar?.visibility = if (previewMode && !isScreensaver) View.VISIBLE else View.GONE
-                  updateBackgroundPhoto()
-                  topBtns?.bringToFront()
+                  updateBackgroundPhoto(); topBtns?.bringToFront()
 
                   rootLayout.post {
                       val w = rootLayout.width; val h = rootLayout.height
                       if (w > 0 && h > 0) {
                           val thirdW = w / 3
-                          val mX = (w * 0.20f).toInt(); val mY = (h * 0.20f).toInt()
-                          iDriveView?.layoutParams = FrameLayout.LayoutParams(thirdW, thirdW.coerceAtMost((h * 0.72f).toInt()), Gravity.BOTTOM or Gravity.END).apply {
-                              rightMargin = (w * 0.03f).toInt(); bottomMargin = (h * 0.04f).toInt()
-                          }
-                          homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, (h - 2 * mY).coerceAtLeast(160), Gravity.BOTTOM or Gravity.START).apply {
-                              leftMargin = mX; bottomMargin = mY; topMargin = mY
-                          }
+                          val idriveSize = (thirdW * 0.80f).toInt().coerceAtMost((h * 0.62f).toInt())
+                          iDriveView?.layoutParams = FrameLayout.LayoutParams(idriveSize, idriveSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = (w * 0.03f).toInt(); bottomMargin = (h * 0.04f).toInt() }
+                          val mX = (w * 0.20f).toInt(); val mBot = (h * 0.08f).toInt()
+                          homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
                           playlistDrawer?.layoutParams = FrameLayout.LayoutParams(w / 2, h, Gravity.START)
                       }
                   }
-
                   if (!showSaver) return
 
-                  val bright = prefs.getInt("saver_bright", 100).coerceIn(10, 100)
-                  dimOverlay.alpha = (100 - bright) / 100f
-
+                  val bright = prefs.getInt("saver_bright", 100).coerceIn(10, 100); dimOverlay.alpha = (100 - bright) / 100f
                   gNm.setMaxValue(prefs.getInt("max_nm", 400).toFloat()); gKm.setMaxValue(prefs.getInt("max_km", 200).toFloat())
-                  gNm.setAccentHex(colorPalette[prefs.getInt("nm_col", 0) % colorPalette.size])
-                  gKm.setAccentHex(colorPalette[prefs.getInt("km_col", 1) % colorPalette.size])
-                  gEct.setAccentHex(colorPalette[prefs.getInt("ect_col", 1) % colorPalette.size])
-                  analogClock.accentColor = Color.parseColor(colorPalette[prefs.getInt("aclk_col", 0) % colorPalette.size])
-                  digitalClock.textColor = Color.parseColor(colorPalette[prefs.getInt("dclk_col", 2) % colorPalette.size])
+                  gNm.setAccentHex(colorPalette[prefs.getInt("nm_col", 0) % colorPalette.size]); gKm.setAccentHex(colorPalette[prefs.getInt("km_col", 1) % colorPalette.size]); gEct.setAccentHex(colorPalette[prefs.getInt("ect_col", 1) % colorPalette.size])
+                  analogClock.accentColor = Color.parseColor(colorPalette[prefs.getInt("aclk_col", 0) % colorPalette.size]); digitalClock.textColor = Color.parseColor(colorPalette[prefs.getInt("dclk_col", 2) % colorPalette.size])
 
                   val leftW = prefs.getInt("left_w", 240); leftPanel.layoutParams = (leftPanel.layoutParams as FrameLayout.LayoutParams).apply { width = leftW }; leftPanel.background = buildFrameDrawable(prefs.getInt("left_style", 1))
                   val lSize = (leftW - 32).coerceIn(90, 230); logoView.visibility = if (prefs.getBoolean("show_logo", true)) View.VISIBLE else View.GONE
@@ -991,12 +947,10 @@ jobs:
                   val rightFrameMode = prefs.getBoolean("right_frame_mode", false); val rightW = prefs.getInt("right_w", 260)
                   listOf(gNm, gKm, analogClock, digitalClock).forEach { (it.parent as? ViewGroup)?.removeView(it) }
                   gNm.visibility = if (prefs.getBoolean("show_nm", true)) View.VISIBLE else View.GONE; gKm.visibility = if (prefs.getBoolean("show_km", true)) View.VISIBLE else View.GONE
-                  analogClock.visibility = if (prefs.getBoolean("show_analog_clk", true)) View.VISIBLE else View.GONE
-                  digitalClock.visibility = if (prefs.getBoolean("show_digital_clk", false)) View.VISIBLE else View.GONE
+                  analogClock.visibility = if (prefs.getBoolean("show_analog_clk", true)) View.VISIBLE else View.GONE; digitalClock.visibility = if (prefs.getBoolean("show_digital_clk", false)) View.VISIBLE else View.GONE
 
                   val aSize = prefs.getInt("aclk_size", 240); val dSize = prefs.getInt("dclk_size", 110)
-                  freeLayer.addView(analogClock, FrameLayout.LayoutParams(aSize, aSize))
-                  freeLayer.addView(digitalClock, FrameLayout.LayoutParams((dSize * 2.5f).toInt(), dSize))
+                  freeLayer.addView(analogClock, FrameLayout.LayoutParams(aSize, aSize)); freeLayer.addView(digitalClock, FrameLayout.LayoutParams((dSize * 2.5f).toInt(), dSize))
 
                   if (rightFrameMode) {
                       rightPanel.visibility = View.VISIBLE; rightPanel.layoutParams = (rightPanel.layoutParams as FrameLayout.LayoutParams).apply { width = rightW }; rightPanel.background = buildFrameDrawable(prefs.getInt("right_style", 1))
@@ -1007,8 +961,7 @@ jobs:
                       val nmS = prefs.getInt("nm_size", 230); val kmS = prefs.getInt("km_size", 230)
                       freeLayer.addView(gNm, FrameLayout.LayoutParams(nmS, nmS)); freeLayer.addView(gKm, FrameLayout.LayoutParams(kmS, kmS))
                       rootLayout.post {
-                          val maxW = (rootLayout.width - nmS - 20).toFloat().coerceAtLeast((leftW + 12).toFloat())
-                          val maxH = (rootLayout.height - nmS - 10).toFloat().coerceAtLeast(10f)
+                          val maxW = (rootLayout.width - nmS - 20).toFloat().coerceAtLeast((leftW + 12).toFloat()); val maxH = (rootLayout.height - nmS - 10).toFloat().coerceAtLeast(10f)
                           gNm.x = prefs.getFloat("nm_x", maxW).coerceIn(0f, maxW); gNm.y = prefs.getFloat("nm_y", 95f).coerceIn(0f, maxH)
                           gKm.x = prefs.getFloat("km_x", maxW).coerceIn(0f, maxW); gKm.y = prefs.getFloat("km_y", (nmS + 115).toFloat()).coerceIn(0f, maxH)
                       }
@@ -1023,13 +976,12 @@ jobs:
               }
 
               private fun buildFrameDrawable(style: Int): GradientDrawable? = when (style) {
-                  1 -> GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#CC162033"), Color.parseColor("#D9090D16"))).apply { setStroke(3, Color.parseColor("#5538BDF8")); cornerRadius = 24f }
+                  1 -> makeGaugeStyleDrawable(24f, "#64748B")
                   2 -> GradientDrawable().apply { setColor(Color.parseColor("#B30B0F19")); setStroke(2, Color.parseColor("#475569")); cornerRadius = 16f }
                   else -> null
               }
           }
           EOF
-
       - name: Step 5 MainActivity
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/MainActivity.kt
@@ -1041,6 +993,8 @@ jobs:
           import android.content.pm.ActivityInfo
           import android.os.Bundle
           import android.service.dreams.DreamService
+          import android.view.KeyEvent
+          import android.view.MotionEvent
           import android.view.View
           import android.view.WindowManager
           import androidx.appcompat.app.AppCompatActivity
@@ -1055,23 +1009,18 @@ jobs:
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
                       pendingSlot = slot
-                      val mime = if (slot == 20) "audio/*" else "image/*"
-                      startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = mime }, "Wybierz plik"), 2001)
+                      startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
                   }
                   setContentView(manager!!.rootLayout)
               }
-              override fun onResume() {
-                  super.onResume()
-                  if (!firstStart) manager?.triggerBootSplash()
-                  firstStart = false
-              }
+              override fun onResume() { super.onResume(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
+              override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+              override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean { if (manager?.handleHardwareKey(keyCode, event) == true) return true; return super.onKeyDown(keyCode, event) }
+              override fun onGenericMotionEvent(event: MotionEvent?): Boolean { if (event != null && event.action == MotionEvent.ACTION_SCROLL && manager?.handleRotaryScroll(event.getAxisValue(MotionEvent.AXIS_VSCROLL)) == true) return true; return super.onGenericMotionEvent(event) }
               @Deprecated("Deprecated in Java")
-              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-                  super.onActivityResult(requestCode, resultCode, data)
-                  if (requestCode == 2001 && resultCode == Activity.RESULT_OK) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) }
-              }
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) { super.onActivityResult(requestCode, resultCode, data); if (requestCode == 2001 && resultCode == Activity.RESULT_OK) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) } }
               @Deprecated("Deprecated in Java")
-              override fun onBackPressed() {}
+              override fun onBackPressed() { manager?.handleHardwareKey(KeyEvent.KEYCODE_BACK, null) }
               override fun onDestroy() { manager?.destroy(); super.onDestroy() }
           }
 
