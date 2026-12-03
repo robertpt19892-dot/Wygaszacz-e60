@@ -568,11 +568,13 @@ jobs:
                   @Suppress("DEPRECATION")
                   val bt = BluetoothAdapter.getDefaultAdapter()
                   @SuppressLint("MissingPermission")
-                  bt?.bondedDevices?.forEach { dev ->
-                      @SuppressLint("MissingPermission")
+                  val devs = bt?.bondedDevices
+                  devs?.forEach { dev ->
+                      @Suppress("MissingPermission")
                       val n = dev.name ?: dev.address
                       box.addView(make3dButton(ctx, "📱 " + n, "#1E293B", "#0F172A", "#475569") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
                   }
+
               } catch (_: Exception) {}
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
