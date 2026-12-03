@@ -214,7 +214,8 @@ jobs:
               box.addView(Button(ctx).apply { text = "WYBIERZ OSOBNE ZDJĘCIE TŁA WYGASZACZA"; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; setBackgroundColor(Color.parseColor("#1E50A2")); setPadding(20, 20, 20, 20); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 }; setOnClickListener { onPickSaverPhoto?.invoke() } })
 
               box.addView(TextView(ctx).apply { text = "\nJASNOŚĆ WYGASZACZA (10% - 100%)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-
+              return bg
+          }
           EOF
           
       - name: Step 4 Manager
