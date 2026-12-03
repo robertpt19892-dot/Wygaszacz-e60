@@ -190,7 +190,7 @@ jobs:
               try { ctx.startActivity(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK }) } catch (_: Exception) {}
           }
 
-          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, onPickPhoto: ((Int) -> Unit)?, onTestLight: (Int) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onClose: () -> Unit): View {
+          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
               val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -201,6 +201,7 @@ jobs:
               box.addView(topBar)
 
               box.addView(make3dButton(ctx, "WYGASZACZ", "#0284C7", "#0369A1", "#38BDF8") { onClose(); onOpenSaverMenu() })
+              box.addView(make3dButton(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", "#10B981", "#047857", "#6EE7B7") { onClose(); onPickMusicFolder() })
               box.addView(make3dButton(ctx, "WRÓĆ DO MENU WYŚWIETLACZA", "#E21B22", "#991B1B", "#FCA5A5") { openStockDisplayMenu(ctx) })
               box.addView(make3dButton(ctx, "USTAW JAKO DOMYŚLNY PULPIT (LAUNCHER)", "#2563EB", "#1E3A8A", "#60A5FA") {
                   try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -245,10 +246,8 @@ jobs:
               box.addView(topBar)
 
               box.addView(make3dButton(ctx, "WYBIERZ ZDJĘCIE TŁA WYGASZACZA", "#2563EB", "#1E3A8A", "#60A5FA") { onPickSaverPhoto?.invoke() })
-
               box.addView(TextView(ctx).apply { text = "\nJASNOŚĆ WYGASZACZA (10% - 100%)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               box.addView(SeekBar(ctx).apply { max = 90; progress = (prefs.getInt("saver_bright", 100) - 10).coerceIn(0, 90); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("saver_bright", p + 10).apply(); onRefresh() }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
-
               fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply(); onRefresh() } }) }
               box.addView(Switch(ctx).apply { text = "Symulacja jazdy (Test zegarów 3D)"; setTextColor(Color.WHITE); isChecked = isDemo; setOnCheckedChangeListener { _, chk -> onDemoToggle(chk) } })
 
