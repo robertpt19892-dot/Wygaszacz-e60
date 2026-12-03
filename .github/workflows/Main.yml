@@ -23,13 +23,14 @@ jobs:
           xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
           open("app/src/main/AndroidManifest.xml", "w").write(xml)
           '
-      - name: Step 2 Gauges
+            - name: Step 2 Gauges
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/GaugeViews.kt
           package com.example.bmwe60cockpit
           import android.content.Context
           import android.graphics.*
           import android.view.View
+          import java.util.Calendar
           import kotlin.math.cos
           import kotlin.math.sin
 
@@ -48,8 +49,57 @@ jobs:
               }
           }
 
-          class PerformanceGaugeView(c: Context, private val title: String, private val unit: String, private var minVal: Float, private var maxVal: Float, private val accentHex: String, private val iconType: Int) : View(c) {
+          class MStyleAnalogClockView(c: Context) : View(c) {
+              private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+              var accentColor: Int = Color.parseColor("#E21B22")
+              override fun onDraw(cv: Canvas) {
+                  val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 8f
+                  if (r <= 16f) return
+                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#0B0F19"); cv.drawCircle(cx, cy, r, p)
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.07f
+                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r * 0.94f, p); p.shader = null
+                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#080B12"); cv.drawCircle(cx, cy, r * 0.88f, p)
+                  for (i in 0 until 60) {
+                      val ang = Math.toRadians(i * 6.0 - 90.0); val isHour = i % 5 == 0
+                      p.strokeWidth = if (isHour) r * 0.03f else r * 0.012f
+                      p.color = if (isHour) Color.WHITE else Color.parseColor("#475569")
+                      val r1 = r * (if (isHour) 0.72f else 0.78f); val r2 = r * 0.84f
+                      cv.drawLine(cx + cos(ang).toFloat() * r1, cy + sin(ang).toFloat() * r1, cx + cos(ang).toFloat() * r2, cy + sin(ang).toFloat() * r2, p)
+                  }
+                  val cal = Calendar.getInstance()
+                  val sec = cal.get(Calendar.SECOND) + cal.get(Calendar.MILLISECOND) / 1000f
+                  val min = cal.get(Calendar.MINUTE) + sec / 60f
+                  val hr = (cal.get(Calendar.HOUR) % 12) + min / 60f
+                  p.strokeCap = Paint.Cap.ROUND
+                  val hAng = Math.toRadians(hr * 30.0 - 90.0); p.color = Color.WHITE; p.strokeWidth = r * 0.055f
+                  cv.drawLine(cx, cy, cx + cos(hAng).toFloat() * (r * 0.50f), cy + sin(hAng).toFloat() * (r * 0.50f), p)
+                  val mAng = Math.toRadians(min * 6.0 - 90.0); p.color = Color.parseColor("#E2E8F0"); p.strokeWidth = r * 0.038f
+                  cv.drawLine(cx, cy, cx + cos(mAng).toFloat() * (r * 0.70f), cy + sin(mAng).toFloat() * (r * 0.70f), p)
+                  val sAng = Math.toRadians(sec * 6.0 - 90.0); p.color = accentColor; p.strokeWidth = r * 0.02f
+                  cv.drawLine(cx - cos(sAng).toFloat() * (r * 0.15f), cy - sin(sAng).toFloat() * (r * 0.15f), cx + cos(sAng).toFloat() * (r * 0.78f), cy + sin(sAng).toFloat() * (r * 0.78f), p)
+                  p.style = Paint.Style.FILL; p.color = accentColor; cv.drawCircle(cx, cy, r * 0.06f, p)
+                  postInvalidateDelayed(200)
+              }
+          }
+
+          class DigitalClockView(c: Context) : View(c) {
+              private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+              var textColor: Int = Color.WHITE
+              override fun onDraw(cv: Canvas) {
+                  val cal = Calendar.getInstance()
+                  val txt = String.format("%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+                  p.color = textColor; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
+                  p.textSize = (height * 0.68f).coerceAtLeast(24f)
+                  p.setShadowLayer(10f, 0f, 4f, Color.BLACK)
+                  cv.drawText(txt, width / 2f, height * 0.74f, p)
+                  postInvalidateDelayed(1000)
+              }
+          }
+
+          class PerformanceGaugeView(c: Context, private val title: String, private val unit: String, private var minVal: Float, private var maxVal: Float, private var accentHex: String, private val iconType: Int) : View(c) {
               private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var currentVal = minVal
+              fun setAccentHex(hex: String) { accentHex = hex; invalidate() }
               fun setMaxValue(newMax: Float) { if (newMax > minVal) { maxVal = newMax; currentVal = currentVal.coerceIn(minVal, maxVal); invalidate() } }
               fun setValue(v: Float) { currentVal = v.coerceIn(minVal, maxVal); invalidate() }
               override fun onDraw(cv: Canvas) {
@@ -84,6 +134,7 @@ jobs:
               }
           }
           EOF
+
       - name: Step 3 Settings
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/SettingsDialog.kt
