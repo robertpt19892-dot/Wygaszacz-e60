@@ -847,7 +847,6 @@ jobs:
                   freeLayer.addView(digitalClock, FrameLayout.LayoutParams((dSize * 2.5f).toInt(), dSize))
 
                   if (rightFrameMode) {
-                  if (rightFrameMode) {
                       rightPanel.visibility = View.VISIBLE; rightPanel.layoutParams = (rightPanel.layoutParams as FrameLayout.LayoutParams).apply { width = rightW }; rightPanel.background = buildFrameDrawable(prefs.getInt("right_style", 1))
                       val rSize = (rightW - 32).coerceIn(100, 300); gNm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { bottomMargin = 14 }; gKm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { topMargin = 14 }
                       rightPanel.addView(gNm); rightPanel.addView(gKm)
