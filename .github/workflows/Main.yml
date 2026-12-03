@@ -601,15 +601,17 @@ jobs:
           import kotlin.math.sin
           import kotlin.random.Random
 
-          class CockpitManager(private val ctx: Context, private val isScreensaver: Boolean, private val onPickPhoto: ((Int) -> Unit)? = null) {
+          class CockpitManager(private val ctx: Context, private val isScreensaver: Boolean, private val onPickFile: ((Int) -> Unit)? = null) {
               val rootLayout = FrameLayout(ctx)
               private val prefs = ctx.getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE)
               private val handler = Handler(Looper.getMainLooper())
+              private val musicEngine = E60MusicEngine(ctx)
               private lateinit var bgImage: ImageView; private lateinit var saverLayer: FrameLayout; private lateinit var freeLayer: FrameLayout
               private lateinit var leftPanel: LinearLayout; private lateinit var rightPanel: LinearLayout; private lateinit var dimOverlay: View
               private lateinit var logoView: Bmw3dLogoView; private lateinit var gEct: PerformanceGaugeView; private lateinit var gEot: PerformanceGaugeView; private lateinit var gVolt: PerformanceGaugeView
               private lateinit var gNm: PerformanceGaugeView; private lateinit var gKm: PerformanceGaugeView
               private lateinit var analogClock: MStyleAnalogClockView; private lateinit var digitalClock: DigitalClockView
+              private var iDriveView: BmwIDriveCrossView? = null; private var topBtns: LinearLayout? = null
               private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
               private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0
 
@@ -637,7 +639,7 @@ jobs:
               }
 
               init { buildUI(); applySettings(); handler.postDelayed(beepRunnable, 3000); if (!isScreensaver) triggerBootSplash() }
-              fun destroy() { demoMode = false; handler.removeCallbacksAndMessages(null) }
+              fun destroy() { demoMode = false; musicEngine.release(); handler.removeCallbacksAndMessages(null) }
 
               fun triggerBootSplash() {
                   if (!prefs.getBoolean("boot_logo", true)) return
@@ -653,13 +655,23 @@ jobs:
                   }, 2100)
               }
 
-              fun savePhoto(slot: Int, uri: Uri) {
+              fun handlePickedUri(slot: Int, uri: Uri) {
+                  if (slot == 20) {
+                      musicEngine.tracks.add(0, E60MusicEngine.Track(uri.lastPathSegment ?: "Plik audio", "Pamięć", uri))
+                      musicEngine.playIndex(0) {}
+                      openMusicOverlay()
+                      return
+                  }
                   try {
                       val name = if (slot == 10) "e60_saver_bg.jpg" else "e60_bg_" + slot + ".jpg"
                       val file = File(ctx.filesDir, name)
                       ctx.contentResolver.openInputStream(uri)?.use { inp -> FileOutputStream(file).use { out -> inp.copyTo(out) } }
+                      if (slot in 0..2) lightState = slot
                       updateBackgroundPhoto()
-                  } catch (_: Exception) {}
+                      Toast.makeText(ctx, "Zapisano tapetę!", Toast.LENGTH_SHORT).show()
+                  } catch (_: Exception) {
+                      Toast.makeText(ctx, "Błąd zapisu tapety", Toast.LENGTH_SHORT).show()
+                  }
               }
 
               private fun updateBackgroundPhoto() {
@@ -671,7 +683,12 @@ jobs:
                       val f = File(ctx.filesDir, "e60_bg_" + lightState + ".jpg"); val fb = File(ctx.filesDir, "e60_bg_0.jpg")
                       if (f.exists()) f else if (fb.exists()) fb else null
                   }
-                  if (target != null) { bgImage.setImageBitmap(BitmapFactory.decodeFile(target.absolutePath)); bgImage.visibility = View.VISIBLE } else bgImage.visibility = View.GONE
+                  if (target != null && target.exists()) {
+                      val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+                      val bmp = BitmapFactory.decodeFile(target.absolutePath, opts) ?: BitmapFactory.decodeFile(target.absolutePath)
+                      if (bmp != null) { bgImage.setImageBitmap(bmp); bgImage.visibility = View.VISIBLE; return }
+                  }
+                  bgImage.visibility = View.GONE
               }
 
               @SuppressLint("ClickableViewAccessibility")
@@ -701,7 +718,17 @@ jobs:
                   saverLayer.addView(dimOverlay, FrameLayout.LayoutParams(-1, -1))
 
                   if (!isScreensaver) {
-                      val topBtns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 40f }
+                      iDriveView = BmwIDriveCrossView(ctx) { dir ->
+                          when (dir) {
+                              0 -> openPhoneBtOverlay()
+                              1 -> launchConfiguredNavi(ctx, prefs) { openNaviPicker() }
+                              2 -> openMusicOverlay()
+                              3 -> { previewMode = true; applySettings() }
+                          }
+                      }
+                      rootLayout.addView(iDriveView, FrameLayout.LayoutParams(250, 250, Gravity.BOTTOM or Gravity.END).apply { rightMargin = 28; bottomMargin = 24 })
+
+                      val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 40f }
                       val btnHome = Button(ctx).apply { text = "🏠"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = GradientDrawable().apply { setColor(Color.parseColor("#E60F172A")); setStroke(3, Color.parseColor("#E21B22")); cornerRadius = 45f }; layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { openStockDisplayMenu(ctx) } }
                       val btnGear = Button(ctx).apply {
                           text = "⚙"; textSize = 22f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0)
@@ -709,22 +736,41 @@ jobs:
                           layoutParams = LinearLayout.LayoutParams(80, 74)
                           setOnClickListener { openMainSettings() }
                       }
-                      topBtns.addView(btnHome); topBtns.addView(btnGear)
-                      rootLayout.addView(topBtns, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = 20; rightMargin = 24 })
+                      btns.addView(btnHome); btns.addView(btnGear)
+                      topBtns = btns
+                      rootLayout.addView(btns, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = 20; rightMargin = 24 })
                       buildPreviewBar()
                   }
                   gEct.setValue(89f); gEot.setValue(94f); gVolt.setValue(14.2f); gNm.setValue(120f); gKm.setValue(65f)
               }
 
+              private fun openPhoneBtOverlay() {
+                  var ov: View? = null
+                  ov = buildPhoneBluetoothOverlay(ctx) { ov?.let { rootLayout.removeView(it) } }
+                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+              }
+
+              private fun openNaviPicker() {
+                  var ov: View? = null
+                  ov = buildNaviPickerOverlay(ctx, prefs) { ov?.let { rootLayout.removeView(it) } }
+                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+              }
+
+              private fun openMusicOverlay() {
+                  var ov: View? = null
+                  ov = buildMusicPlayerOverlay(ctx, musicEngine, { ov?.let { rootLayout.removeView(it) }; onPickFile?.invoke(20) }) { ov?.let { rootLayout.removeView(it) } }
+                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+              }
+
               private fun openMainSettings() {
                   var ov: View? = null
-                  ov = buildMainSettingsOverlay(ctx, prefs, onPickPhoto, { lightState = it; updateBackgroundPhoto() }, { openSaverSettings() }, { triggerBootSplash() }, { ov?.let { rootLayout.removeView(it) } })
+                  ov = buildMainSettingsOverlay(ctx, prefs, onPickFile, { lightState = it; updateBackgroundPhoto() }, { openSaverSettings() }, { triggerBootSplash() }, { ov?.let { rootLayout.removeView(it) } })
                   rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
               }
 
               private fun openSaverSettings() {
                   var ov: View? = null
-                  ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickPhoto?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { ov?.let { rootLayout.removeView(it) } })
+                  ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { ov?.let { rootLayout.removeView(it) } })
                   rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
               }
 
@@ -769,8 +815,10 @@ jobs:
               fun applySettings() {
                   val showSaver = isScreensaver || previewMode
                   saverLayer.visibility = if (showSaver) View.VISIBLE else View.GONE
+                  iDriveView?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
                   previewBar?.visibility = if (previewMode && !isScreensaver) View.VISIBLE else View.GONE
                   updateBackgroundPhoto()
+                  topBtns?.bringToFront()
                   if (!showSaver) return
 
                   val bright = prefs.getInt("saver_bright", 100).coerceIn(10, 100)
@@ -798,6 +846,7 @@ jobs:
                   freeLayer.addView(analogClock, FrameLayout.LayoutParams(aSize, aSize))
                   freeLayer.addView(digitalClock, FrameLayout.LayoutParams((dSize * 2.5f).toInt(), dSize))
 
+                  if (rightFrameMode) {
                   if (rightFrameMode) {
                       rightPanel.visibility = View.VISIBLE; rightPanel.layoutParams = (rightPanel.layoutParams as FrameLayout.LayoutParams).apply { width = rightW }; rightPanel.background = buildFrameDrawable(prefs.getInt("right_style", 1))
                       val rSize = (rightW - 32).coerceIn(100, 300); gNm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { bottomMargin = 14 }; gKm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { topMargin = 14 }
@@ -853,7 +902,9 @@ jobs:
                   @Suppress("DEPRECATION")
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
-                      pendingSlot = slot; startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie tła"), 2001)
+                      pendingSlot = slot
+                      val mime = if (slot == 20) "audio/*" else "image/*"
+                      startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = mime }, "Wybierz plik"), 2001)
                   }
                   setContentView(manager!!.rootLayout)
               }
@@ -865,7 +916,7 @@ jobs:
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
                   super.onActivityResult(requestCode, resultCode, data)
-                  if (requestCode == 2001 && resultCode == Activity.RESULT_OK) data?.data?.let { manager?.savePhoto(pendingSlot, it) }
+                  if (requestCode == 2001 && resultCode == Activity.RESULT_OK) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) }
               }
               @Deprecated("Deprecated in Java")
               override fun onBackPressed() {}
