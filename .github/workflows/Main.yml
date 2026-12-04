@@ -155,12 +155,13 @@ jobs:
           import android.view.View
           import android.widget.*
 
-          fun makeGaugeStyleDrawable(corner: Float = 26f, accentStroke: String = "#64748B"): GradientDrawable {
+          fun makeGaugeStyleDrawable(corner: Float = 26f, accentStroke: String = "#64748B", strokeWidth: Int = 4): GradientDrawable {
               return GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#24324A"), Color.parseColor("#070A10"), Color.parseColor("#1E293B"))).apply {
                   cornerRadius = corner
-                  setStroke(4, Color.parseColor(accentStroke))
+                  setStroke(strokeWidth, Color.parseColor(accentStroke))
               }
           }
+
 
           @SuppressLint("ClickableViewAccessibility")
           fun make3dButton(ctx: Context, label: String, topHex: String, botHex: String, strokeHex: String, onClick: () -> Unit): Button {
@@ -439,6 +440,43 @@ jobs:
               val tracks = mutableListOf<Track>()
               private var player: MediaPlayer? = null
               var currentIdx = -1; var isPlaying = false; var onStateChanged: (() -> Unit)? = null
+              private var currentVol = 1.0f
+              private val volHandler = android.os.Handler(android.os.Looper.getMainLooper())
+              private var volAnim: Runnable? = null
+
+              fun fadeToVolume(target: Float, durationMs: Long = 350) {
+                  volAnim?.let { volHandler.removeCallbacks(it) }
+                  val start = currentVol; val steps = 10; val delay = (durationMs / steps).coerceAtLeast(15L); var s = 0
+                  val r = object : Runnable {
+                      override fun run() {
+                          s++; currentVol = start + (target - start) * (s.toFloat() / steps).coerceIn(0f, 1f)
+                          try { player?.setVolume(currentVol, currentVol) } catch (_: Exception) {}
+                          if (s < steps) volHandler.postDelayed(this, delay)
+                      }
+                  }
+                  volAnim = r; volHandler.post(r)
+              }
+
+              fun copyCurrentToFavorites(): Boolean {
+                  if (currentIdx !in tracks.indices) return false
+                  val src = File(tracks[currentIdx].path); if (!src.exists()) return false
+                  return try {
+                      val fav = File(getRootMusicDir(), "Ulubione"); if (!fav.exists()) fav.mkdirs()
+                      val dst = File(fav, src.name)
+                      src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o) } }
+                      android.media.MediaScannerConnection.scanFile(ctx, arrayOf(dst.absolutePath), null, null); true
+                  } catch (_: Exception) { false }
+              }
+
+              fun deleteCurrentFromDisk(): Boolean {
+                  if (currentIdx !in tracks.indices) return false
+                  val idx = currentIdx; val tr = tracks[idx]; val wasPlaying = isPlaying
+                  try { player?.stop(); player?.release(); player = null; isPlaying = false } catch (_: Exception) {}
+                  val ok = try { File(tr.path).delete() } catch (_: Exception) { false }
+                  tracks.removeAt(idx)
+                  if (tracks.isEmpty()) currentIdx = -1 else { currentIdx = idx.coerceAtMost(tracks.size - 1); if (wasPlaying) playIndex(currentIdx, true) }
+                  onStateChanged?.invoke(); return ok
+              }
 
               fun getRootMusicDir(): File {
                   val saved = prefs.getString("music_root_dir", "") ?: ""
@@ -1142,6 +1180,12 @@ jobs:
                       val sel = drawerZone == 2 && botBtnIdx == i
                       b.background = makeGaugeStyleDrawable(20f, if (sel) "#38BDF8" else "#64748B", if (sel) 6 else 4)
                   }
+              }
+              private fun toggleSaverPause() {
+                  saverPaused = !saverPaused
+                  iDriveView?.saverPaused = saverPaused
+                  iDriveView?.invalidate()
+                  Toast.makeText(ctx, if (saverPaused) "Wygaszacz WSTRZYMANY" else "Wygaszacz AKTYWNY", Toast.LENGTH_SHORT).show()
               }
 
               fun triggerBootSplash() {
