@@ -198,7 +198,7 @@ jobs:
               try { ctx.startActivity(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK }) } catch (_: Exception) {}
           }
 
-          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
+          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onPickAppSlot: (String, String) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
               val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -210,6 +210,11 @@ jobs:
 
               box.addView(make3dButton(ctx, "WYGASZACZ", "#0284C7", "#0369A1", "#38BDF8") { onClose(); onOpenSaverMenu() })
               box.addView(make3dButton(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", "#10B981", "#047857", "#6EE7B7") { onClose(); onPickMusicFolder() })
+              val appsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              appsRow.addView(make3dButton(ctx, "APLIKACJA RADIA INTERNETOWEGO", "#1E293B", "#070A10", "#64748B") { onClose(); onPickAppSlot("radio_pkg", "WYBIERZ RADIO INTERNETOWE") }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              appsRow.addView(make3dButton(ctx, "PRZEGLĄDARKA INTERNETOWA", "#1E293B", "#070A10", "#64748B") { onClose(); onPickAppSlot("browser_pkg", "WYBIERZ PRZEGLĄDARKĘ INTERNETOWĄ") }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(appsRow)
+
               box.addView(make3dButton(ctx, "WRÓĆ DO MENU WYŚWIETLACZA", "#E21B22", "#991B1B", "#FCA5A5") { openStockDisplayMenu(ctx) })
               box.addView(make3dButton(ctx, "USTAW JAKO DOMYŚLNY PULPIT (LAUNCHER)", "#2563EB", "#1E3A8A", "#60A5FA") {
                   try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -901,6 +906,7 @@ jobs:
           package com.example.bmwe60cockpit
           import android.annotation.SuppressLint
           import android.content.Context
+          import android.content.Intent
           import android.graphics.*
           import android.graphics.drawable.GradientDrawable
           import android.media.AudioManager
