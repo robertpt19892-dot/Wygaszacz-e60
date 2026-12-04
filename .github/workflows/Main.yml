@@ -440,8 +440,8 @@ jobs:
               }
           }
 
-          class E60MusicEngine(private val ctx: Context, private val prefs: SharedPreferences) {
-              data class Track(val title: String, val path: String)
+                    class E60MusicEngine(private val ctx: Context, private val prefs: SharedPreferences) {
+              data class Track(val title: String, val path: String, val uri: android.net.Uri? = null)
               val tracks = mutableListOf<Track>()
               private var player: MediaPlayer? = null
               var currentIdx = -1; var isPlaying = false; var onStateChanged: (() -> Unit)? = null
@@ -462,27 +462,6 @@ jobs:
                   volAnim = r; volHandler.post(r)
               }
 
-              fun copyCurrentToFavorites(): Boolean {
-                  if (currentIdx !in tracks.indices) return false
-                  val src = File(tracks[currentIdx].path); if (!src.exists()) return false
-                  return try {
-                      val fav = File(getRootMusicDir(), "Ulubione"); if (!fav.exists()) fav.mkdirs()
-                      val dst = File(fav, src.name)
-                      src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o) } }
-                      android.media.MediaScannerConnection.scanFile(ctx, arrayOf(dst.absolutePath), null, null); true
-                  } catch (_: Exception) { false }
-              }
-
-              fun deleteCurrentFromDisk(): Boolean {
-                  if (currentIdx !in tracks.indices) return false
-                  val idx = currentIdx; val tr = tracks[idx]; val wasPlaying = isPlaying
-                  try { player?.stop(); player?.release(); player = null; isPlaying = false } catch (_: Exception) {}
-                  val ok = try { File(tr.path).delete() } catch (_: Exception) { false }
-                  tracks.removeAt(idx)
-                  if (tracks.isEmpty()) currentIdx = -1 else { currentIdx = idx.coerceAtMost(tracks.size - 1); if (wasPlaying) playIndex(currentIdx, true) }
-                  onStateChanged?.invoke(); return ok
-              }
-
               fun getRootMusicDir(): File {
                   val saved = prefs.getString("music_root_dir", "") ?: ""
                   if (saved.isNotEmpty() && File(saved).exists()) return File(saved)
@@ -490,7 +469,10 @@ jobs:
               }
               fun listSubfolders(base: File): List<File> {
                   val list = mutableListOf<File>()
-                  if (base.exists() && base.isDirectory) { list.add(base); base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) } }
+                  if (base.exists() && base.isDirectory) {
+                      list.add(base)
+                      base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) }
+                  }
                   return list
               }
               fun findUsbRoots(): List<File> {
@@ -498,12 +480,60 @@ jobs:
                   File("/storage").listFiles()?.forEach { f -> if (f.isDirectory && f.canRead() && f.name != "emulated" && f.name != "self") res.add(f) }
                   return res
               }
+              fun loadTreeUri(treeUri: android.net.Uri, autoRestoreTrack: Boolean = false) {
+                  tracks.clear()
+                  prefs.edit().putString("active_tree_uri", treeUri.toString()).putString("active_playlist_dir", "").apply()
+                  val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac", "wma")
+                  try {
+                      val docId = android.provider.DocumentsContract.getTreeDocumentId(treeUri)
+                      val childrenUri = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
+                      ctx.contentResolver.query(childrenUri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID, android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME, android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
+                          while (c.moveToNext()) {
+                              val id = c.getString(0) ?: continue
+                              val name = c.getString(1) ?: continue
+                              val mime = c.getString(2) ?: ""
+                              val ext = name.substringAfterLast('.', "").lowercase()
+                              if (mime.startsWith("audio/") || exts.contains(ext)) {
+                                  val fileUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, id)
+                                  tracks.add(Track(name.substringBeforeLast('.'), fileUri.toString(), fileUri))
+                              }
+                          }
+                      }
+                      tracks.sortBy { it.title }
+                  } catch (_: Exception) {}
+                  finishLoad(autoRestoreTrack)
+              }
               fun loadFolder(dir: File, autoRestoreTrack: Boolean = false) {
-                  tracks.clear(); prefs.edit().putString("active_playlist_dir", dir.absolutePath).apply()
-                  val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac")
+                  tracks.clear()
+                  prefs.edit().putString("active_playlist_dir", dir.absolutePath).putString("active_tree_uri", "").apply()
+                  val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac", "wma")
+                  val seen = mutableSetOf<String>()
                   if (dir.exists() && dir.isDirectory) {
-                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f -> tracks.add(Track(f.nameWithoutExtension, f.absolutePath)) }
+                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f ->
+                          if (seen.add(f.absolutePath)) tracks.add(Track(f.nameWithoutExtension, f.absolutePath, null))
+                      }
                   }
+                  try {
+                      val colId = android.provider.MediaStore.Audio.Media._ID
+                      val colTitle = android.provider.MediaStore.Audio.Media.TITLE
+                      val colData = android.provider.MediaStore.Audio.Media.DATA
+                      val folderName = dir.name
+                      ctx.contentResolver.query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, arrayOf(colId, colTitle, colData), null, null, colTitle + " ASC")?.use { c ->
+                          val iId = c.getColumnIndex(colId); val iT = c.getColumnIndex(colTitle); val iD = c.getColumnIndex(colData)
+                          while (c.moveToNext()) {
+                              val p = if (iD >= 0) c.getString(iD) ?: "" else ""
+                              if (p.contains("/" + folderName + "/", ignoreCase = true) && seen.add(p)) {
+                                  val id = if (iId >= 0) c.getLong(iId) else -1L
+                                  val u = if (id >= 0) android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id) else null
+                                  val t = (if (iT >= 0) c.getString(iT) else null) ?: File(p).nameWithoutExtension
+                                  tracks.add(Track(t, p, u))
+                              }
+                          }
+                      }
+                  } catch (_: Exception) {}
+                  finishLoad(autoRestoreTrack)
+              }
+              private fun finishLoad(autoRestoreTrack: Boolean) {
                   if (autoRestoreTrack && tracks.isNotEmpty()) {
                       val lastPath = prefs.getString("last_track_path", "") ?: ""
                       val idx = tracks.indexOfFirst { it.path == lastPath }
@@ -512,14 +542,48 @@ jobs:
                   onStateChanged?.invoke()
               }
               fun restoreLastSession() {
+                  val treeStr = prefs.getString("active_tree_uri", "") ?: ""
+                  if (treeStr.isNotEmpty()) { loadTreeUri(android.net.Uri.parse(treeStr), true); return }
                   val savedDir = prefs.getString("active_playlist_dir", "") ?: ""
                   val dir = if (savedDir.isNotEmpty() && File(savedDir).exists()) File(savedDir) else getRootMusicDir()
                   loadFolder(dir, autoRestoreTrack = true)
               }
+              fun copyCurrentToFavorites(): Boolean {
+                  if (currentIdx !in tracks.indices) return false
+                  val tr = tracks[currentIdx]
+                  return try {
+                      val fav = File(getRootMusicDir(), "Ulubione"); if (!fav.exists()) fav.mkdirs()
+                      val name = if (tr.title.contains('.')) tr.title else tr.title + ".mp3"
+                      val dst = File(fav, name)
+                      if (tr.uri != null) ctx.contentResolver.openInputStream(tr.uri)?.use { i -> dst.outputStream().use { o -> i.copyTo(o) } }
+                      else { val src = File(tr.path); if (!src.exists()) return false; src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o) } } }
+                      android.media.MediaScannerConnection.scanFile(ctx, arrayOf(dst.absolutePath), null, null); true
+                  } catch (_: Exception) { false }
+              }
+              fun deleteCurrentFromDisk(): Boolean {
+                  if (currentIdx !in tracks.indices) return false
+                  val idx = currentIdx; val tr = tracks[idx]; val wasPlaying = isPlaying
+                  try { player?.stop(); player?.release(); player = null; isPlaying = false } catch (_: Exception) {}
+                  val ok = try {
+                      if (tr.uri != null) android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, tr.uri)
+                      else File(tr.path).delete()
+                  } catch (_: Exception) { false }
+                  tracks.removeAt(idx)
+                  if (tracks.isEmpty()) currentIdx = -1 else { currentIdx = idx.coerceAtMost(tracks.size - 1); if (wasPlaying) playIndex(currentIdx, true) }
+                  onStateChanged?.invoke(); return ok
+              }
               fun playIndex(idx: Int, autoStart: Boolean = true) {
                   if (tracks.isEmpty() || idx !in tracks.indices) return
                   currentIdx = idx; prefs.edit().putString("last_track_path", tracks[idx].path).apply()
-                  try { player?.release(); player = MediaPlayer().apply { setDataSource(tracks[idx].path); prepare(); if (autoStart) start(); setOnCompletionListener { next() } }; isPlaying = autoStart; onStateChanged?.invoke() } catch (_: Exception) {}
+                  try {
+                      player?.release(); currentVol = 1.0f
+                      player = MediaPlayer().apply {
+                          val tr = tracks[idx]
+                          if (tr.uri != null) setDataSource(ctx, tr.uri) else setDataSource(tr.path)
+                          prepare(); setVolume(1.0f, 1.0f); if (autoStart) start(); setOnCompletionListener { next() }
+                      }
+                      isPlaying = autoStart; onStateChanged?.invoke()
+                  } catch (_: Exception) {}
               }
               fun togglePlay() {
                   if (tracks.isEmpty()) return
@@ -528,89 +592,10 @@ jobs:
               }
               fun next() { if (tracks.isNotEmpty()) playIndex((currentIdx + 1) % tracks.size, true) }
               fun prev() { if (tracks.isNotEmpty()) playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
-              fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę ☰"
+              fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
               fun release() { try { player?.release() } catch (_: Exception) {}; player = null }
           }
-
-          fun buildFolderChooserOverlay(ctx: Context, title: String, startDir: File, onFolderSelected: (File) -> Unit, onClose: () -> Unit): View {
-              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-              var curDir = if (startDir.exists() && startDir.isDirectory) startDir else Environment.getExternalStorageDirectory()
-              val mainBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 28, 40, 28) }
-              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-              top.addView(TextView(ctx).apply { text = title; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              top.addView(make3dButton(ctx, "WYBIERZ TEN FOLDER", "#10B981", "#047857", "#6EE7B7") { onFolderSelected(curDir); onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 10 } })
-              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-              mainBox.addView(top)
-              val tvPath = TextView(ctx).apply { text = curDir.absolutePath; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(0, 8, 0, 10) }
-              mainBox.addView(tvPath)
-              val scroll = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
-              val listBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-              fun renderDir(dir: File) {
-                  curDir = dir; tvPath.text = dir.absolutePath; listBox.removeAllViews()
-                  dir.parentFile?.let { par -> if (par.canRead()) listBox.addView(make3dButton(ctx, "⬆  .. (Folder wyżej)", "#334155", "#1E293B", "#64748B") { renderDir(par) }) }
-                  dir.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.forEach { sub -> listBox.addView(make3dButton(ctx, "📁  " + sub.name, "#1E293B", "#0F172A", "#64748B") { renderDir(sub) }) }
-              }
-              renderDir(curDir); scroll.addView(listBox); mainBox.addView(scroll); bg.addView(mainBox, FrameLayout.LayoutParams(-1, -1))
-              return bg
-          }
-
-          fun launchConfiguredNavi(ctx: Context, prefs: SharedPreferences, onPickNavi: () -> Unit) {
-              val pkg = prefs.getString("navi_pkg", "") ?: ""
-              if (pkg.isNotEmpty()) { ctx.packageManager.getLaunchIntentForPackage(pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return } }
-              onPickNavi()
-          }
-
-          fun buildNaviPickerOverlay(ctx: Context, prefs: SharedPreferences, onClose: () -> Unit): View {
-              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-              top.addView(TextView(ctx).apply { text = "WYBIERZ PROGRAM NAWIGACJI (▶ PRAWO)"; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-              box.addView(top)
-              val pm = ctx.packageManager
-              pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0).sortedBy { it.loadLabel(pm).toString() }.forEach { info ->
-                  val pkgName = info.activityInfo.packageName
-                  if (pkgName != ctx.packageName) {
-                      box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#0F172A", "#64748B") {
-                          prefs.edit().putString("navi_pkg", pkgName).apply(); onClose()
-                          pm.getLaunchIntentForPackage(pkgName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
-                      })
-                  }
-              }
-              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-              return bg
-          }
-
-          fun buildPhoneBluetoothOverlay(ctx: Context, onClose: () -> Unit): View {
-              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-              top.addView(TextView(ctx).apply { text = "TELEFON I BLUETOOTH BMW E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-              box.addView(top)
-              val row1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              row1.addView(make3dButton(ctx, "KLAWIATURA / TELEFON", "#10B981", "#047857", "#6EE7B7") { try { ctx.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              row1.addView(make3dButton(ctx, "KONTAKTY", "#2563EB", "#1E3A8A", "#60A5FA") { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              box.addView(row1)
-              val row2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              row2.addView(make3dButton(ctx, "HISTORIA POŁĄCZEŃ", "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              row2.addView(make3dButton(ctx, "USTAWIENIA BLUETOOTH", "#0284C7", "#0369A1", "#38BDF8") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              box.addView(row2)
-              box.addView(TextView(ctx).apply { text = "\nSPAROWANE URZĄDZENIA BLUETOOTH:"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              try {
-                  @Suppress("DEPRECATION")
-                  val bt = BluetoothAdapter.getDefaultAdapter()
-                  @SuppressLint("MissingPermission")
-                  val devs = bt?.bondedDevices
-                  devs?.forEach { dev ->
-                      @Suppress("MissingPermission")
-                      val n = dev.name ?: dev.address
-                      box.addView(make3dButton(ctx, "📱 " + n, "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
-                  }
-              } catch (_: Exception) {}
-              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-              return bg
-          }
+          
           EOF
       - name: Step 3c VoicePhone
         run: |
@@ -1204,6 +1189,15 @@ jobs:
                   bigLogo.animate().alpha(1f).scaleX(1.05f).scaleY(1.05f).setDuration(750).start()
                   handler.postDelayed({ box.animate().alpha(0f).setDuration(600).withEndAction { rootLayout.removeView(box); if (splashOverlay == box) splashOverlay = null }.start() }, 2100)
               }
+              fun handlePickedTreeUri(uri: Uri) {
+                  try {
+                      ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                  } catch (_: Exception) {}
+                  musicEngine.loadTreeUri(uri, false)
+                  radioModeInDrawer = false
+                  togglePlaylistDrawer(true)
+                  Toast.makeText(ctx, "Wczytano utwory: " + musicEngine.tracks.size, Toast.LENGTH_SHORT).show()
+              }
 
               fun handlePickedUri(slot: Int, uri: Uri) {
                   try {
@@ -1440,12 +1434,8 @@ jobs:
               }
 
               private fun openUsbPicker() {
-                  closeAllWindows {
-                      val usbs = musicEngine.findUsbRoots(); val start = if (usbs.isNotEmpty()) usbs.first() else File("/storage")
-                      var ov: View? = null; ov = buildFolderChooserOverlay(ctx, "WYBIERZ FOLDER Z PENDRIVE / USB", start, { dir -> musicEngine.loadFolder(dir, false); radioModeInDrawer = false; closeAllWindows { togglePlaylistDrawer(true) } }) { closeAllWindows() }
-                      activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-                  }
-              }
+                closeAllWindows { onPickFile?.invoke(30) }
+             }
 
               private fun openMainMusicFolderPicker() {
                   closeAllWindows {
@@ -1613,11 +1603,15 @@ jobs:
                   @Suppress("DEPRECATION")
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   if (Build.VERSION.SDK_INT >= 23) {
-                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE), 3001)
+                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE, "android.permission.READ_MEDIA_AUDIO"), 3001)
                   }
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
                       pendingSlot = slot
-                      startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
+                      if (slot == 30 && Build.VERSION.SDK_INT >= 21) {
+                          startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }, 2002)
+                      } else {
+                          startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
+                      }
                   }
                   setContentView(manager!!.rootLayout)
                   handleVoiceIntent(intent)
@@ -1631,7 +1625,13 @@ jobs:
               override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean { if (manager?.handleHardwareKey(keyCode, event) == true) return true; return super.onKeyDown(keyCode, event) }
               override fun onGenericMotionEvent(event: MotionEvent?): Boolean { if (event != null && event.action == MotionEvent.ACTION_SCROLL && manager?.handleRotaryScroll(event.getAxisValue(MotionEvent.AXIS_VSCROLL)) == true) return true; return super.onGenericMotionEvent(event) }
               @Deprecated("Deprecated in Java")
-              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) { super.onActivityResult(requestCode, resultCode, data); if (requestCode == 2001 && resultCode == Activity.RESULT_OK) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) } }
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (resultCode == Activity.RESULT_OK) {
+                      if (requestCode == 2001) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) }
+                      if (requestCode == 2002) data?.data?.let { manager?.handlePickedTreeUri(it) }
+                  }
+              }
               @Deprecated("Deprecated in Java")
               override fun onBackPressed() { manager?.handleHardwareKey(KeyEvent.KEYCODE_BACK, null) }
               override fun onDestroy() { manager?.destroy(); super.onDestroy() }
@@ -1653,6 +1653,7 @@ jobs:
               }
           }
           EOF
+
           
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
