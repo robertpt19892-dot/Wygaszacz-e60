@@ -20,7 +20,7 @@ jobs:
           python3 -c '
           a = chr(97)+"nd"+chr(114)+"oid"
           s = chr(115)+"chemas."+a+".com"
-          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
+          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"E60 Czytanie SMS/Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
           open("app/src/main/AndroidManifest.xml", "w").write(xml)
           '
       - name: Step 2 Gauges
@@ -569,7 +569,294 @@ jobs:
               return bg
           }
           EOF
-          
+      - name: Step 3c VoicePhone
+        run: |
+          cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/E60VoiceAndPhone.kt
+          package com.example.bmwe60cockpit
+          import android.annotation.SuppressLint
+          import android.bluetooth.BluetoothAdapter
+          import android.content.Context
+          import android.content.Intent
+          import android.content.SharedPreferences
+          import android.graphics.Color
+          import android.graphics.Typeface
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.CallLog
+          import android.provider.ContactsContract
+          import android.provider.Settings
+          import android.service.notification.NotificationListenerService
+          import android.service.notification.StatusBarNotification
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import android.speech.tts.TextToSpeech
+          import android.telecom.TelecomManager
+          import android.telephony.SmsManager
+          import android.text.Editable
+          import android.text.TextWatcher
+          import android.view.Gravity
+          import android.view.View
+          import android.widget.*
+          import java.util.Locale
+
+          object E60SpeechBridge {
+              var tts: TextToSpeech? = null
+              var readNotificationsEnabled = true
+              fun initTts(ctx: Context) {
+                  if (tts != null) return
+                  tts = TextToSpeech(ctx.applicationContext) { st ->
+                      if (st == TextToSpeech.SUCCESS) tts?.language = Locale("pl", "PL")
+                  }
+              }
+              fun speak(text: String) {
+                  try { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "e60_tts") } catch (_: Exception) {}
+              }
+          }
+
+          class E60NotificationReader : NotificationListenerService() {
+              override fun onCreate() { super.onCreate(); E60SpeechBridge.initTts(this) }
+              override fun onNotificationPosted(sbn: StatusBarNotification?) {
+                  if (!E60SpeechBridge.readNotificationsEnabled || sbn == null) return
+                  val pkg = sbn.packageName ?: return
+                  val isMsg = pkg.contains("mms") || pkg.contains("sms") || pkg.contains("whatsapp") || pkg.contains("messenger") || pkg.contains("orca") || pkg.contains("telegram")
+                  if (!isMsg) return
+                  val extras = sbn.notification?.extras ?: return
+                  val title = extras.getCharSequence("android.title")?.toString() ?: return
+                  val body = extras.getCharSequence("android.text")?.toString() ?: return
+                  if (body.isNotBlank()) E60SpeechBridge.speak("Wiadomość od " + title + ": " + body)
+              }
+          }
+
+          data class ContactItem(val name: String, val phone: String)
+
+          fun loadPhoneContacts(ctx: Context): List<ContactItem> {
+              val list = mutableListOf<ContactItem>()
+              val seen = mutableSetOf<String>()
+              try {
+                  ctx.contentResolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")?.use { c ->
+                      val nCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                      val pCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                      while (c.moveToNext()) {
+                          val name = c.getString(nCol) ?: continue
+                          val num = (c.getString(pCol) ?: continue).replace(" ", "")
+                          if (seen.add(name + "_" + num)) list.add(ContactItem(name, num))
+                      }
+                  }
+              } catch (_: Exception) {}
+              return list
+          }
+
+          @SuppressLint("MissingPermission")
+          fun placeCallToNumber(ctx: Context, number: String) {
+              val clean = number.replace(Regex("[^0-9+*#]"), "")
+              if (clean.isEmpty()) return
+              try { ctx.startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+              catch (_: Exception) {
+                  try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }
+          }
+
+          @SuppressLint("MissingPermission")
+          fun answerOrEndCall(ctx: Context, answer: Boolean) {
+              if (Build.VERSION.SDK_INT >= 26) {
+                  val tm = ctx.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+                  try { if (answer) tm?.acceptRingingCall() else if (Build.VERSION.SDK_INT >= 28) tm?.endCall() } catch (_: Exception) {}
+              }
+          }
+
+          class E60VoiceAssistant(private val ctx: Context, private val onCommand: (String) -> Unit) {
+              private var recognizer: SpeechRecognizer? = null
+              var isListening = false
+              var onStatus: ((String) -> Unit)? = null
+
+              init { E60SpeechBridge.initTts(ctx) }
+
+              fun startListening() {
+                  if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
+                      E60SpeechBridge.speak("Brak silnika rozpoznawania mowy w systemie.")
+                      return
+                  }
+                  stop()
+                  try {
+                      recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
+                          setRecognitionListener(object : RecognitionListener {
+                              override fun onReadyForSpeech(p: Bundle?) { isListening = true; onStatus?.invoke("🎤 Słucham polecenia po polsku...") }
+                              override fun onBeginningOfSpeech() {}
+                              override fun onRmsChanged(v: Float) {}
+                              override fun onBufferReceived(b: ByteArray?) {}
+                              override fun onEndOfSpeech() { isListening = false; onStatus?.invoke("Przetwarzam...") }
+                              override fun onError(err: Int) { isListening = false; onStatus?.invoke("Błąd mikrofonu (" + err + ") — pobierz język polski offline") }
+                              override fun onResults(res: Bundle?) {
+                                  isListening = false
+                                  val matches = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                                  val spoken = matches?.firstOrNull() ?: ""
+                                  onStatus?.invoke("Rozpoznano: \"" + spoken + "\"")
+                                  if (spoken.isNotBlank()) handleSpokenText(spoken)
+                              }
+                              override fun onPartialResults(p: Bundle?) {}
+                              override fun onEvent(t: Int, p: Bundle?) {}
+                          })
+                      }
+                      val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
+                          putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                      }
+                      recognizer?.startListening(intent)
+                  } catch (_: Exception) { isListening = false }
+              }
+
+              private fun handleSpokenText(raw: String) {
+                  val cmd = raw.lowercase(Locale("pl", "PL")).trim()
+                  when {
+                      cmd.startsWith("zadzwoń do ") || cmd.startsWith("połącz z ") -> {
+                          val target = cmd.removePrefix("zadzwoń do ").removePrefix("połącz z ").trim()
+                          val found = loadPhoneContacts(ctx).firstOrNull { it.name.lowercase(Locale("pl", "PL")).contains(target) }
+                          if (found != null) { E60SpeechBridge.speak("Łączę z " + found.name); placeCallToNumber(ctx, found.phone) }
+                          else { E60SpeechBridge.speak("Nie znaleziono kontaktu " + target) }
+                      }
+                      cmd.startsWith("wybierz numer ") || cmd.startsWith("zadzwoń pod ") -> {
+                          val digits = cmd.replace(Regex("[^0-9]"), "")
+                          if (digits.length >= 3) { E60SpeechBridge.speak("Wybieram numer"); placeCallToNumber(ctx, digits) }
+                      }
+                      cmd.startsWith("wyślij sms do ") -> {
+                          val rest = cmd.removePrefix("wyślij sms do ").trim()
+                          val parts = rest.split(" ", limit = 2)
+                          if (parts.size == 2) {
+                              val found = loadPhoneContacts(ctx).firstOrNull { it.name.lowercase(Locale("pl", "PL")).contains(parts[0]) }
+                              if (found != null) {
+                                  try { @Suppress("DEPRECATION") SmsManager.getDefault().sendTextMessage(found.phone, null, parts[1], null, null); E60SpeechBridge.speak("Wysłano SMS do " + found.name) } catch (_: Exception) {}
+                              }
+                          }
+                      }
+                      cmd.contains("odbierz") -> { E60SpeechBridge.speak("Odbieram"); answerOrEndCall(ctx, true) }
+                      cmd.contains("odrzuć") || cmd.contains("rozłącz") -> { E60SpeechBridge.speak("Rozłączam"); answerOrEndCall(ctx, false) }
+                      else -> onCommand(cmd)
+                  }
+              }
+              fun stop() { try { recognizer?.destroy() } catch (_: Exception) {}; recognizer = null; isListening = false }
+          }
+
+          fun buildFullPhoneAndVoiceOverlay(ctx: Context, prefs: SharedPreferences, voiceAssistant: E60VoiceAssistant, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              val scroll = ScrollView(ctx)
+              val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
+
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = "TELEFON, BLUETOOTH I ASYSTENT GŁOSOWY E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              box.addView(top)
+
+              val tvVoiceStatus = TextView(ctx).apply { text = "Gotowy — powiedz np. \"Zadzwoń do Marek\", \"Muzyka\", \"Nawigacja\", \"Wygaszacz\""; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(0, 8, 0, 8) }
+              voiceAssistant.onStatus = { st -> tvVoiceStatus.text = st }
+              box.addView(make3dButton(ctx, "🎤 POLECENIE GŁOSOWE OFFLINE (PO POLSKU)", "#E21B22", "#991B1B", "#FCA5A5") { voiceAssistant.startListening() })
+              box.addView(tvVoiceStatus)
+
+              val cfgRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              cfgRow.addView(make3dButton(ctx, "POBIERZ JĘZYK POLSKI OFFLINE", "#0284C7", "#0369A1", "#38BDF8") {
+                  try { ctx.startActivity(Intent("com.android.settings.VOICE_INPUT_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                  catch (_: Exception) { try { ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              cfgRow.addView(make3dButton(ctx, "USTAWIENIA BLUETOOTH", "#1E50A2", "#1E3A8A", "#60A5FA") {
+                  try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(cfgRow)
+
+              box.addView(Switch(ctx).apply {
+                  text = "Czytaj na głos przychodzące SMS / WhatsApp"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("read_sms_tts", true); textSize = 15f; setPadding(0, 10, 0, 6)
+                  setOnCheckedChangeListener { _, chk ->
+                      prefs.edit().putBoolean("read_sms_tts", chk).apply(); E60SpeechBridge.readNotificationsEnabled = chk
+                      if (chk) { try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+                  }
+              })
+
+              val callRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              callRow.addView(make3dButton(ctx, "📞 ODBIERZ POŁĄCZENIE", "#10B981", "#047857", "#6EE7B7") { answerOrEndCall(ctx, true) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              callRow.addView(make3dButton(ctx, "📵 ODRZUĆ / ROZŁĄCZ", "#E21B22", "#991B1B", "#FCA5A5") { answerOrEndCall(ctx, false) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              callRow.addView(make3dButton(ctx, "KLAWIATURA", "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(callRow)
+
+              box.addView(TextView(ctx).apply { text = "\nSZYBKIE WYBIERANIE (6 ULUBIONYCH — PRZYTRZYMAJ ABY ZMIENIĆ):"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              val favGrid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+              val contacts = loadPhoneContacts(ctx)
+
+              fun renderFavs() {
+                  favGrid.removeAllViews()
+                  for (r in 0..1) {
+                      val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                      for (c in 0..2) {
+                          val slot = r * 3 + c
+                          val fName = prefs.getString("fav_name_" + slot, "") ?: ""
+                          val fNum = prefs.getString("fav_num_" + slot, "") ?: ""
+                          val lbl = if (fName.isNotEmpty()) "★ " + fName else "+ Ulubiony " + (slot + 1)
+                          val btn = make3dButton(ctx, lbl, "#1E293B", "#0F172A", if (fName.isNotEmpty()) "#38BDF8" else "#475569") {
+                              if (fNum.isNotEmpty()) { E60SpeechBridge.speak("Dzwonię do " + fName); placeCallToNumber(ctx, fNum) }
+                              else Toast.makeText(ctx, "Przytrzymaj kafelek lub kliknij kontakt poniżej", Toast.LENGTH_SHORT).show()
+                          }
+                          btn.setOnLongClickListener {
+                              Toast.makeText(ctx, "Wybierz kontakt z listy poniżej dla slotu " + (slot + 1), Toast.LENGTH_SHORT).show()
+                              prefs.edit().putInt("assign_fav_slot", slot).apply(); true
+                          }
+                          row.addView(btn.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                      }
+                      favGrid.addView(row)
+                  }
+              }
+              renderFavs(); box.addView(favGrid)
+
+              box.addView(TextView(ctx).apply { text = "\nKSIĄŻKA TELEFONICZNA (SZUKAJ LUB KLIKNIJ ABY ZADZWONIĆ):"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              val searchEt = EditText(ctx).apply { hint = "Wpisz imię lub numer..."; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
+              box.addView(searchEt)
+
+              val contactsBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+              fun renderContacts(filter: String) {
+                  contactsBox.removeAllViews()
+                  val f = filter.lowercase(Locale("pl", "PL"))
+                  val filtered = if (f.isEmpty()) contacts.take(40) else contacts.filter { it.name.lowercase(Locale("pl", "PL")).contains(f) || it.phone.contains(f) }.take(40)
+                  if (filtered.isEmpty()) contactsBox.addView(TextView(ctx).apply { text = "Brak kontaktów (sprawdź synchronizację Bluetooth PBAP)."; setTextColor(Color.GRAY) })
+                  filtered.forEach { item ->
+                      val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                      row.addView(make3dButton(ctx, "📞 " + item.name + " (" + item.phone + ")", "#0F172A", "#070B14", "#334155") {
+                          E60SpeechBridge.speak("Dzwonię do " + item.name); placeCallToNumber(ctx, item.phone)
+                      }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                      row.addView(make3dButton(ctx, "★", "#1E50A2", "#1E3A8A", "#60A5FA") {
+                          val s = prefs.getInt("assign_fav_slot", 0) % 6
+                          prefs.edit().putString("fav_name_" + s, item.name).putString("fav_num_" + s, item.phone).putInt("assign_fav_slot", (s + 1) % 6).apply()
+                          renderFavs(); Toast.makeText(ctx, "Dodano do Ulubionych: " + item.name, Toast.LENGTH_SHORT).show()
+                      }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+                      contactsBox.addView(row)
+                  }
+              }
+              renderContacts("")
+              searchEt.addTextChangedListener(object : TextWatcher {
+                  override fun afterTextChanged(s: Editable?) { renderContacts(s?.toString() ?: "") }
+                  override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                  override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+              })
+              box.addView(contactsBox)
+
+              try {
+                  @Suppress("DEPRECATION")
+                  val bt = BluetoothAdapter.getDefaultAdapter()
+                  @SuppressLint("MissingPermission")
+                  val devs = bt?.bondedDevices
+                  if (!devs.isNullOrEmpty()) {
+                      box.addView(TextView(ctx).apply { text = "\nSPAROWANE URZĄDZENIA BLUETOOTH:"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+                      devs.forEach { dev ->
+                          @Suppress("MissingPermission")
+                          val n = dev.name ?: dev.address
+                          box.addView(make3dButton(ctx, "📱 " + n, "#1E293B", "#0F172A", "#64748B") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
+                      }
+                  }
+              } catch (_: Exception) {}
+
+              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
+          EOF
+  
       - name: Step 4 Manager
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt
@@ -583,6 +870,8 @@ jobs:
           import android.net.Uri
           import android.os.Handler
           import android.os.Looper
+          import android.telephony.PhoneStateListener
+          import android.telephony.TelephonyManager
           import android.text.TextUtils
           import android.view.*
           import android.widget.*
@@ -596,6 +885,7 @@ jobs:
               private val prefs = ctx.getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE)
               private val handler = Handler(Looper.getMainLooper())
               private val musicEngine = E60MusicEngine(ctx, prefs)
+              private lateinit var voiceAssistant: E60VoiceAssistant
               private lateinit var bgImage: ImageView; private lateinit var saverLayer: FrameLayout; private lateinit var freeLayer: FrameLayout
               private lateinit var leftPanel: LinearLayout; private lateinit var rightPanel: LinearLayout; private lateinit var dimOverlay: View
               private lateinit var logoView: Bmw3dLogoView; private lateinit var gEct: PerformanceGaugeView; private lateinit var gEot: PerformanceGaugeView; private lateinit var gVolt: PerformanceGaugeView
@@ -605,7 +895,9 @@ jobs:
               private var homePlayerBox: LinearLayout? = null; private var tvMarqueeTitle: TextView? = null
               private var drawerHandleBtn: TextView? = null; private var playlistDrawer: LinearLayout? = null
               private var playlistScroll: ScrollView? = null; private var playlistItemsBox: LinearLayout? = null
-              private var drawerOpen = false; private var saverPaused = false; var lastKnobKeyInfo = "Brak (obróć lub wciśnij pokrętło)"
+              private var incomingCallBanner: LinearLayout? = null; private var tvIncomingCaller: TextView? = null
+              private var drawerOpen = false; private var saverPaused = false; var lastKnobKeyInfo = "Brak (wciśnij przycisk kierownicy lub pokrętło)"
+              private var lastRawKeyCode = -1
               private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
               private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0
               private val colorPalette = listOf("#E21B22", "#00A3E0", "#FFFFFF", "#F59E0B", "#10B981", "#A855F7")
@@ -632,49 +924,76 @@ jobs:
               }
 
               init {
+                  E60SpeechBridge.readNotificationsEnabled = prefs.getBoolean("read_sms_tts", true)
+                  voiceAssistant = E60VoiceAssistant(ctx) { cmd -> handleAppVoiceCommand(cmd) }
                   musicEngine.onStateChanged = { refreshPlayerAndPlaylist() }
-                  buildUI(); musicEngine.restoreLastSession(); applySettings()
+                  buildUI(); musicEngine.restoreLastSession(); applySettings(); setupCallMonitor()
                   handler.postDelayed(beepRunnable, 3000)
                   if (!isScreensaver) triggerBootSplash()
               }
-              fun destroy() { demoMode = false; musicEngine.release(); handler.removeCallbacksAndMessages(null) }
+              fun destroy() { demoMode = false; voiceAssistant.stop(); musicEngine.release(); handler.removeCallbacksAndMessages(null) }
               fun isSaverPaused(): Boolean = saverPaused
+              fun startVoiceCommand() { voiceAssistant.startListening() }
+
+              private fun handleAppVoiceCommand(cmd: String) {
+                  when {
+                      cmd.contains("włącz muzykę") || cmd.contains("graj") || cmd.contains("odtwarzaj") -> { if (!musicEngine.isPlaying) musicEngine.togglePlay(); E60SpeechBridge.speak("Odtwarzam muzykę") }
+                      cmd.contains("pauza") || cmd.contains("zatrzymaj") || cmd.contains("stop") -> { if (musicEngine.isPlaying) musicEngine.togglePlay(); E60SpeechBridge.speak("Pauza") }
+                      cmd.contains("następny") || cmd.contains("kolejny") -> { musicEngine.next(); E60SpeechBridge.speak("Następny utwór") }
+                      cmd.contains("poprzedni") || cmd.contains("wstecz utwór") -> { musicEngine.prev(); E60SpeechBridge.speak("Poprzedni utwór") }
+                      cmd.contains("otwórz playlistę") || cmd.contains("pokaż playlistę") || cmd.contains("lista utworów") -> { togglePlaylistDrawer(true); E60SpeechBridge.speak("Otwieram playlistę") }
+                      cmd.contains("zamknij playlistę") || cmd.contains("ukryj playlistę") -> { togglePlaylistDrawer(false) }
+                      cmd.contains("nawigacja") || cmd.contains("mapa") -> { E60SpeechBridge.speak("Uruchamiam nawigację"); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
+                      cmd.contains("wygaszacz") || cmd.contains("zegary") -> { previewMode = true; applySettings(); E60SpeechBridge.speak("Włączam zegary") }
+                      cmd.contains("pulpit") || cmd.contains("ekran główny") -> { previewMode = false; applySettings(); E60SpeechBridge.speak("Pulpit główny") }
+                      cmd.contains("wstrzymaj") -> { if (!saverPaused) toggleSaverPause() }
+                      cmd.contains("telefon") || cmd.contains("kontakty") -> { openPhoneBtOverlay(); E60SpeechBridge.speak("Otwieram telefon") }
+                      else -> E60SpeechBridge.speak("Nie rozpoznano polecenia: " + cmd)
+                  }
+              }
+
+              @Suppress("DEPRECATION")
+              private fun setupCallMonitor() {
+                  try {
+                      val tm = ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                      tm?.listen(object : PhoneStateListener() {
+                          override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                              if (state == TelephonyManager.CALL_STATE_RINGING) {
+                                  val num = phoneNumber ?: ""
+                                  val contact = if (num.isNotEmpty()) loadPhoneContacts(ctx).firstOrNull { it.phone.endsWith(num.takeLast(7)) } else null
+                                  val label = contact?.name ?: if (num.isNotEmpty()) num else "Połączenie przychodzące"
+                                  E60SpeechBridge.speak("Połączenie przychodzące: " + label)
+                                  tvIncomingCaller?.text = "📞 POŁĄCZENIE: " + label
+                                  incomingCallBanner?.visibility = View.VISIBLE
+                                  incomingCallBanner?.bringToFront()
+                              } else if (state == TelephonyManager.CALL_STATE_IDLE || state == TelephonyManager.CALL_STATE_OFFHOOK) {
+                                  incomingCallBanner?.visibility = View.GONE
+                              }
+                          }
+                      }, PhoneStateListener.LISTEN_CALL_STATE)
+                  } catch (_: Exception) {}
+              }
 
               fun handleHardwareKey(keyCode: Int, event: KeyEvent?): Boolean {
                   if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
+                  lastRawKeyCode = keyCode
                   lastKnobKeyInfo = KeyEvent.keyCodeToString(keyCode) + " (" + keyCode + ")"
+                  val customVoiceKey = prefs.getInt("custom_voice_key", -1)
+                  if (keyCode == KeyEvent.KEYCODE_VOICE_ASSIST || keyCode == KeyEvent.KEYCODE_ASSIST || keyCode == KeyEvent.KEYCODE_HEADSETHOOK || (customVoiceKey > 0 && keyCode == customVoiceKey)) {
+                      startVoiceCommand(); return true
+                  }
                   val mode = prefs.getInt("idrive_knob_mode", 0)
                   val centerPlay = prefs.getBoolean("idrive_center_play", false)
                   when (keyCode) {
-                      KeyEvent.KEYCODE_DPAD_UP -> {
-                          if (drawerOpen) { musicEngine.prev(); return true }
-                          if (mode == 2) launchConfiguredNavi(ctx, prefs) { openNaviPicker() } else openPhoneBtOverlay()
-                          return true
-                      }
-                      KeyEvent.KEYCODE_DPAD_DOWN -> {
-                          if (drawerOpen) { musicEngine.next(); return true }
-                          if (mode == 2) openPhoneBtOverlay() else toggleSaverPause()
-                          return true
-                      }
-                      KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                          if (mode == 1) musicEngine.next() else launchConfiguredNavi(ctx, prefs) { openNaviPicker() }
-                          return true
-                      }
-                      KeyEvent.KEYCODE_DPAD_LEFT -> {
-                          if (mode == 1) musicEngine.prev() else togglePlaylistDrawer(!drawerOpen)
-                          return true
-                      }
-                      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                          if (centerPlay) musicEngine.togglePlay() else toggleSaverPause()
-                          return true
-                      }
+                      KeyEvent.KEYCODE_DPAD_UP -> { if (drawerOpen) { musicEngine.prev(); return true }; if (mode == 2) launchConfiguredNavi(ctx, prefs) { openNaviPicker() } else openPhoneBtOverlay(); return true }
+                      KeyEvent.KEYCODE_DPAD_DOWN -> { if (drawerOpen) { musicEngine.next(); return true }; if (mode == 2) openPhoneBtOverlay() else toggleSaverPause(); return true }
+                      KeyEvent.KEYCODE_DPAD_RIGHT -> { if (mode == 1) musicEngine.next() else launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; return true }
+                      KeyEvent.KEYCODE_DPAD_LEFT -> { if (mode == 1) musicEngine.prev() else togglePlaylistDrawer(!drawerOpen); return true }
+                      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (centerPlay) musicEngine.togglePlay() else toggleSaverPause(); return true }
                       KeyEvent.KEYCODE_MEDIA_NEXT -> { musicEngine.next(); return true }
                       KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { musicEngine.prev(); return true }
                       KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { musicEngine.togglePlay(); return true }
-                      KeyEvent.KEYCODE_BACK -> {
-                          if (drawerOpen) { togglePlaylistDrawer(false); return true }
-                          if (previewMode) { previewMode = false; applySettings(); return true }
-                      }
+                      KeyEvent.KEYCODE_BACK -> { if (drawerOpen) { togglePlaylistDrawer(false); return true }; if (previewMode) { previewMode = false; applySettings(); return true } }
                   }
                   return false
               }
@@ -687,9 +1006,7 @@ jobs:
               }
 
               private fun toggleSaverPause() {
-                  saverPaused = !saverPaused
-                  iDriveView?.saverPaused = saverPaused
-                  iDriveView?.invalidate()
+                  saverPaused = !saverPaused; iDriveView?.saverPaused = saverPaused; iDriveView?.invalidate()
                   Toast.makeText(ctx, if (saverPaused) "Wygaszacz WSTRZYMANY" else "Wygaszacz AKTYWNY", Toast.LENGTH_SHORT).show()
               }
 
@@ -699,8 +1016,7 @@ jobs:
                   val box = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#04060A")); isClickable = true; alpha = 1f }
                   val bigLogo = Bmw3dLogoView(ctx).apply { scaleX = 0.78f; scaleY = 0.78f; alpha = 0f }
                   box.addView(bigLogo, FrameLayout.LayoutParams(420, 420, Gravity.CENTER))
-                  rootLayout.addView(box, FrameLayout.LayoutParams(-1, -1))
-                  splashOverlay = box
+                  rootLayout.addView(box, FrameLayout.LayoutParams(-1, -1)); splashOverlay = box
                   bigLogo.animate().alpha(1f).scaleX(1.05f).scaleY(1.05f).setDuration(750).start()
                   handler.postDelayed({ box.animate().alpha(0f).setDuration(600).withEndAction { rootLayout.removeView(box); if (splashOverlay == box) splashOverlay = null }.start() }, 2100)
               }
@@ -711,8 +1027,7 @@ jobs:
                       val file = File(ctx.filesDir, name)
                       ctx.contentResolver.openInputStream(uri)?.use { inp -> FileOutputStream(file).use { out -> inp.copyTo(out) } }
                       if (slot in 0..2) lightState = slot
-                      updateBackgroundPhoto()
-                      Toast.makeText(ctx, "Zapisano tapetę!", Toast.LENGTH_SHORT).show()
+                      updateBackgroundPhoto(); Toast.makeText(ctx, "Zapisano tapetę!", Toast.LENGTH_SHORT).show()
                   } catch (_: Exception) { Toast.makeText(ctx, "Błąd zapisu tapety", Toast.LENGTH_SHORT).show() }
               }
 
@@ -761,15 +1076,24 @@ jobs:
                       rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END))
 
                       val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 40f }
+                      val btnMic = Button(ctx).apply { text = "🎤"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#38BDF8"); layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { startVoiceCommand() } }
                       val btnHome = Button(ctx).apply { text = "🏠"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#E21B22"); layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { openStockDisplayMenu(ctx) } }
                       val btnGear = Button(ctx).apply { text = "⚙"; textSize = 22f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#64748B"); layoutParams = LinearLayout.LayoutParams(80, 74); setOnClickListener { openMainSettings() } }
-                      btns.addView(btnHome); btns.addView(btnGear); topBtns = btns
+                      btns.addView(btnMic); btns.addView(btnHome); btns.addView(btnGear); topBtns = btns
                       rootLayout.addView(btns, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = 20; rightMargin = 24 })
+
+                      val callBan = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE; elevation = 60f; background = makeGaugeStyleDrawable(26f, "#10B981"); setPadding(22, 16, 22, 16) }
+                      val tvCall = TextView(ctx).apply { text = "📞 POŁĄCZENIE"; setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 18, 0) }
+                      tvIncomingCaller = tvCall; callBan.addView(tvCall)
+                      callBan.addView(make3dButton(ctx, "ODBIERZ", "#10B981", "#047857", "#6EE7B7") { answerOrEndCall(ctx, true); callBan.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 10 } })
+                      callBan.addView(make3dButton(ctx, "ODRZUĆ", "#E21B22", "#991B1B", "#FCA5A5") { answerOrEndCall(ctx, false); callBan.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+                      incomingCallBanner = callBan
+                      rootLayout.addView(callBan, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 24 })
+
                       buildPreviewBar()
                   }
                   gEct.setValue(89f); gEot.setValue(94f); gVolt.setValue(14.2f); gNm.setValue(120f); gKm.setValue(65f)
               }
-
               private fun buildHomePlayerAndDrawer() {
                   val pBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
                   val titleTv = TextView(ctx).apply {
@@ -818,6 +1142,7 @@ jobs:
                   drawer.addView(sideBtns); playlistDrawer = drawer
                   rootLayout.addView(drawer, FrameLayout.LayoutParams(520, -1, Gravity.START))
               }
+
               private fun togglePlaylistDrawer(open: Boolean) {
                   val dr = playlistDrawer ?: return
                   val w = (rootLayout.width / 2).coerceAtLeast(320)
@@ -878,9 +1203,13 @@ jobs:
                   rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
               }
 
-              private fun openPhoneBtOverlay() { var ov: View? = null; ov = buildPhoneBluetoothOverlay(ctx) { ov?.let { rootLayout.removeView(it) } }; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
+              private fun openPhoneBtOverlay() { var ov: View? = null; ov = buildFullPhoneAndVoiceOverlay(ctx, prefs, voiceAssistant) { ov?.let { rootLayout.removeView(it) } }; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
               private fun openNaviPicker() { var ov: View? = null; ov = buildNaviPickerOverlay(ctx, prefs) { ov?.let { rootLayout.removeView(it) } }; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
-              private fun openMainSettings() { var ov: View? = null; ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, onPickFile, { openMainMusicFolderPicker() }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { ov?.let { rootLayout.removeView(it) } }); rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
+              private fun openMainSettings() {
+                  var ov: View? = null
+                  ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, onPickFile, { openMainMusicFolderPicker() }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { ov?.let { rootLayout.removeView(it) } })
+                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+              }
               private fun openSaverSettings() { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { ov?.let { rootLayout.removeView(it) } }); rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) }
 
               private fun buildPreviewBar() {
@@ -986,11 +1315,13 @@ jobs:
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/MainActivity.kt
           package com.example.bmwe60cockpit
+          import android.Manifest
           import android.app.Activity
           import android.content.BroadcastReceiver
           import android.content.Context
           import android.content.Intent
           import android.content.pm.ActivityInfo
+          import android.os.Build
           import android.os.Bundle
           import android.service.dreams.DreamService
           import android.view.KeyEvent
@@ -1007,11 +1338,19 @@ jobs:
                   window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                   @Suppress("DEPRECATION")
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                  if (Build.VERSION.SDK_INT >= 23) {
+                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE), 3001)
+                  }
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
                       pendingSlot = slot
                       startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
                   }
                   setContentView(manager!!.rootLayout)
+                  handleVoiceIntent(intent)
+              }
+              override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleVoiceIntent(intent) }
+              private fun handleVoiceIntent(i: Intent?) {
+                  if (i?.action == Intent.ACTION_VOICE_COMMAND || i?.action == Intent.ACTION_ASSIST) manager?.startVoiceCommand()
               }
               override fun onResume() { super.onResume(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
               override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
