@@ -595,6 +595,54 @@ jobs:
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
               fun release() { try { player?.release() } catch (_: Exception) {}; player = null }
           }
+          fun buildFolderChooserOverlay(ctx: Context, title: String, startDir: File, onFolderSelected: (File) -> Unit, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              var curDir = if (startDir.exists() && startDir.isDirectory) startDir else Environment.getExternalStorageDirectory()
+              val mainBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 28, 40, 28) }
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = title; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "WYBIERZ TEN FOLDER", "#10B981", "#047857", "#6EE7B7") { onFolderSelected(curDir); onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 10 } })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              mainBox.addView(top)
+              val tvPath = TextView(ctx).apply { text = curDir.absolutePath; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(0, 8, 0, 10) }
+              mainBox.addView(tvPath)
+              val scroll = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
+              val listBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+              fun renderDir(dir: File) {
+                  curDir = dir; tvPath.text = dir.absolutePath; listBox.removeAllViews()
+                  dir.parentFile?.let { par -> if (par.canRead()) listBox.addView(make3dButton(ctx, "⬆  .. (Folder wyżej)", "#334155", "#1E293B", "#64748B") { renderDir(par) }) }
+                  dir.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.forEach { sub -> listBox.addView(make3dButton(ctx, "📁  " + sub.name, "#1E293B", "#0F172A", "#64748B") { renderDir(sub) }) }
+              }
+              renderDir(curDir); scroll.addView(listBox); mainBox.addView(scroll); bg.addView(mainBox, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
+
+          fun launchConfiguredNavi(ctx: Context, prefs: SharedPreferences, onPickNavi: () -> Unit) {
+              val pkg = prefs.getString("navi_pkg", "") ?: ""
+              if (pkg.isNotEmpty()) { ctx.packageManager.getLaunchIntentForPackage(pkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return } }
+              onPickNavi()
+          }
+
+          fun buildNaviPickerOverlay(ctx: Context, prefs: SharedPreferences, onClose: () -> Unit): View {
+              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
+              val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+              top.addView(TextView(ctx).apply { text = "WYBIERZ PROGRAM NAWIGACJI (▶ PRAWO)"; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+              box.addView(top)
+              val pm = ctx.packageManager
+              pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0).sortedBy { it.loadLabel(pm).toString() }.forEach { info ->
+                  val pkgName = info.activityInfo.packageName
+                  if (pkgName != ctx.packageName) {
+                      box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#0F172A", "#64748B") {
+                          prefs.edit().putString("navi_pkg", pkgName).apply(); onClose()
+                          pm.getLaunchIntentForPackage(pkgName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
+                      })
+                  }
+              }
+              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+              return bg
+          }
           
           EOF
       - name: Step 3c VoicePhone
