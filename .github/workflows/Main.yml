@@ -964,7 +964,7 @@ jobs:
               private val handler = Handler(Looper.getMainLooper())
               private val musicEngine = E60MusicEngine(ctx, prefs)
               private var radioPlayer: MediaPlayer? = null
-              private lateinit var voiceAssistant: E60VoiceAssistant
+              private var voiceAssistant: E60VoiceAssistant? = null
               private lateinit var bgImage: ImageView; private lateinit var saverLayer: FrameLayout; private lateinit var freeLayer: FrameLayout
               private lateinit var leftPanel: LinearLayout; private lateinit var rightPanel: LinearLayout; private lateinit var dimOverlay: View
               private lateinit var logoView: Bmw3dLogoView; private lateinit var gEct: PerformanceGaugeView; private lateinit var gEot: PerformanceGaugeView; private lateinit var gVolt: PerformanceGaugeView
@@ -1028,17 +1028,35 @@ jobs:
                   if (!isScreensaver) {
                       triggerBootSplash()
                       if (prefs.getBoolean("navi_was_active", false)) handler.postDelayed({ launchConfiguredNavi(ctx, prefs) {} }, 2500)
+                  try {
+                      val filter = android.content.IntentFilter().apply {
+                          addAction("com.zq.canbus.action.KEY")
+                          addAction("com.zq.action.KEY_EVENT")
+                          addAction("com.dofun.carsetting.KEY")
+                          addAction("android.intent.action.MEDIA_BUTTON")
+                      }
+                      val rcv = object : android.content.BroadcastReceiver() {
+                          override fun onReceive(c: Context?, i: Intent?) {
+                              val code = i?.getIntExtra("key", i.getIntExtra("keycode", i.getIntExtra("cmd", -1))) ?: -1
+                              lastKnobKeyInfo = "CAN ZQ9109: " + (i?.action ?: "") + " [" + code + "]"
+                              if (code > 0) handleHardwareKey(code, null)
+                          }
+                      }
+                      if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(rcv, filter, Context.RECEIVER_EXPORTED)
+                      else ctx.registerReceiver(rcv, filter)
+                  } catch (_: Throwable) {}
+
                   }
               }
 
               fun saveStateOnPause() { musicEngine.savePlaybackState() }
               fun onAppResumed() { prefs.edit().putBoolean("navi_was_active", false).apply(); musicEngine.savePlaybackState() }
-              fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
+              fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant?.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
               fun isSaverPaused(): Boolean = saverPaused
               fun startVoiceCommand() {
                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 180)
-                  voiceAssistant.startListening()
-                  handler.postDelayed({ if (!voiceAssistant.isListening && musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 600) }, 6000)
+                  voiceAssistant?.startListening()
+                  handler.postDelayed({ if (voiceAssistant?.isListening != true && musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 600) }, 6000)
               }
 
               private fun stopRadio() { try { radioPlayer?.stop(); radioPlayer?.release() } catch (_: Exception) {}; radioPlayer = null }
@@ -1173,6 +1191,13 @@ jobs:
               fun handleHardwareKey(keyCode: Int, event: KeyEvent?): Boolean {
                   if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
                   lastKnobKeyInfo = KeyEvent.keyCodeToString(keyCode) + " (" + keyCode + ")"
+                  if (keyCode == KeyEvent.KEYCODE_TAB) {
+                      val dir = if (event?.isShiftPressed == true) -1 else 1
+                      return handleRotaryScroll(dir.toFloat())
+                  }
+                  if (keyCode == KeyEvent.KEYCODE_PAGE_DOWN || keyCode == KeyEvent.KEYCODE_NAVIGATE_NEXT) return handleRotaryScroll(1f)
+                  if (keyCode == KeyEvent.KEYCODE_PAGE_UP || keyCode == KeyEvent.KEYCODE_NAVIGATE_PREVIOUS) return handleRotaryScroll(-1f)
+
                   val isLong = (event?.repeatCount ?: 0) > 0
                   val customVoiceKey = prefs.getInt("custom_voice_key", -1)
                   if (keyCode == KeyEvent.KEYCODE_VOICE_ASSIST || keyCode == KeyEvent.KEYCODE_ASSIST || keyCode == KeyEvent.KEYCODE_HEADSETHOOK || (customVoiceKey > 0 && keyCode == customVoiceKey)) {
