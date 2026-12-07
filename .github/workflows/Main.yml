@@ -1843,8 +1843,13 @@ jobs:
           }
           EOF
           gradle assembleDebug
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: E60-Cockpit-APK
+          path: "**/build/outputs/apk/**/*.apk"
       - name: Release APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: E60-Cockpit-v1.${{ github.run_number }}
-          files: app/build/outputs/apk/debug/*.apk
+          files: "**/build/outputs/apk/**/*.apk"
