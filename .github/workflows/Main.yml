@@ -1,28 +1,30 @@
-name: Build E60 Cockpit Pro
-on: [push, workflow_dispatch]
+name: Build E60 Cockpit
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
+          distribution: 'temurin'
+
       - name: Step 1 Config
         run: |
           mkdir -p app/src/main/java/com/example/bmwe60cockpit
-          printf "android.useAndroidX=true\nandroid.enableJetifier=true\n" > gradle.properties
-          printf "pluginManagement {\n  repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\ndependencyResolutionManagement {\n  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n  repositories { google(); mavenCentral() }\n}\nrootProject.name = 'E60-Cockpit-Pro'\ninclude ':app'\n" > settings.gradle
-          printf "plugins {\n  id 'com.android.application' version '8.2.2' apply false\n  id 'org.jetbrains.kotlin.android' version '1.9.22' apply false\n}\n" > build.gradle
-          printf "plugins {\n  id 'com.android.application'\n  id 'org.jetbrains.kotlin.android'\n}\nandroid {\n  namespace 'com.example.bmwe60cockpit'\n  compileSdk 34\n  defaultConfig {\n    applicationId 'com.example.bmwe60cockpit'\n    minSdk 24\n    targetSdk 34\n    versionCode 1\n    versionName '1.0'\n  }\n  compileOptions {\n    sourceCompatibility JavaVersion.VERSION_17\n    targetCompatibility JavaVersion.VERSION_17\n  }\n  kotlinOptions {\n    jvmTarget = '17'\n  }\n}\ndependencies {\n  implementation 'androidx.appcompat:appcompat:1.6.1'\n}\n" > app/build.gradle
           python3 -c '
           a = chr(97)+"nd"+chr(114)+"oid"
           s = chr(115)+"chemas."+a+".com"
-          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"E60 Czytanie SMS/Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
+          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.WRITE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.MANAGE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.MODIFY_AUDIO_SETTINGS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":requestLegacyExternalStorage=\"true\" "+a+":usesCleartextTraffic=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"E60 Czytanie SMS/Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
           open("app/src/main/AndroidManifest.xml", "w").write(xml)
           '
+
       - name: Step 2 Gauges
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/GaugeViews.kt
@@ -31,21 +33,27 @@ jobs:
           import android.graphics.*
           import android.view.View
           import java.util.Calendar
-          import kotlin.math.cos
-          import kotlin.math.sin
+          import java.util.Locale
+          import kotlin.math.*
 
           class Bmw3dLogoView(c: Context) : View(c) {
               private val p = Paint(Paint.ANTI_ALIAS_FLAG)
               override fun onDraw(cv: Canvas) {
                   val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 6f
                   if (r <= 10f) return
-                  p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.BLACK); p.color = Color.parseColor("#1E293B"); cv.drawCircle(cx, cy, r, p); p.clearShadowLayer()
-                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.WHITE, Color.parseColor("#64748B"), Color.parseColor("#E2E8F0")), null, Shader.TileMode.CLAMP); cv.drawCircle(cx, cy, r, p); p.shader = null
-                  p.color = Color.parseColor("#090D16"); cv.drawCircle(cx, cy, r * 0.90f, p)
+                  p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.parseColor("#AA000000"))
+                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.WHITE, Color.parseColor("#64748B"), Color.parseColor("#E2E8F0")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
+                  p.color = Color.parseColor("#090D16"); cv.drawCircle(cx, cy, r * 0.89f, p)
                   val ir = r * 0.62f; val rc = RectF(cx - ir, cy - ir, cx + ir, cy + ir)
                   p.color = Color.parseColor("#008AC9"); cv.drawArc(rc, 180f, 90f, true, p); cv.drawArc(rc, 0f, 90f, true, p)
                   p.color = Color.WHITE; cv.drawArc(rc, 270f, 90f, true, p); cv.drawArc(rc, 90f, 90f, true, p)
-                  p.shader = LinearGradient(cx, cy - r, cx, cy + r * 0.2f, Color.parseColor("#55FFFFFF"), Color.TRANSPARENT, Shader.TileMode.CLAMP); cv.drawCircle(cx, cy, r * 0.88f, p); p.shader = null
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.03f; p.color = Color.parseColor("#94A3B8")
+                  cv.drawCircle(cx, cy, ir, p); cv.drawLine(cx - ir, cy, cx + ir, cy, p); cv.drawLine(cx, cy - ir, cx, cy + ir, p)
+                  p.style = Paint.Style.FILL; p.color = Color.WHITE; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD; p.textSize = r * 0.17f
+                  cv.drawText("B", cx - r * 0.45f, cy - r * 0.56f, p); cv.drawText("M", cx, cy - r * 0.69f, p); cv.drawText("W", cx + r * 0.45f, cy - r * 0.56f, p)
+                  p.shader = LinearGradient(cx, cy - r, cx, cy + r * 0.2f, Color.parseColor("#55FFFFFF"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r * 0.88f, p); p.shader = null
               }
           }
 
@@ -53,33 +61,40 @@ jobs:
               private val p = Paint(Paint.ANTI_ALIAS_FLAG)
               var accentColor: Int = Color.parseColor("#E21B22")
               override fun onDraw(cv: Canvas) {
-                  val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 8f
-                  if (r <= 16f) return
-                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#0B0F19"); cv.drawCircle(cx, cy, r, p)
-                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.07f
+                  val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 10f
+                  if (r <= 20f) return
+                  p.style = Paint.Style.FILL; p.setShadowLayer(16f, 0f, 8f, Color.parseColor("#CC000000"))
+                  p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#1E293B"), Color.parseColor("#0B0F19"), Color.parseColor("#030508")), floatArrayOf(0f, 0.72f, 1f), Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.055f
                   p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
-                  cv.drawCircle(cx, cy, r * 0.94f, p); p.shader = null
-                  p.style = Paint.Style.FILL; p.color = Color.parseColor("#080B12"); cv.drawCircle(cx, cy, r * 0.88f, p)
+                  cv.drawCircle(cx, cy, r * 0.96f, p); p.shader = null
+                  val sW = r * 0.03f; p.strokeWidth = sW
+                  val arcR = RectF(cx - r * 0.86f, cy - r * 0.86f, cx + r * 0.86f, cy + r * 0.86f)
+                  p.color = Color.parseColor("#00A3E0"); cv.drawArc(arcR, -110f, 14f, false, p)
+                  p.color = Color.parseColor("#1E50A2"); cv.drawArc(arcR, -96f, 14f, false, p)
+                  p.color = Color.parseColor("#E21B22"); cv.drawArc(arcR, -82f, 14f, false, p)
                   for (i in 0 until 60) {
-                      val ang = Math.toRadians(i * 6.0 - 90.0); val isHour = i % 5 == 0
-                      p.strokeWidth = if (isHour) r * 0.03f else r * 0.012f
-                      p.color = if (isHour) Color.WHITE else Color.parseColor("#475569")
-                      val r1 = r * (if (isHour) 0.72f else 0.78f); val r2 = r * 0.84f
-                      cv.drawLine(cx + cos(ang).toFloat() * r1, cy + sin(ang).toFloat() * r1, cx + cos(ang).toFloat() * r2, cy + sin(ang).toFloat() * r2, p)
+                      val a = Math.toRadians((i * 6 - 90).toDouble()); val isH = i % 5 == 0
+                      p.strokeWidth = if (isH) r * 0.028f else r * 0.012f
+                      p.color = if (isH) Color.WHITE else Color.parseColor("#64748B")
+                      val r1 = r * (if (isH) 0.76f else 0.82f); val r2 = r * 0.89f
+                      cv.drawLine(cx + (r1 * cos(a)).toFloat(), cy + (r1 * sin(a)).toFloat(), cx + (r2 * cos(a)).toFloat(), cy + (r2 * sin(a)).toFloat(), p)
                   }
-                  val cal = Calendar.getInstance()
-                  val sec = cal.get(Calendar.SECOND) + cal.get(Calendar.MILLISECOND) / 1000f
-                  val min = cal.get(Calendar.MINUTE) + sec / 60f
-                  val hr = (cal.get(Calendar.HOUR) % 12) + min / 60f
-                  p.strokeCap = Paint.Cap.ROUND
-                  val hAng = Math.toRadians(hr * 30.0 - 90.0); p.color = Color.WHITE; p.strokeWidth = r * 0.055f
-                  cv.drawLine(cx, cy, cx + cos(hAng).toFloat() * (r * 0.50f), cy + sin(hAng).toFloat() * (r * 0.50f), p)
-                  val mAng = Math.toRadians(min * 6.0 - 90.0); p.color = Color.parseColor("#E2E8F0"); p.strokeWidth = r * 0.038f
-                  cv.drawLine(cx, cy, cx + cos(mAng).toFloat() * (r * 0.70f), cy + sin(mAng).toFloat() * (r * 0.70f), p)
-                  val sAng = Math.toRadians(sec * 6.0 - 90.0); p.color = accentColor; p.strokeWidth = r * 0.02f
-                  cv.drawLine(cx - cos(sAng).toFloat() * (r * 0.15f), cy - sin(sAng).toFloat() * (r * 0.15f), cx + cos(sAng).toFloat() * (r * 0.78f), cy + sin(sAng).toFloat() * (r * 0.78f), p)
-                  p.style = Paint.Style.FILL; p.color = accentColor; cv.drawCircle(cx, cy, r * 0.06f, p)
-                  postInvalidateDelayed(200)
+                  p.style = Paint.Style.FILL; p.color = Color.WHITE; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD; p.textSize = r * 0.14f
+                  for (h in 1..12) { val a = Math.toRadians((h * 30 - 90).toDouble()); cv.drawText(h.toString(), cx + (r * 0.62f * cos(a)).toFloat(), cy + (r * 0.62f * sin(a)).toFloat() + r * 0.05f, p) }
+                  val cal = Calendar.getInstance(); val sec = cal.get(Calendar.SECOND) + cal.get(Calendar.MILLISECOND) / 1000f
+                  val min = cal.get(Calendar.MINUTE) + sec / 60f; val hr = (cal.get(Calendar.HOUR) % 12) + min / 60f
+                  p.strokeCap = Paint.Cap.ROUND; p.setShadowLayer(8f, 3f, 4f, Color.BLACK)
+                  val aH = Math.toRadians((hr * 30 - 90).toDouble()); p.strokeWidth = r * 0.048f; p.color = Color.WHITE
+                  cv.drawLine(cx, cy, cx + (r * 0.48f * cos(aH)).toFloat(), cy + (r * 0.48f * sin(aH)).toFloat(), p)
+                  val aM = Math.toRadians((min * 6 - 90).toDouble()); p.strokeWidth = r * 0.032f; p.color = Color.parseColor("#E2E8F0")
+                  cv.drawLine(cx, cy, cx + (r * 0.72f * cos(aM)).toFloat(), cy + (r * 0.72f * sin(aM)).toFloat(), p)
+                  val aS = Math.toRadians((sec * 6 - 90).toDouble()); p.strokeWidth = r * 0.016f; p.color = accentColor
+                  cv.drawLine(cx - (r * 0.16f * cos(aS)).toFloat(), cy - (r * 0.16f * sin(aS)).toFloat(), cx + (r * 0.80f * cos(aS)).toFloat(), cy + (r * 0.80f * sin(aS)).toFloat(), p)
+                  p.clearShadowLayer(); p.color = accentColor; cv.drawCircle(cx, cy, r * 0.06f, p)
+                  p.color = Color.parseColor("#0F172A"); cv.drawCircle(cx, cy, r * 0.025f, p)
+                  postInvalidateDelayed(50)
               }
           }
 
@@ -88,53 +103,52 @@ jobs:
               var textColor: Int = Color.WHITE
               override fun onDraw(cv: Canvas) {
                   val cal = Calendar.getInstance()
-                  val txt = String.format("%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+                  val txt = String.format(Locale.getDefault(), "%02d:%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), cal.get(Calendar.SECOND))
                   p.color = textColor; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
-                  p.textSize = (height * 0.68f).coerceAtLeast(24f)
-                  p.setShadowLayer(10f, 0f, 4f, Color.BLACK)
-                  cv.drawText(txt, width / 2f, height * 0.74f, p)
-                  postInvalidateDelayed(1000)
+                  p.textSize = height * 0.56f; p.setShadowLayer(12f, 0f, 4f, Color.BLACK)
+                  cv.drawText(txt, width / 2f, height * 0.72f, p)
+                  postInvalidateDelayed(500)
               }
           }
 
-          class PerformanceGaugeView(c: Context, private val title: String, private val unit: String, private var minVal: Float, private var maxVal: Float, private var accentHex: String, private val iconType: Int) : View(c) {
-              private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var currentVal = minVal
+          class PerformanceGaugeView(c: Context, private val title: String, private val unit: String, private val minV: Float, private var maxV: Float, private var accentHex: String, private val iconType: Int) : View(c) {
+              private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+              private var curV = minV
+              fun setValue(v: Float) { curV = v.coerceIn(minV, maxV); invalidate() }
+              fun setMaxValue(m: Float) { maxV = m.coerceAtLeast(minV + 10f); invalidate() }
               fun setAccentHex(hex: String) { accentHex = hex; invalidate() }
-              fun setMaxValue(newMax: Float) { if (newMax > minVal) { maxVal = newMax; currentVal = currentVal.coerceIn(minVal, maxVal); invalidate() } }
-              fun setValue(v: Float) { currentVal = v.coerceIn(minVal, maxVal); invalidate() }
               override fun onDraw(cv: Canvas) {
                   val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 8f
-                  if (r <= 16f) return
-                  p.style = Paint.Style.FILL; p.setShadowLayer(14f, 0f, 8f, Color.parseColor("#CC000000")); p.color = Color.parseColor("#0B0F19"); cv.drawCircle(cx, cy, r, p); p.clearShadowLayer()
-                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.08f
-                  p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP); cv.drawCircle(cx, cy, r * 0.94f, p); p.shader = null
-                  p.style = Paint.Style.FILL; p.shader = RadialGradient(cx, cy, r * 0.88f, Color.parseColor("#172033"), Color.parseColor("#070A10"), Shader.TileMode.CLAMP); cv.drawCircle(cx, cy, r * 0.88f, p); p.shader = null
-                  val arcR = r * 0.75f; val arcRect = RectF(cx - arcR, cy - arcR, cx + arcR, cy + arcR)
-                  p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = r * 0.11f; p.color = Color.parseColor("#1E293B"); cv.drawArc(arcRect, 135f, 270f, false, p)
-                  val ratio = ((currentVal - minVal) / (maxVal - minVal)).coerceIn(0f, 1f); p.color = Color.parseColor(accentHex); cv.drawArc(arcRect, 135f, 270f * ratio, false, p)
+                  if (r <= 15f) return
+                  p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.parseColor("#CC000000"))
+                  p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#182234"), Color.parseColor("#070A10")), null, Shader.TileMode.CLAMP)
+                  cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
+                  p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.055f; p.color = Color.parseColor("#334155"); cv.drawCircle(cx, cy, r * 0.96f, p)
+                  val arcR = RectF(cx - r * 0.80f, cy - r * 0.80f, cx + r * 0.80f, cy + r * 0.80f)
+                  p.strokeWidth = r * 0.08f; p.strokeCap = Paint.Cap.ROUND; p.color = Color.parseColor("#1E293B"); cv.drawArc(arcR, 135f, 270f, false, p)
+                  val ratio = ((curV - minV) / (maxV - minV)).coerceIn(0f, 1f)
+                  p.color = Color.parseColor(accentHex); cv.drawArc(arcR, 135f, 270f * ratio, false, p)
                   for (i in 0..10) {
-                      val ang = Math.toRadians((135.0 + i * 27.0)); val innerF = if (i == 5) 0.54f else 0.58f
-                      p.strokeWidth = if (i == 5) 3.5f else 2f; p.color = if (i / 10f <= ratio) Color.WHITE else Color.parseColor("#64748B")
-                      cv.drawLine(cx + cos(ang).toFloat() * (r * innerF), cy + sin(ang).toFloat() * (r * innerF), cx + cos(ang).toFloat() * (r * 0.66f), cy + sin(ang).toFloat() * (r * 0.66f), p)
+                      val a = Math.toRadians((135.0 + i * 27.0)); p.strokeWidth = if (i % 5 == 0) r * 0.028f else r * 0.015f
+                      p.color = if (i == 5) Color.parseColor("#38BDF8") else if (i >= 9) Color.parseColor("#E21B22") else Color.parseColor("#94A3B8")
+                      cv.drawLine(cx + (r * 0.65f * cos(a)).toFloat(), cy + (r * 0.65f * sin(a)).toFloat(), cx + (r * 0.74f * cos(a)).toFloat(), cy + (r * 0.74f * sin(a)).toFloat(), p)
                   }
-                  if (iconType == 4 || iconType == 5) { p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.color = Color.parseColor("#E2E8F0"); p.textSize = r * 0.17f; p.typeface = Typeface.DEFAULT_BOLD; cv.drawText(((minVal + maxVal) / 2f).toInt().toString(), cx, cy - r * 0.36f, p) }
-                  drawCenterSymbol(cv, cx, cy - r * 0.08f, r * 0.21f)
-                  p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.color = Color.WHITE; p.textSize = r * 0.29f; p.typeface = Typeface.DEFAULT_BOLD
-                  cv.drawText(if (iconType == 3) String.format("%.1f", currentVal) else currentVal.toInt().toString(), cx, cy + r * 0.34f, p)
-                  p.color = Color.parseColor("#94A3B8"); p.textSize = r * 0.15f; cv.drawText(unit, cx, cy + r * 0.53f, p)
-              }
-              private fun drawCenterSymbol(cv: Canvas, cx: Float, cy: Float, s: Float) {
-                  p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(2.5f, s * 0.14f); p.color = Color.parseColor(accentHex)
-                  when (iconType) {
-                      1 -> { cv.drawLine(cx, cy - s * 0.6f, cx, cy + s * 0.3f, p); p.style = Paint.Style.FILL; cv.drawCircle(cx, cy + s * 0.4f, s * 0.25f, p); p.style = Paint.Style.STROKE; cv.drawLine(cx - s * 0.5f, cy + s * 0.65f, cx + s * 0.5f, cy + s * 0.65f, p) }
-                      2 -> { cv.drawRect(cx - s * 0.45f, cy - s * 0.1f, cx + s * 0.25f, cy + s * 0.35f, p); cv.drawLine(cx + s * 0.25f, cy + s * 0.05f, cx + s * 0.65f, cy - s * 0.25f, p); cv.drawLine(cx - s * 0.1f, cy - s * 0.1f, cx - s * 0.1f, cy - s * 0.35f, p) }
-                      3 -> { cv.drawRect(cx - s * 0.55f, cy - s * 0.25f, cx + s * 0.55f, cy + s * 0.35f, p); cv.drawLine(cx - s * 0.35f, cy + s * 0.05f, cx - s * 0.15f, cy + s * 0.05f, p); cv.drawLine(cx + s * 0.15f, cy + s * 0.05f, cx + s * 0.35f, cy + s * 0.05f, p); cv.drawLine(cx + s * 0.25f, cy - s * 0.05f, cx + s * 0.25f, cy + s * 0.15f, p) }
-                      else -> { p.style = Paint.Style.FILL; p.textSize = s * 0.85f; p.textAlign = Paint.Align.CENTER; cv.drawText(title, cx, cy + s * 0.25f, p) }
+                  if (iconType == 4 || iconType == 5) {
+                      p.style = Paint.Style.FILL; p.color = Color.parseColor("#CBD5E1"); p.textSize = r * 0.14f; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
+                      val midVal = ((minV + maxV) / 2f).toInt().toString(); val maxTxt = maxV.toInt().toString()
+                      cv.drawText(midVal, cx, cy - r * 0.48f, p); cv.drawText(maxTxt, cx + r * 0.42f, cy + r * 0.48f, p)
                   }
+                  val nA = Math.toRadians((135.0 + ratio * 270.0))
+                  p.strokeWidth = r * 0.042f; p.color = Color.parseColor("#E21B22"); p.setShadowLayer(6f, 2f, 3f, Color.BLACK)
+                  cv.drawLine(cx - (r * 0.15f * cos(nA)).toFloat(), cy - (r * 0.15f * sin(nA)).toFloat(), cx + (r * 0.72f * cos(nA)).toFloat(), cy + (r * 0.72f * sin(nA)).toFloat(), p)
+                  p.clearShadowLayer(); p.style = Paint.Style.FILL; p.color = Color.parseColor("#E2E8F0"); cv.drawCircle(cx, cy, r * 0.09f, p)
+                  p.color = Color.WHITE; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD; p.textSize = r * 0.25f
+                  val valTxt = if (iconType == 3) String.format(Locale.US, "%.1f", curV) else String.format(Locale.US, "%.0f", curV)
+                  cv.drawText(valTxt, cx, cy + r * 0.44f, p)
+                  p.textSize = r * 0.14f; p.color = Color.parseColor("#38BDF8"); cv.drawText(title + " " + unit, cx, cy + r * 0.65f, p)
               }
           }
           EOF
-
       - name: Step 3 Settings
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/SettingsDialog.kt
@@ -162,27 +176,20 @@ jobs:
               }
           }
 
-
           @SuppressLint("ClickableViewAccessibility")
           fun make3dButton(ctx: Context, label: String, topHex: String, botHex: String, strokeHex: String, onClick: () -> Unit): Button {
               return Button(ctx).apply {
-                  text = label
-                  setTextColor(Color.WHITE)
-                  typeface = Typeface.DEFAULT_BOLD
-                  textSize = 14f
-                  elevation = 14f
-                  setPadding(24, 22, 24, 22)
+                  text = label; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; textSize = 14f; elevation = 14f
+                  setPadding(20, 18, 20, 18)
                   background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor(strokeHex), Color.parseColor("#070A10"), Color.parseColor(topHex))).apply {
-                      cornerRadius = 28f
-                      setStroke(4, Color.parseColor(strokeHex))
+                      cornerRadius = 26f; setStroke(4, Color.parseColor(strokeHex))
                   }
-                  layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8; bottomMargin = 8 }
+                  layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6; bottomMargin = 6 }
                   setOnTouchListener { v, ev ->
                       when (ev.action) {
                           MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90).start()
                           MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-                      }
-                      false
+                      }; false
                   }
                   setOnClickListener { onClick() }
               }
@@ -192,13 +199,11 @@ jobs:
               val pm = ctx.packageManager
               val launchers = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }, 0)
               val stock = launchers.firstOrNull { it.activityInfo.packageName != ctx.packageName }
-              if (stock != null) {
-                  pm.getLaunchIntentForPackage(stock.activityInfo.packageName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return }
-              }
+              if (stock != null) { pm.getLaunchIntentForPackage(stock.activityInfo.packageName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return } }
               try { ctx.startActivity(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK }) } catch (_: Exception) {}
           }
 
-          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickMusicFolder: () -> Unit, onPickAppSlot: (String, String) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
+          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickAppSlot: (String, String) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
               val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -209,7 +214,7 @@ jobs:
               box.addView(topBar)
 
               box.addView(make3dButton(ctx, "WYGASZACZ", "#0284C7", "#0369A1", "#38BDF8") { onClose(); onOpenSaverMenu() })
-              box.addView(make3dButton(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", "#10B981", "#047857", "#6EE7B7") { onClose(); onPickMusicFolder() })
+
               val appsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               appsRow.addView(make3dButton(ctx, "APLIKACJA RADIA INTERNETOWEGO", "#1E293B", "#070A10", "#64748B") { onClose(); onPickAppSlot("radio_pkg", "WYBIERZ RADIO INTERNETOWE") }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               appsRow.addView(make3dButton(ctx, "PRZEGLĄDARKA INTERNETOWA", "#1E293B", "#070A10", "#64748B") { onClose(); onPickAppSlot("browser_pkg", "WYBIERZ PRZEGLĄDARKĘ INTERNETOWĄ") }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
@@ -221,33 +226,23 @@ jobs:
               })
 
               box.addView(TextView(ctx).apply { text = "\nKONFIGURACJA POKRĘTŁA iDRIVE (CAN / HID)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              box.addView(TextView(ctx).apply { text = "Ostatni odebrany sygnał pokrętła: " + lastKeyInfo; setTextColor(Color.LTGRAY); textSize = 12f; setPadding(0, 4, 0, 8) })
+              box.addView(TextView(ctx).apply { text = "Ostatni sygnał pokrętła / kierownicy: " + lastKeyInfo; setTextColor(Color.LTGRAY); textSize = 12f; setPadding(0, 4, 0, 8) })
               val idriveModeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               listOf("Tryb 1: D-Pad", "Tryb 2: Lista/Utwory", "Tryb 3: Zamień Góra/Dół").forEachIndexed { idx, txt ->
-                  idriveModeRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") {
-                      prefs.edit().putInt("idrive_knob_mode", idx).apply()
-                      Toast.makeText(ctx, "Tryb pokrętła iDrive: " + txt, Toast.LENGTH_SHORT).show()
-                  }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+                  idriveModeRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("idrive_knob_mode", idx).apply(); Toast.makeText(ctx, "Tryb: " + txt, Toast.LENGTH_SHORT).show() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
               }
               box.addView(idriveModeRow)
-              box.addView(Switch(ctx).apply { text = "Wciśnięcie pokrętła (CENTER) = Play / Pauza"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("idrive_center_play", false); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("idrive_center_play", chk).apply() } })
 
-              box.addView(Switch(ctx).apply { text = "Logo BMW 3D przy starcie / zapłonie"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("boot_logo", true); textSize = 15f; setPadding(0, 16, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("boot_logo", chk).apply() } })
+              box.addView(Switch(ctx).apply { text = "Logo BMW 3D przy starcie / zapłonie"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("boot_logo", true); textSize = 15f; setPadding(0, 14, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("boot_logo", chk).apply() } })
               box.addView(make3dButton(ctx, "POKAŻ ANIMACJĘ STARTOWĄ BMW 3D", "#1E293B", "#0F172A", "#64748B") { onClose(); onShowBootSplash() })
-
-              box.addView(Switch(ctx).apply { text = "Autostart po włączeniu radia / zapłonu"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("auto_boot", true); textSize = 15f; setPadding(0, 14, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("auto_boot", chk).apply(); if (chk && Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) { try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } } })
+              box.addView(Switch(ctx).apply { text = "Autostart po włączeniu radia / zapłonu"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("auto_boot", true); textSize = 15f; setPadding(0, 12, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("auto_boot", chk).apply(); if (chk && Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) { try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } } })
 
               box.addView(TextView(ctx).apply { text = "\nZDJĘCIA TŁA PULPITU (3 STANY ŚWIATEŁ CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               val photoRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("1: WYŁ", "2: POSTOJOWE", "3: MIJANIA").forEachIndexed { idx, txt ->
-                  photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              }
+              listOf("1: WYŁ", "2: POSTOJOWE", "3: MIJANIA").forEachIndexed { idx, txt -> photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
               box.addView(photoRow)
-
               val testRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Test: WYŁ", "Test: Postojowe", "Test: Mijania").forEachIndexed { idx, txt ->
-                  testRow.addView(make3dButton(ctx, txt, "#334155", "#0F172A", "#64748B") { onTestLight(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              }
+              listOf("Test: WYŁ", "Test: Postojowe", "Test: Mijania").forEachIndexed { idx, txt -> testRow.addView(make3dButton(ctx, txt, "#334155", "#0F172A", "#64748B") { onTestLight(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
               box.addView(testRow)
 
               box.addView(TextView(ctx).apply { text = "\nSYGNAŁ ŚWIATEŁ (PIKANIE CO 10s)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
@@ -261,9 +256,7 @@ jobs:
           }
           fun buildSaverSettingsOverlay(ctx: Context, prefs: SharedPreferences, isDemo: Boolean, onDemoToggle: (Boolean) -> Unit, onPickSaverPhoto: (() -> Unit)?, onOpenPreview: () -> Unit, onRefresh: () -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
-              val scroll = ScrollView(ctx)
-              val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-
+              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
               val topBar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
               topBar.addView(TextView(ctx).apply { text = "USTAWIENIA WYGASZACZA E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               topBar.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
@@ -275,17 +268,12 @@ jobs:
 
               fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply(); onRefresh() } }) }
               box.addView(Switch(ctx).apply { text = "Symulacja jazdy (Test zegarów 3D)"; setTextColor(Color.WHITE); isChecked = isDemo; setOnCheckedChangeListener { _, chk -> onDemoToggle(chk) } })
-
               box.addView(TextView(ctx).apply { text = "\nZEGARY GODZINY W WYGASZACZU"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              addSwitch("Zegar wskazówkowy (Styl BMW M)", "show_analog_clk", true)
-              addSwitch("Zegar cyfrowy (Godzina 24h)", "show_digital_clk", false)
-
+              addSwitch("Zegar wskazówkowy (Styl BMW M)", "show_analog_clk", true); addSwitch("Zegar cyfrowy (Godzina 24h)", "show_digital_clk", false)
               box.addView(TextView(ctx).apply { text = "\nLEWY PANEL I ZEGARY SILNIKA"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               addSwitch("Znaczek BMW 3D na górze", "show_logo", true); addSwitch("Zegar: Temperatura płynu (ECT)", "show_ect", true); addSwitch("Zegar: Temperatura oleju (EOT)", "show_eot", true); addSwitch("Zegar: Napięcie ładowania (V)", "show_volt", true)
               val lStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Ramka 3D", "Zwykła", "Brak ramki").forEachIndexed { idx, txt ->
-                  lStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("left_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              }
+              listOf("Ramka 3D", "Zwykła", "Brak ramki").forEachIndexed { idx, txt -> lStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("left_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
               box.addView(lStyleRow)
 
               box.addView(TextView(ctx).apply { text = "\nZEGARY MOCY (Nm / KM) I SKALA (12:00 = POŁOWA)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
@@ -298,9 +286,7 @@ jobs:
               box.addView(scaleRow)
               addSwitch("Umieść Nm i KM w prawej ramce", "right_frame_mode", false)
               val rStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Prawa: 3D", "Prawa: Zwykła", "Prawa: Brak").forEachIndexed { idx, txt ->
-                  rStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              }
+              listOf("Prawa: 3D", "Prawa: Zwykła", "Prawa: Brak").forEachIndexed { idx, txt -> rStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
               box.addView(rStyleRow)
 
               box.addView(TextView(ctx).apply { text = "\n"; textSize = 6f })
@@ -308,7 +294,6 @@ jobs:
               box.addView(make3dButton(ctx, "AKTYWUJ W SYSTEMIE ANDROID", "#0284C7", "#0369A1", "#38BDF8") {
                   try { ctx.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
               })
-
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
           }
@@ -319,16 +304,12 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/IDriveFeatures.kt
           package com.example.bmwe60cockpit
           import android.annotation.SuppressLint
-          import android.bluetooth.BluetoothAdapter
           import android.content.Context
           import android.content.Intent
           import android.content.SharedPreferences
           import android.graphics.*
           import android.media.MediaPlayer
           import android.os.Environment
-          import android.provider.CallLog
-          import android.provider.ContactsContract
-          import android.provider.Settings
           import android.view.*
           import android.widget.*
           import java.io.File
@@ -346,7 +327,6 @@ jobs:
                   p.style = Paint.Style.FILL; p.setShadowLayer(14f, 0f, 8f, Color.parseColor("#CC000000"))
                   p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#070A10"), Color.parseColor("#111927"), Color.parseColor("#2A3B54")), floatArrayOf(0.35f, 0.78f, 1f), Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
-
                   p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.06f
                   p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, r * 0.96f, p); p.shader = null
@@ -373,7 +353,6 @@ jobs:
                   p.color = Color.WHITE; cv.drawArc(rc, 270f, 90f, true, p); cv.drawArc(rc, 90f, 90f, true, p)
                   p.shader = LinearGradient(cx, cy - lr, cx, cy + lr * 0.2f, Color.parseColor("#55FFFFFF"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, lr * 0.88f, p); p.shader = null
-
                   if (saverPaused) {
                       p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.parseColor("#F59E0B")
                       cv.drawCircle(cx, cy, lr * 1.08f, p)
@@ -387,26 +366,23 @@ jobs:
                   val cx = width / 2f; val cy = height / 2f
                   when (ev.action) {
                       MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; activeDir = detectDir(ev.x - cx, ev.y - cy, cx * 0.34f); invalidate(); return true }
-                      MotionEvent.ACTION_MOVE -> {
-                          val dx = ev.x - downX; val dy = ev.y - downY
-                          if (abs(dx) > 22 || abs(dy) > 22) { activeDir = if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3); invalidate() }
-                          return true
-                      }
+                      MotionEvent.ACTION_MOVE -> { val dx = ev.x - downX; val dy = ev.y - downY; if (abs(dx) > 22 || abs(dy) > 22) { activeDir = if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3); invalidate() }; return true }
                       MotionEvent.ACTION_UP -> { val dir = activeDir; activeDir = -1; invalidate(); if (dir in 0..3) onAction(dir); return true }
                       MotionEvent.ACTION_CANCEL -> { activeDir = -1; invalidate(); return true }
                   }
                   return super.onTouchEvent(ev)
               }
-
-              private fun detectDir(dx: Float, dy: Float, centerR: Float): Int {
-                  if (abs(dx) < centerR && abs(dy) < centerR) return 3
-                  return if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3)
-              }
+              private fun detectDir(dx: Float, dy: Float, centerR: Float): Int = if (abs(dx) < centerR && abs(dy) < centerR) 3 else if (abs(dx) > abs(dy)) (if (dx > 0) 1 else 2) else (if (dy < 0) 0 else 3)
           }
 
-          class Round3dMediaButton(c: Context, private val symbolType: Int, private val onTap: () -> Unit) : View(c) {
+          class Round3dMediaButton(c: Context, var symbolType: Int, private val holdSymbolType: Int = -1, private val onHoldStep: (() -> Unit)? = null, private val onTap: () -> Unit) : View(c) {
               private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-              private var pressed = false
+              private var pressed = false; private var didHold = false
+              private val h = android.os.Handler(android.os.Looper.getMainLooper())
+              private val holdRun = object : Runnable {
+                  override fun run() { if (pressed && onHoldStep != null) { didHold = true; onHoldStep.invoke(); invalidate(); h.postDelayed(this, 260) } }
+              }
+              fun setIconType(t: Int) { if (symbolType != t) { symbolType = t; invalidate() } }
 
               override fun onDraw(cv: Canvas) {
                   val cx = width / 2f; val cy = height / 2f; val r = minOf(cx, cy) - 6f
@@ -414,40 +390,88 @@ jobs:
                   p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.parseColor("#CC000000"))
                   p.shader = RadialGradient(cx, cy, r, intArrayOf(Color.parseColor("#66070A10"), Color.parseColor("#99152033"), Color.parseColor("#CC334155")), floatArrayOf(0.3f, 0.75f, 1f), Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, r, p); p.shader = null; p.clearShadowLayer()
-
                   p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.08f
                   p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.parseColor("#94A3B8"), Color.parseColor("#1E293B"), Color.parseColor("#64748B")), null, Shader.TileMode.CLAMP)
                   cv.drawCircle(cx, cy, r * 0.94f, p); p.shader = null
                   if (pressed) { p.color = Color.parseColor("#E21B22"); cv.drawCircle(cx, cy, r * 0.94f, p) }
-
-                  p.style = Paint.Style.FILL; p.color = Color.WHITE
-                  val s = r * 0.34f
-                  when (symbolType) {
+                  p.style = Paint.Style.FILL; p.color = Color.WHITE; val s = r * 0.34f
+                  val activeSym = if (didHold && holdSymbolType >= 0) holdSymbolType else symbolType
+                  when (activeSym) {
                       0 -> { cv.drawRect(cx - s * 0.85f, cy - s * 0.65f, cx - s * 0.55f, cy + s * 0.65f, p); val path = Path().apply { moveTo(cx + s * 0.7f, cy - s * 0.7f); lineTo(cx - s * 0.35f, cy); lineTo(cx + s * 0.7f, cy + s * 0.7f); close() }; cv.drawPath(path, p) }
                       1 -> { val path = Path().apply { moveTo(cx - s * 0.45f, cy - s * 0.75f); lineTo(cx + s * 0.8f, cy); lineTo(cx - s * 0.45f, cy + s * 0.75f); close() }; cv.drawPath(path, p) }
+                      2 -> { cv.drawRect(cx - s * 0.6f, cy - s * 0.68f, cx - s * 0.18f, cy + s * 0.68f, p); cv.drawRect(cx + s * 0.18f, cy - s * 0.68f, cx + s * 0.6f, cy + s * 0.68f, p) }
                       3 -> { cv.drawRect(cx + s * 0.55f, cy - s * 0.65f, cx + s * 0.85f, cy + s * 0.65f, p); val path = Path().apply { moveTo(cx - s * 0.7f, cy - s * 0.7f); lineTo(cx + s * 0.35f, cy); lineTo(cx - s * 0.7f, cy + s * 0.7f); close() }; cv.drawPath(path, p) }
+                      4 -> {
+                          val p1 = Path().apply { moveTo(cx, cy - s * 0.65f); lineTo(cx - s * 0.85f, cy); lineTo(cx, cy + s * 0.65f); close() }
+                          val p2 = Path().apply { moveTo(cx + s * 0.8f, cy - s * 0.65f); lineTo(cx - s * 0.05f, cy); lineTo(cx + s * 0.8f, cy + s * 0.65f); close() }
+                          cv.drawPath(p1, p); cv.drawPath(p2, p)
+                      }
+                      5 -> {
+                          val p1 = Path().apply { moveTo(cx, cy - s * 0.65f); lineTo(cx + s * 0.85f, cy); lineTo(cx, cy + s * 0.65f); close() }
+                          val p2 = Path().apply { moveTo(cx - s * 0.8f, cy - s * 0.65f); lineTo(cx + s * 0.05f, cy); lineTo(cx - s * 0.8f, cy + s * 0.65f); close() }
+                          cv.drawPath(p1, p); cv.drawPath(p2, p)
+                      }
                   }
               }
 
               @SuppressLint("ClickableViewAccessibility")
               override fun onTouchEvent(ev: MotionEvent): Boolean {
                   when (ev.action) {
-                      MotionEvent.ACTION_DOWN -> { pressed = true; animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).start(); invalidate(); return true }
-                      MotionEvent.ACTION_UP -> { pressed = false; animate().scaleX(1f).scaleY(1f).setDuration(100).start(); invalidate(); onTap(); return true }
-                      MotionEvent.ACTION_CANCEL -> { pressed = false; animate().scaleX(1f).scaleY(1f).setDuration(100).start(); invalidate(); return true }
+                      MotionEvent.ACTION_DOWN -> { pressed = true; didHold = false; animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).start(); invalidate(); if (onHoldStep != null) h.postDelayed(holdRun, 450); return true }
+                      MotionEvent.ACTION_UP -> { h.removeCallbacks(holdRun); val wasHold = didHold; pressed = false; didHold = false; animate().scaleX(1f).scaleY(1f).setDuration(100).start(); invalidate(); if (!wasHold) onTap(); return true }
+                      MotionEvent.ACTION_CANCEL -> { h.removeCallbacks(holdRun); pressed = false; didHold = false; animate().scaleX(1f).scaleY(1f).setDuration(100).start(); invalidate(); return true }
                   }
                   return super.onTouchEvent(ev)
               }
           }
-
-                    class E60MusicEngine(private val ctx: Context, private val prefs: SharedPreferences) {
+          class E60MusicEngine(private val ctx: Context, private val prefs: SharedPreferences) {
               data class Track(val title: String, val path: String, val uri: android.net.Uri? = null)
               val tracks = mutableListOf<Track>()
               private var player: MediaPlayer? = null
-              var currentIdx = -1; var isPlaying = false; var onStateChanged: (() -> Unit)? = null
+              private var bassBoost: android.media.audiofx.BassBoost? = null
+              private var equalizer: android.media.audiofx.Equalizer? = null
+              var currentIdx = -1; var selectedIdx = -1; var isPlaying = false; var onStateChanged: (() -> Unit)? = null
               private var currentVol = 1.0f
               private val volHandler = android.os.Handler(android.os.Looper.getMainLooper())
               private var volAnim: Runnable? = null
+
+              fun isShuffle(): Boolean = prefs.getBoolean("pl_shuffle", false)
+              fun isRepeat(): Boolean = prefs.getBoolean("pl_repeat", true)
+              fun isAutoNextFolder(): Boolean = prefs.getBoolean("pl_next_folder", true)
+              fun getBassLevel(): Int = prefs.getInt("eq_bass", 50)
+              fun getTrebleLevel(): Int = prefs.getInt("eq_treble", 50)
+              fun setBassLevel(v: Int) { prefs.edit().putInt("eq_bass", v.coerceIn(0, 100)).apply(); applyAudioEffects() }
+              fun setTrebleLevel(v: Int) { prefs.edit().putInt("eq_treble", v.coerceIn(0, 100)).apply(); applyAudioEffects() }
+
+              fun savePlaybackState() {
+                  val pos = try { player?.currentPosition ?: prefs.getInt("last_track_pos", 0) } catch (_: Exception) { 0 }
+                  val curPath = tracks.getOrNull(currentIdx)?.path ?: (prefs.getString("last_track_path", "") ?: "")
+                  prefs.edit().putString("last_track_path", curPath).putInt("last_track_pos", pos).putBoolean("was_playing", isPlaying).apply()
+              }
+
+              private fun applyAudioEffects() {
+                  val sid = try { player?.audioSessionId ?: 0 } catch (_: Exception) { 0 }
+                  if (sid <= 0) return
+                  try { if (bassBoost == null) bassBoost = android.media.audiofx.BassBoost(0, sid).apply { enabled = true }; bassBoost?.setStrength((getBassLevel() * 10).toShort()) } catch (_: Exception) {}
+                  try {
+                      if (equalizer == null) equalizer = android.media.audiofx.Equalizer(0, sid).apply { enabled = true }
+                      equalizer?.let { eq ->
+                          val bands = eq.numberOfBands.toInt(); val range = eq.bandLevelRange
+                          if (bands > 0 && range.size >= 2) eq.setBandLevel((bands - 1).toShort(), (range[0] + ((range[1] - range[0]) * (getTrebleLevel() / 100f))).toInt().toShort())
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              fun sortTracks(ascending: Boolean) {
+                  val curPath = tracks.getOrNull(currentIdx)?.path
+                  if (ascending) tracks.sortBy { it.title.lowercase() } else tracks.sortByDescending { it.title.lowercase() }
+                  if (curPath != null) { currentIdx = tracks.indexOfFirst { it.path == curPath }.coerceAtLeast(0); selectedIdx = currentIdx }
+                  onStateChanged?.invoke()
+              }
+
+              fun seekBy(deltaMs: Int) {
+                  player?.let { p -> try { p.seekTo((p.currentPosition + deltaMs).coerceIn(0, (p.duration - 200).coerceAtLeast(0))); savePlaybackState() } catch (_: Exception) {} }
+              }
 
               fun fadeToVolume(target: Float, durationMs: Long = 350) {
                   volAnim?.let { volHandler.removeCallbacks(it) }
@@ -469,64 +493,44 @@ jobs:
               }
               fun listSubfolders(base: File): List<File> {
                   val list = mutableListOf<File>()
-                  if (base.exists() && base.isDirectory) {
-                      list.add(base)
-                      base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) }
-                  }
+                  if (base.exists() && base.isDirectory) { list.add(base); base.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name }?.let { list.addAll(it) } }
                   return list
               }
-              fun findUsbRoots(): List<File> {
-                  val res = mutableListOf<File>()
-                  File("/storage").listFiles()?.forEach { f -> if (f.isDirectory && f.canRead() && f.name != "emulated" && f.name != "self") res.add(f) }
-                  return res
-              }
               fun loadTreeUri(treeUri: android.net.Uri, autoRestoreTrack: Boolean = false) {
-                  tracks.clear()
-                  prefs.edit().putString("active_tree_uri", treeUri.toString()).putString("active_playlist_dir", "").apply()
+                  tracks.clear(); prefs.edit().putString("active_tree_uri", treeUri.toString()).putString("active_playlist_dir", "").apply()
                   val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac", "wma")
                   try {
                       val docId = android.provider.DocumentsContract.getTreeDocumentId(treeUri)
                       val childrenUri = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
                       ctx.contentResolver.query(childrenUri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID, android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME, android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
                           while (c.moveToNext()) {
-                              val id = c.getString(0) ?: continue
-                              val name = c.getString(1) ?: continue
-                              val mime = c.getString(2) ?: ""
-                              val ext = name.substringAfterLast('.', "").lowercase()
-                              if (mime.startsWith("audio/") || exts.contains(ext)) {
+                              val id = c.getString(0) ?: continue; val name = c.getString(1) ?: continue; val mime = c.getString(2) ?: ""
+                              if (mime.startsWith("audio/") || exts.contains(name.substringAfterLast('.', "").lowercase())) {
                                   val fileUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, id)
                                   tracks.add(Track(name.substringBeforeLast('.'), fileUri.toString(), fileUri))
                               }
                           }
                       }
-                      tracks.sortBy { it.title }
+                      tracks.sortBy { it.title.lowercase() }
                   } catch (_: Exception) {}
                   finishLoad(autoRestoreTrack)
               }
               fun loadFolder(dir: File, autoRestoreTrack: Boolean = false) {
-                  tracks.clear()
-                  prefs.edit().putString("active_playlist_dir", dir.absolutePath).putString("active_tree_uri", "").apply()
-                  val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac", "wma")
-                  val seen = mutableSetOf<String>()
+                  tracks.clear(); prefs.edit().putString("active_playlist_dir", dir.absolutePath).putString("active_tree_uri", "").apply()
+                  val exts = setOf("mp3", "flac", "wav", "m4a", "ogg", "aac", "wma"); val seen = mutableSetOf<String>()
                   if (dir.exists() && dir.isDirectory) {
-                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f ->
-                          if (seen.add(f.absolutePath)) tracks.add(Track(f.nameWithoutExtension, f.absolutePath, null))
-                      }
+                      dir.listFiles()?.filter { it.isFile && exts.contains(it.extension.lowercase()) }?.sortedBy { it.name }?.forEach { f -> if (seen.add(f.absolutePath)) tracks.add(Track(f.nameWithoutExtension, f.absolutePath, null)) }
                   }
                   try {
-                      val colId = android.provider.MediaStore.Audio.Media._ID
-                      val colTitle = android.provider.MediaStore.Audio.Media.TITLE
-                      val colData = android.provider.MediaStore.Audio.Media.DATA
-                      val folderName = dir.name
+                      val colId = android.provider.MediaStore.Audio.Media._ID; val colTitle = android.provider.MediaStore.Audio.Media.TITLE; val colData = android.provider.MediaStore.Audio.Media.DATA
                       ctx.contentResolver.query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, arrayOf(colId, colTitle, colData), null, null, colTitle + " ASC")?.use { c ->
                           val iId = c.getColumnIndex(colId); val iT = c.getColumnIndex(colTitle); val iD = c.getColumnIndex(colData)
                           while (c.moveToNext()) {
                               val p = if (iD >= 0) c.getString(iD) ?: "" else ""
-                              if (p.contains("/" + folderName + "/", ignoreCase = true) && seen.add(p)) {
+                              if (p.contains("/" + dir.name + "/", ignoreCase = true) && seen.add(p)) {
                                   val id = if (iId >= 0) c.getLong(iId) else -1L
                                   val u = if (id >= 0) android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id) else null
-                                  val t = (if (iT >= 0) c.getString(iT) else null) ?: File(p).nameWithoutExtension
-                                  tracks.add(Track(t, p, u))
+                                  tracks.add(Track((if (iT >= 0) c.getString(iT) else null) ?: File(p).nameWithoutExtension, p, u))
                               }
                           }
                       }
@@ -537,9 +541,11 @@ jobs:
                   if (autoRestoreTrack && tracks.isNotEmpty()) {
                       val lastPath = prefs.getString("last_track_path", "") ?: ""
                       val idx = tracks.indexOfFirst { it.path == lastPath }
-                      currentIdx = if (idx >= 0) idx else 0
-                  } else currentIdx = if (tracks.isNotEmpty()) 0 else -1
-                  onStateChanged?.invoke()
+                      currentIdx = if (idx >= 0) idx else 0; selectedIdx = currentIdx
+                      playIndex(currentIdx, prefs.getBoolean("was_playing", false), prefs.getInt("last_track_pos", 0))
+                      return
+                  }
+                  currentIdx = if (tracks.isNotEmpty()) 0 else -1; selectedIdx = currentIdx; onStateChanged?.invoke()
               }
               fun restoreLastSession() {
                   val treeStr = prefs.getString("active_tree_uri", "") ?: ""
@@ -549,52 +555,77 @@ jobs:
                   loadFolder(dir, autoRestoreTrack = true)
               }
               fun copyCurrentToFavorites(): Boolean {
-                  if (currentIdx !in tracks.indices) return false
-                  val tr = tracks[currentIdx]
-                  return try {
+                  val idx = if (selectedIdx in tracks.indices) selectedIdx else currentIdx
+                  if (idx !in tracks.indices) return false
+                  val tr = tracks[idx]; val wasPlaying = isPlaying && idx == currentIdx
+                  val savedPos = try { if (wasPlaying) player?.currentPosition ?: 0 else 0 } catch (_: Exception) { 0 }
+                  if (wasPlaying) { try { player?.pause() } catch (_: Exception) {} }
+                  val ok = try {
                       val fav = File(getRootMusicDir(), "Ulubione"); if (!fav.exists()) fav.mkdirs()
                       val name = if (tr.title.contains('.')) tr.title else tr.title + ".mp3"
                       val dst = File(fav, name)
                       if (tr.uri != null) ctx.contentResolver.openInputStream(tr.uri)?.use { i -> dst.outputStream().use { o -> i.copyTo(o) } }
-                      else { val src = File(tr.path); if (!src.exists()) return false; src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o) } } }
-                      android.media.MediaScannerConnection.scanFile(ctx, arrayOf(dst.absolutePath), null, null); true
+                      else { val src = File(tr.path); if (!src.exists()) false else { src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o) } }; true } }
+                      android.media.MediaScannerConnection.scanFile(ctx, arrayOf(dst.absolutePath), null, null); dst.exists() && dst.length() > 0L
                   } catch (_: Exception) { false }
+                  if (wasPlaying) { try { player?.seekTo(savedPos); player?.start() } catch (_: Exception) {} }
+                  return ok
               }
               fun deleteCurrentFromDisk(): Boolean {
-                  if (currentIdx !in tracks.indices) return false
-                  val idx = currentIdx; val tr = tracks[idx]; val wasPlaying = isPlaying
-                  try { player?.stop(); player?.release(); player = null; isPlaying = false } catch (_: Exception) {}
-                  val ok = try {
-                      if (tr.uri != null) android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, tr.uri)
-                      else File(tr.path).delete()
-                  } catch (_: Exception) { false }
+                  val idx = if (selectedIdx in tracks.indices) selectedIdx else currentIdx
+                  if (idx !in tracks.indices) return false
+                  val tr = tracks[idx]; val wasPlaying = isPlaying; val isLoadedTrack = (idx == currentIdx)
+                  if (isLoadedTrack) {
+                      try { bassBoost?.release(); bassBoost = null; equalizer?.release(); equalizer = null } catch (_: Exception) {}
+                      try { player?.stop(); player?.reset(); player?.release() } catch (_: Exception) {}
+                      player = null; isPlaying = false
+                  }
+                  val ok = try { if (tr.uri != null) android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, tr.uri) else { val f = File(tr.path); if (f.exists()) f.delete() else true } } catch (_: Exception) { false }
                   tracks.removeAt(idx)
-                  if (tracks.isEmpty()) currentIdx = -1 else { currentIdx = idx.coerceAtMost(tracks.size - 1); if (wasPlaying) playIndex(currentIdx, true) }
-                  onStateChanged?.invoke(); return ok
+                  if (tracks.isEmpty()) { currentIdx = -1; selectedIdx = -1 }
+                  else {
+                      if (idx < currentIdx) currentIdx -= 1
+                      currentIdx = currentIdx.coerceIn(0, tracks.size - 1); selectedIdx = idx.coerceIn(0, tracks.size - 1)
+                      if (isLoadedTrack && wasPlaying) playIndex(currentIdx, true)
+                  }
+                  savePlaybackState(); onStateChanged?.invoke(); return ok
               }
-              fun playIndex(idx: Int, autoStart: Boolean = true) {
+              fun playIndex(idx: Int, autoStart: Boolean = true, startPosMs: Int = 0) {
                   if (tracks.isEmpty() || idx !in tracks.indices) return
-                  currentIdx = idx; prefs.edit().putString("last_track_path", tracks[idx].path).apply()
+                  currentIdx = idx; selectedIdx = idx
+                  prefs.edit().putString("last_track_path", tracks[idx].path).putInt("last_track_pos", startPosMs).putBoolean("was_playing", autoStart).apply()
                   try {
-                      player?.release(); currentVol = 1.0f
+                      bassBoost?.release(); bassBoost = null; equalizer?.release(); equalizer = null; player?.release(); currentVol = 1.0f
                       player = MediaPlayer().apply {
                           val tr = tracks[idx]
                           if (tr.uri != null) setDataSource(ctx, tr.uri) else setDataSource(tr.path)
-                          prepare(); setVolume(1.0f, 1.0f); if (autoStart) start(); setOnCompletionListener { next() }
+                          prepare(); if (startPosMs > 0 && startPosMs < duration) seekTo(startPosMs); setVolume(1.0f, 1.0f); if (autoStart) start(); setOnCompletionListener { onTrackFinished() }
                       }
-                      isPlaying = autoStart; onStateChanged?.invoke()
+                      isPlaying = autoStart; applyAudioEffects(); onStateChanged?.invoke()
                   } catch (_: Exception) {}
+              }
+              private fun onTrackFinished() {
+                  if (tracks.isEmpty()) return
+                  if (isShuffle()) { playIndex(kotlin.random.Random.nextInt(tracks.size), true); return }
+                  if (currentIdx + 1 < tracks.size) { playIndex(currentIdx + 1, true); return }
+                  if (isAutoNextFolder()) {
+                      val savedDir = prefs.getString("active_playlist_dir", "") ?: ""
+                      val subs = listSubfolders(getRootMusicDir()); val curPos = subs.indexOfFirst { it.absolutePath == savedDir }
+                      if (curPos >= 0 && subs.size > 1) { loadFolder(subs[(curPos + 1) % subs.size], false); if (tracks.isNotEmpty()) { playIndex(0, true); return } }
+                  }
+                  if (isRepeat()) playIndex(0, true)
               }
               fun togglePlay() {
                   if (tracks.isEmpty()) return
                   if (player == null) { playIndex(if (currentIdx >= 0) currentIdx else 0, true); return }
-                  player?.let { p -> if (p.isPlaying) { p.pause(); isPlaying = false } else { p.start(); isPlaying = true }; onStateChanged?.invoke() }
+                  player?.let { p -> if (p.isPlaying) { p.pause(); isPlaying = false } else { p.start(); isPlaying = true }; savePlaybackState(); onStateChanged?.invoke() }
               }
-              fun next() { if (tracks.isNotEmpty()) playIndex((currentIdx + 1) % tracks.size, true) }
-              fun prev() { if (tracks.isNotEmpty()) playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
+              fun next() { if (tracks.isEmpty()) return; if (isShuffle()) playIndex(kotlin.random.Random.nextInt(tracks.size), true) else playIndex((currentIdx + 1) % tracks.size, true) }
+              fun prev() { if (tracks.isEmpty()) return; playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
-              fun release() { try { player?.release() } catch (_: Exception) {}; player = null }
+              fun release() { savePlaybackState(); try { bassBoost?.release(); equalizer?.release(); player?.release() } catch (_: Exception) {}; player = null }
           }
+
           fun buildFolderChooserOverlay(ctx: Context, title: String, startDir: File, onFolderSelected: (File) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
               var curDir = if (startDir.exists() && startDir.isDirectory) startDir else Environment.getExternalStorageDirectory()
@@ -643,8 +674,8 @@ jobs:
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
           }
-          
           EOF
+
       - name: Step 3c VoicePhone
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/E60VoiceAndPhone.kt
@@ -659,7 +690,6 @@ jobs:
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
-          import android.provider.CallLog
           import android.provider.ContactsContract
           import android.provider.Settings
           import android.service.notification.NotificationListenerService
@@ -682,13 +712,9 @@ jobs:
               var readNotificationsEnabled = true
               fun initTts(ctx: Context) {
                   if (tts != null) return
-                  tts = TextToSpeech(ctx.applicationContext) { st ->
-                      if (st == TextToSpeech.SUCCESS) tts?.language = Locale("pl", "PL")
-                  }
+                  tts = TextToSpeech(ctx.applicationContext) { st -> if (st == TextToSpeech.SUCCESS) tts?.language = Locale("pl", "PL") }
               }
-              fun speak(text: String) {
-                  try { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "e60_tts") } catch (_: Exception) {}
-              }
+              fun speak(text: String) { try { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "e60_tts") } catch (_: Exception) {} }
           }
 
           class E60NotificationReader : NotificationListenerService() {
@@ -696,8 +722,7 @@ jobs:
               override fun onNotificationPosted(sbn: StatusBarNotification?) {
                   if (!E60SpeechBridge.readNotificationsEnabled || sbn == null) return
                   val pkg = sbn.packageName ?: return
-                  val isMsg = pkg.contains("mms") || pkg.contains("sms") || pkg.contains("whatsapp") || pkg.contains("messenger") || pkg.contains("orca") || pkg.contains("telegram")
-                  if (!isMsg) return
+                  if (!(pkg.contains("mms") || pkg.contains("sms") || pkg.contains("whatsapp") || pkg.contains("messenger") || pkg.contains("orca") || pkg.contains("telegram"))) return
                   val extras = sbn.notification?.extras ?: return
                   val title = extras.getCharSequence("android.title")?.toString() ?: return
                   val body = extras.getCharSequence("android.text")?.toString() ?: return
@@ -708,15 +733,12 @@ jobs:
           data class ContactItem(val name: String, val phone: String)
 
           fun loadPhoneContacts(ctx: Context): List<ContactItem> {
-              val list = mutableListOf<ContactItem>()
-              val seen = mutableSetOf<String>()
+              val list = mutableListOf<ContactItem>(); val seen = mutableSetOf<String>()
               try {
                   ctx.contentResolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")?.use { c ->
-                      val nCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-                      val pCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                      val nCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME); val pCol = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
                       while (c.moveToNext()) {
-                          val name = c.getString(nCol) ?: continue
-                          val num = (c.getString(pCol) ?: continue).replace(" ", "")
+                          val name = c.getString(nCol) ?: continue; val num = (c.getString(pCol) ?: continue).replace(" ", "")
                           if (seen.add(name + "_" + num)) list.add(ContactItem(name, num))
                       }
                   }
@@ -726,12 +748,9 @@ jobs:
 
           @SuppressLint("MissingPermission")
           fun placeCallToNumber(ctx: Context, number: String) {
-              val clean = number.replace(Regex("[^0-9+*#]"), "")
-              if (clean.isEmpty()) return
+              val clean = number.replace(Regex("[^0-9+*#]"), ""); if (clean.isEmpty()) return
               try { ctx.startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-              catch (_: Exception) {
-                  try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-              }
+              catch (_: Exception) { try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
           }
 
           @SuppressLint("MissingPermission")
@@ -743,17 +762,10 @@ jobs:
           }
 
           class E60VoiceAssistant(private val ctx: Context, private val onCommand: (String) -> Unit) {
-              private var recognizer: SpeechRecognizer? = null
-              var isListening = false
-              var onStatus: ((String) -> Unit)? = null
-
+              private var recognizer: SpeechRecognizer? = null; var isListening = false; var onStatus: ((String) -> Unit)? = null
               init { E60SpeechBridge.initTts(ctx) }
-
               fun startListening() {
-                  if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
-                      E60SpeechBridge.speak("Brak silnika rozpoznawania mowy w systemie.")
-                      return
-                  }
+                  if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { E60SpeechBridge.speak("Brak silnika rozpoznawania mowy w systemie."); return }
                   stop()
                   try {
                       recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
@@ -765,46 +777,34 @@ jobs:
                               override fun onEndOfSpeech() { isListening = false; onStatus?.invoke("Przetwarzam...") }
                               override fun onError(err: Int) { isListening = false; onStatus?.invoke("Błąd mikrofonu (" + err + ") — pobierz język polski offline") }
                               override fun onResults(res: Bundle?) {
-                                  isListening = false
-                                  val matches = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                                  val spoken = matches?.firstOrNull() ?: ""
-                                  onStatus?.invoke("Rozpoznano: \"" + spoken + "\"")
-                                  if (spoken.isNotBlank()) handleSpokenText(spoken)
+                                  isListening = false; val spoken = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
+                                  onStatus?.invoke("Rozpoznano: \"" + spoken + "\""); if (spoken.isNotBlank()) handleSpokenText(spoken)
                               }
                               override fun onPartialResults(p: Bundle?) {}
                               override fun onEvent(t: Int, p: Bundle?) {}
                           })
                       }
-                      val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
-                          putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                      }
-                      recognizer?.startListening(intent)
+                      recognizer?.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL"); putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                      })
                   } catch (_: Exception) { isListening = false }
               }
-
               private fun handleSpokenText(raw: String) {
                   val cmd = raw.lowercase(Locale("pl", "PL")).trim()
                   when {
                       cmd.startsWith("zadzwoń do ") || cmd.startsWith("połącz z ") -> {
                           val target = cmd.removePrefix("zadzwoń do ").removePrefix("połącz z ").trim()
                           val found = loadPhoneContacts(ctx).firstOrNull { it.name.lowercase(Locale("pl", "PL")).contains(target) }
-                          if (found != null) { E60SpeechBridge.speak("Łączę z " + found.name); placeCallToNumber(ctx, found.phone) }
-                          else { E60SpeechBridge.speak("Nie znaleziono kontaktu " + target) }
+                          if (found != null) { E60SpeechBridge.speak("Łączę z " + found.name); placeCallToNumber(ctx, found.phone) } else E60SpeechBridge.speak("Nie znaleziono kontaktu " + target)
                       }
                       cmd.startsWith("wybierz numer ") || cmd.startsWith("zadzwoń pod ") -> {
-                          val digits = cmd.replace(Regex("[^0-9]"), "")
-                          if (digits.length >= 3) { E60SpeechBridge.speak("Wybieram numer"); placeCallToNumber(ctx, digits) }
+                          val digits = cmd.replace(Regex("[^0-9]"), ""); if (digits.length >= 3) { E60SpeechBridge.speak("Wybieram numer"); placeCallToNumber(ctx, digits) }
                       }
                       cmd.startsWith("wyślij sms do ") -> {
-                          val rest = cmd.removePrefix("wyślij sms do ").trim()
-                          val parts = rest.split(" ", limit = 2)
+                          val parts = cmd.removePrefix("wyślij sms do ").trim().split(" ", limit = 2)
                           if (parts.size == 2) {
                               val found = loadPhoneContacts(ctx).firstOrNull { it.name.lowercase(Locale("pl", "PL")).contains(parts[0]) }
-                              if (found != null) {
-                                  try { @Suppress("DEPRECATION") SmsManager.getDefault().sendTextMessage(found.phone, null, parts[1], null, null); E60SpeechBridge.speak("Wysłano SMS do " + found.name) } catch (_: Exception) {}
-                              }
+                              if (found != null) { try { @Suppress("DEPRECATION") SmsManager.getDefault().sendTextMessage(found.phone, null, parts[1], null, null); E60SpeechBridge.speak("Wysłano SMS do " + found.name) } catch (_: Exception) {} }
                           }
                       }
                       cmd.contains("odbierz") -> { E60SpeechBridge.speak("Odbieram"); answerOrEndCall(ctx, true) }
@@ -814,12 +814,9 @@ jobs:
               }
               fun stop() { try { recognizer?.destroy() } catch (_: Exception) {}; recognizer = null; isListening = false }
           }
-
           fun buildFullPhoneAndVoiceOverlay(ctx: Context, prefs: SharedPreferences, voiceAssistant: E60VoiceAssistant, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-              val scroll = ScrollView(ctx)
-              val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-
+              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
               val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
               top.addView(TextView(ctx).apply { text = "TELEFON, BLUETOOTH I ASYSTENT GŁOSOWY E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
@@ -871,10 +868,7 @@ jobs:
                               if (fNum.isNotEmpty()) { E60SpeechBridge.speak("Dzwonię do " + fName); placeCallToNumber(ctx, fNum) }
                               else Toast.makeText(ctx, "Przytrzymaj kafelek lub kliknij kontakt poniżej", Toast.LENGTH_SHORT).show()
                           }
-                          btn.setOnLongClickListener {
-                              Toast.makeText(ctx, "Wybierz kontakt z listy poniżej dla slotu " + (slot + 1), Toast.LENGTH_SHORT).show()
-                              prefs.edit().putInt("assign_fav_slot", slot).apply(); true
-                          }
+                          btn.setOnLongClickListener { Toast.makeText(ctx, "Wybierz kontakt z listy poniżej dla slotu " + (slot + 1), Toast.LENGTH_SHORT).show(); prefs.edit().putInt("assign_fav_slot", slot).apply(); true }
                           row.addView(btn.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
                       }
                       favGrid.addView(row)
@@ -932,12 +926,12 @@ jobs:
               return bg
           }
           EOF
-  
       - name: Step 4 Manager
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt
           package com.example.bmwe60cockpit
           import android.annotation.SuppressLint
+          import android.app.ActivityOptions
           import android.content.Context
           import android.content.Intent
           import android.graphics.*
@@ -946,6 +940,7 @@ jobs:
           import android.media.MediaPlayer
           import android.media.ToneGenerator
           import android.net.Uri
+          import android.os.Build
           import android.os.Handler
           import android.os.Looper
           import android.telephony.PhoneStateListener
@@ -975,14 +970,17 @@ jobs:
               private lateinit var analogClock: MStyleAnalogClockView; private lateinit var digitalClock: DigitalClockView
               private var iDriveView: BmwIDriveCrossView? = null; private var topBtns: LinearLayout? = null
               private var homePlayerBox: LinearLayout? = null; private var tvMarqueeTitle: TextView? = null
+              private var btnPrevMedia: Round3dMediaButton? = null; private var btnPlayMedia: Round3dMediaButton? = null; private var btnNextMedia: Round3dMediaButton? = null
               private var playlistDrawer: LinearLayout? = null; private var playlistScroll: ScrollView? = null; private var playlistItemsBox: LinearLayout? = null
+              private var embeddedRadioHost: FrameLayout? = null
               private var activeOverlay: View? = null; private var browserFrame: FrameLayout? = null; private var webViewRef: WebView? = null
               private var confirmOverlay: FrameLayout? = null; private var confirmYesSelected = false; private var confirmAction: (() -> Unit)? = null
               private var btnConfirmNo: Button? = null; private var btnConfirmYes: Button? = null
               private var incomingCallBanner: LinearLayout? = null; private var tvIncomingCaller: TextView? = null
 
-              private var drawerOpen = false; private var radioModeInDrawer = false
-              private var drawerZone = 0 // 0=lista, 1=prawe przyciski (0..3), 2=dolne przyciski (0..1)
+              private var drawerOpen = false; private var drawerModeInDrawer = 0
+              private var userScrolledPlaylist = false
+              private var drawerZone = 0
               private var sideBtnIdx = 0; private var botBtnIdx = 0
               private val sideBtnsList = mutableListOf<Button>()
               private val botBtnsList = mutableListOf<Button>()
@@ -1016,12 +1014,17 @@ jobs:
               init {
                   E60SpeechBridge.readNotificationsEnabled = prefs.getBoolean("read_sms_tts", true)
                   voiceAssistant = E60VoiceAssistant(ctx) { cmd -> handleAppVoiceCommand(cmd) }
-                  musicEngine.onStateChanged = { refreshPlayerAndPlaylist() }
+                  musicEngine.onStateChanged = { userScrolledPlaylist = false; refreshPlayerAndPlaylist() }
                   buildUI(); musicEngine.restoreLastSession(); applySettings(); setupCallMonitor()
                   handler.postDelayed(beepRunnable, 3000)
-                  if (!isScreensaver) triggerBootSplash()
+                  if (!isScreensaver) {
+                      triggerBootSplash()
+                      if (prefs.getBoolean("navi_was_active", false)) handler.postDelayed({ launchConfiguredNavi(ctx, prefs) {} }, 2500)
+                  }
               }
-              fun destroy() { demoMode = false; voiceAssistant.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
+              fun saveStateOnPause() { musicEngine.savePlaybackState() }
+              fun onAppResumed() { prefs.edit().putBoolean("navi_was_active", false).apply(); musicEngine.savePlaybackState() }
+              fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
               fun isSaverPaused(): Boolean = saverPaused
               fun startVoiceCommand() {
                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 180)
@@ -1030,6 +1033,44 @@ jobs:
               }
 
               private fun stopRadio() { try { radioPlayer?.stop(); radioPlayer?.release() } catch (_: Exception) {}; radioPlayer = null }
+
+              private fun getPlaylistAlphaByte(): Int {
+                  val alphaPct = prefs.getInt("pl_alpha", 92).coerceIn(15, 100)
+                  return ((alphaPct / 100f) * 255).toInt().coerceIn(38, 255)
+              }
+
+              private fun makePlaylistInnerDrawable(corner: Float, strokeHex: String, strokeWidth: Int): GradientDrawable {
+                  val aByte = getPlaylistAlphaByte()
+                  val cTop = Color.argb(aByte, 0x24, 0x32, 0x4A)
+                  val cMid = Color.argb(aByte, 0x07, 0x0A, 0x10)
+                  val cBot = Color.argb(aByte, 0x1E, 0x29, 0x3B)
+                  return GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(cTop, cMid, cBot)).apply {
+                      cornerRadius = corner
+                      setStroke(strokeWidth, Color.parseColor(strokeHex))
+                  }
+              }
+
+              private fun applyPlaylistTransparency() {
+                  playlistDrawer?.background = makePlaylistInnerDrawable(28f, "#64748B", 8)
+                  updateDrawerFocusVisuals()
+                  if (drawerOpen && drawerModeInDrawer == 0) refreshPlayerAndPlaylist()
+              }
+
+              private fun launchRadioInsidePlaylist() {
+                  val rPkg = prefs.getString("radio_pkg", "") ?: ""
+                  if (rPkg.isEmpty()) return
+                  val launchIntent = ctx.packageManager.getLaunchIntentForPackage(rPkg) ?: return
+                  launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+                  val host = embeddedRadioHost ?: return
+                  host.post {
+                      val loc = IntArray(2); host.getLocationOnScreen(loc)
+                      val rect = Rect(loc[0], loc[1], loc[0] + host.width.coerceAtLeast(300), loc[1] + host.height.coerceAtLeast(240))
+                      try {
+                          if (Build.VERSION.SDK_INT >= 24) ctx.startActivity(launchIntent, ActivityOptions.makeBasic().setLaunchBounds(rect).toBundle())
+                          else ctx.startActivity(launchIntent)
+                      } catch (_: Exception) { try { ctx.startActivity(launchIntent) } catch (_: Exception) {} }
+                  }
+              }
 
               private fun closeAllWindows(onDone: (() -> Unit)? = null) {
                   var hadWindow = false
@@ -1046,25 +1087,17 @@ jobs:
 
               private fun showConfirmDialog(question: String, onYes: () -> Unit) {
                   confirmOverlay?.let { rootLayout.removeView(it); confirmOverlay = null }
-                  confirmYesSelected = false
-                  confirmAction = onYes
+                  confirmYesSelected = false; confirmAction = onYes
                   val ov = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#B3000000")); isClickable = true; elevation = 80f }
-                  val card = LinearLayout(ctx).apply {
-                      orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(40, 32, 40, 32)
-                      background = makeGaugeStyleDrawable(28f, "#38BDF8", 6)
-                  }
+                  val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(40, 32, 40, 32); background = makeGaugeStyleDrawable(28f, "#38BDF8", 6) }
                   card.addView(TextView(ctx).apply { text = question; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, 0, 0, 24) })
                   val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
                   val bNo = make3dButton(ctx, "NIE", "#1E293B", "#070A10", "#38BDF8") { closeConfirm(false) }
                   val bYes = make3dButton(ctx, "TAK", "#1E293B", "#070A10", "#475569") { closeConfirm(true) }
                   btnConfirmNo = bNo; btnConfirmYes = bYes
-                  row.addView(bNo, LinearLayout.LayoutParams(180, -2).apply { rightMargin = 24 })
-                  row.addView(bYes, LinearLayout.LayoutParams(180, -2))
-                  card.addView(row)
-                  ov.addView(card, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-                  confirmOverlay = ov
-                  rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-                  updateConfirmHighlight()
+                  row.addView(bNo, LinearLayout.LayoutParams(180, -2).apply { rightMargin = 24 }); row.addView(bYes, LinearLayout.LayoutParams(180, -2))
+                  card.addView(row); ov.addView(card, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                  confirmOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)); updateConfirmHighlight()
               }
 
               private fun updateConfirmHighlight() {
@@ -1073,11 +1106,10 @@ jobs:
               }
 
               private fun closeConfirm(accepted: Boolean) {
-                  val act = confirmAction
-                  confirmOverlay?.let { rootLayout.removeView(it) }
-                  confirmOverlay = null; confirmAction = null
+                  val act = confirmAction; confirmOverlay?.let { rootLayout.removeView(it) }; confirmOverlay = null; confirmAction = null
                   if (accepted) act?.invoke()
               }
+
               private fun handleAppVoiceCommand(cmd: String) {
                   when {
                       cmd.contains("włącz muzykę") || cmd.contains("graj") || cmd.contains("odtwarzaj") -> { if (!musicEngine.isPlaying) musicEngine.togglePlay(); E60SpeechBridge.speak("Odtwarzam muzykę") }
@@ -1086,9 +1118,9 @@ jobs:
                       cmd.contains("poprzedni") -> { musicEngine.prev(); E60SpeechBridge.speak("Poprzedni utwór") }
                       cmd.contains("otwórz playlistę") || cmd.contains("pokaż playlistę") -> { closeAllWindows { togglePlaylistDrawer(true) }; E60SpeechBridge.speak("Otwieram playlistę") }
                       cmd.contains("zamknij playlistę") || cmd.contains("ukryj playlistę") -> { togglePlaylistDrawer(false) }
-                      cmd.contains("radio") -> { closeAllWindows { radioModeInDrawer = true; togglePlaylistDrawer(true) }; E60SpeechBridge.speak("Radio internetowe") }
+                      cmd.contains("radio") -> { closeAllWindows { drawerModeInDrawer = 1; togglePlaylistDrawer(true) }; E60SpeechBridge.speak("Radio internetowe") }
                       cmd.contains("przeglądarka") || cmd.contains("internet") -> { openWebBrowserIn3dFrame(); E60SpeechBridge.speak("Otwieram przeglądarkę") }
-                      cmd.contains("nawigacja") || cmd.contains("mapa") -> { E60SpeechBridge.speak("Uruchamiam nawigację"); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
+                      cmd.contains("nawigacja") || cmd.contains("mapa") -> { E60SpeechBridge.speak("Uruchamiam nawigację"); prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
                       cmd.contains("wygaszacz") || cmd.contains("zegary") -> { closeAllWindows { previewMode = true; applySettings() }; E60SpeechBridge.speak("Włączam zegary") }
                       cmd.contains("pulpit") || cmd.contains("ekran główny") -> { closeAllWindows { previewMode = false; applySettings() }; E60SpeechBridge.speak("Pulpit główny") }
                       cmd.contains("wstrzymaj") -> { if (!saverPaused) toggleSaverPause() }
@@ -1119,10 +1151,10 @@ jobs:
                       }, PhoneStateListener.LISTEN_CALL_STATE)
                   } catch (_: Exception) {}
               }
-
               fun handleHardwareKey(keyCode: Int, event: KeyEvent?): Boolean {
                   if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
                   lastKnobKeyInfo = KeyEvent.keyCodeToString(keyCode) + " (" + keyCode + ")"
+                  val isLong = (event?.repeatCount ?: 0) > 0
                   val customVoiceKey = prefs.getInt("custom_voice_key", -1)
                   if (keyCode == KeyEvent.KEYCODE_VOICE_ASSIST || keyCode == KeyEvent.KEYCODE_ASSIST || keyCode == KeyEvent.KEYCODE_HEADSETHOOK || (customVoiceKey > 0 && keyCode == customVoiceKey)) {
                       startVoiceCommand(); return true
@@ -1135,40 +1167,52 @@ jobs:
                       }
                       return true
                   }
-                  if (keyCode == KeyEvent.KEYCODE_MENU) { closeAllWindows(); return true }
+                  if (keyCode == KeyEvent.KEYCODE_MENU) {
+                      if (drawerOpen) { handleTwoStepPlaylistClose(); return true }
+                      closeAllWindows(); return true
+                  }
                   if (drawerOpen) {
                       when (keyCode) {
                           KeyEvent.KEYCODE_DPAD_UP -> { moveDrawerSelection(-1); return true }
                           KeyEvent.KEYCODE_DPAD_DOWN -> { moveDrawerSelection(1); return true }
                           KeyEvent.KEYCODE_DPAD_RIGHT -> {
                               if (drawerZone == 0) { drawerZone = 1; sideBtnIdx = 0 }
-                              else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 2 }
+                              else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 3 }
                               updateDrawerFocusVisuals(); return true
                           }
                           KeyEvent.KEYCODE_DPAD_LEFT -> {
                               if (drawerZone == 1) { drawerZone = 0 }
-                              else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 2 }
-                              else { togglePlaylistDrawer(false) }
+                              else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 2) % 3 }
+                              else { handleTwoStepPlaylistClose() }
                               updateDrawerFocusVisuals(); return true
                           }
                           KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { executeDrawerSelection(); return true }
-                          KeyEvent.KEYCODE_BACK -> { togglePlaylistDrawer(false); return true }
+                          KeyEvent.KEYCODE_BACK -> { handleTwoStepPlaylistClose(); return true }
                       }
                   }
                   val mode = prefs.getInt("idrive_knob_mode", 0)
                   val centerPlay = prefs.getBoolean("idrive_center_play", false)
                   when (keyCode) {
-                      KeyEvent.KEYCODE_DPAD_UP -> { if (mode == 2) launchConfiguredNavi(ctx, prefs) { openNaviPicker() } else openPhoneBtOverlay(); return true }
+                      KeyEvent.KEYCODE_DPAD_UP -> { if (mode == 2) { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } } else openPhoneBtOverlay(); return true }
                       KeyEvent.KEYCODE_DPAD_DOWN -> { if (mode == 2) openPhoneBtOverlay() else toggleSaverPause(); return true }
-                      KeyEvent.KEYCODE_DPAD_RIGHT -> { if (mode == 1) musicEngine.next() else launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; return true }
-                      KeyEvent.KEYCODE_DPAD_LEFT -> { if (mode == 1) musicEngine.prev() else closeAllWindows { togglePlaylistDrawer(true) }; return true }
+                      KeyEvent.KEYCODE_DPAD_RIGHT -> { if (mode == 1) { if (isLong) musicEngine.seekBy(5000) else musicEngine.next() } else { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }; return true }
+                      KeyEvent.KEYCODE_DPAD_LEFT -> { if (mode == 1) { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev() } else closeAllWindows { togglePlaylistDrawer(true) }; return true }
                       KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (centerPlay) musicEngine.togglePlay() else toggleSaverPause(); return true }
-                      KeyEvent.KEYCODE_MEDIA_NEXT -> { musicEngine.next(); return true }
-                      KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { musicEngine.prev(); return true }
-                      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { musicEngine.togglePlay(); return true }
+                      KeyEvent.KEYCODE_MEDIA_NEXT -> { if (isLong) musicEngine.seekBy(5000) else musicEngine.next(); return true }
+                      KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev(); return true }
+                      KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { musicEngine.seekBy(5000); return true }
+                      KeyEvent.KEYCODE_MEDIA_REWIND -> { musicEngine.seekBy(-5000); return true }
+                      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { musicEngine.togglePlay(); return true }
                       KeyEvent.KEYCODE_BACK -> { if (browserFrame != null || activeOverlay != null) { closeAllWindows(); return true }; if (previewMode) { previewMode = false; applySettings(); return true } }
                   }
                   return false
+              }
+
+              private fun handleTwoStepPlaylistClose() {
+                  if (userScrolledPlaylist || musicEngine.selectedIdx != musicEngine.currentIdx || drawerZone != 0) {
+                      userScrolledPlaylist = false; drawerZone = 0; musicEngine.selectedIdx = musicEngine.currentIdx
+                      updateDrawerFocusVisuals(); refreshPlayerAndPlaylist()
+                  } else togglePlaylistDrawer(false)
               }
 
               fun handleRotaryScroll(delta: Float): Boolean {
@@ -1183,47 +1227,31 @@ jobs:
               private fun moveDrawerSelection(step: Int) {
                   if (drawerZone == 0) {
                       if (musicEngine.tracks.isNotEmpty()) {
-                          val nextIdx = (musicEngine.currentIdx + step).coerceIn(0, musicEngine.tracks.size - 1)
-                          musicEngine.currentIdx = nextIdx
+                          userScrolledPlaylist = false
+                          val base = if (musicEngine.selectedIdx in musicEngine.tracks.indices) musicEngine.selectedIdx else musicEngine.currentIdx
+                          musicEngine.selectedIdx = (base + step).coerceIn(0, musicEngine.tracks.size - 1)
                           refreshPlayerAndPlaylist()
                       }
                   } else if (drawerZone == 1) {
                       val n = sideBtnIdx + step
-                      if (n < 0) { sideBtnIdx = 0 }
-                      else if (n >= 4) { drawerZone = 2; botBtnIdx = 0 }
-                      else { sideBtnIdx = n }
+                      if (n < 0) sideBtnIdx = 0 else if (n >= 4) { drawerZone = 2; botBtnIdx = 0 } else sideBtnIdx = n
                       updateDrawerFocusVisuals()
                   } else if (drawerZone == 2) {
-                      if (step < 0) { drawerZone = 1; sideBtnIdx = 3 }
-                      else { botBtnIdx = (botBtnIdx + 1) % 2 }
+                      if (step < 0) { drawerZone = 1; sideBtnIdx = 3 } else botBtnIdx = (botBtnIdx + 1) % 3
                       updateDrawerFocusVisuals()
                   }
               }
 
               private fun executeDrawerSelection() {
                   if (drawerZone == 0) {
-                      if (musicEngine.currentIdx in musicEngine.tracks.indices) musicEngine.playIndex(musicEngine.currentIdx, true)
-                  } else if (drawerZone == 1) {
-                      sideBtnsList.getOrNull(sideBtnIdx)?.performClick()
-                  } else if (drawerZone == 2) {
-                      botBtnsList.getOrNull(botBtnIdx)?.performClick()
-                  }
+                      val target = if (musicEngine.selectedIdx in musicEngine.tracks.indices) musicEngine.selectedIdx else musicEngine.currentIdx
+                      if (target in musicEngine.tracks.indices) musicEngine.playIndex(target, true)
+                  } else if (drawerZone == 1) sideBtnsList.getOrNull(sideBtnIdx)?.performClick()
+                  else if (drawerZone == 2) botBtnsList.getOrNull(botBtnIdx)?.performClick()
               }
 
-              private fun updateDrawerFocusVisuals() {
-                  sideBtnsList.forEachIndexed { i, b ->
-                      val sel = drawerZone == 1 && sideBtnIdx == i
-                      b.background = makeGaugeStyleDrawable(20f, if (sel) "#38BDF8" else "#64748B", if (sel) 6 else 4)
-                  }
-                  botBtnsList.forEachIndexed { i, b ->
-                      val sel = drawerZone == 2 && botBtnIdx == i
-                      b.background = makeGaugeStyleDrawable(20f, if (sel) "#38BDF8" else "#64748B", if (sel) 6 else 4)
-                  }
-              }
               private fun toggleSaverPause() {
-                  saverPaused = !saverPaused
-                  iDriveView?.saverPaused = saverPaused
-                  iDriveView?.invalidate()
+                  saverPaused = !saverPaused; iDriveView?.saverPaused = saverPaused; iDriveView?.invalidate()
                   Toast.makeText(ctx, if (saverPaused) "Wygaszacz WSTRZYMANY" else "Wygaszacz AKTYWNY", Toast.LENGTH_SHORT).show()
               }
 
@@ -1237,13 +1265,10 @@ jobs:
                   bigLogo.animate().alpha(1f).scaleX(1.05f).scaleY(1.05f).setDuration(750).start()
                   handler.postDelayed({ box.animate().alpha(0f).setDuration(600).withEndAction { rootLayout.removeView(box); if (splashOverlay == box) splashOverlay = null }.start() }, 2100)
               }
+
               fun handlePickedTreeUri(uri: Uri) {
-                  try {
-                      ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                  } catch (_: Exception) {}
-                  musicEngine.loadTreeUri(uri, false)
-                  radioModeInDrawer = false
-                  togglePlaylistDrawer(true)
+                  try { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (_: Exception) {}
+                  musicEngine.loadTreeUri(uri, false); drawerModeInDrawer = 0; togglePlaylistDrawer(true)
                   Toast.makeText(ctx, "Wczytano utwory: " + musicEngine.tracks.size, Toast.LENGTH_SHORT).show()
               }
 
@@ -1297,7 +1322,12 @@ jobs:
                   if (!isScreensaver) {
                       buildHomePlayerAndDrawer()
                       iDriveView = BmwIDriveCrossView(ctx) { dir ->
-                          when (dir) { 0 -> openPhoneBtOverlay(); 1 -> launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; 2 -> togglePlaylistDrawer(!drawerOpen); 3 -> toggleSaverPause() }
+                          when (dir) {
+                              0 -> openPhoneBtOverlay()
+                              1 -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
+                              2 -> { if (drawerOpen) handleTwoStepPlaylistClose() else closeAllWindows { togglePlaylistDrawer(true) } }
+                              3 -> toggleSaverPause()
+                          }
                       }
                       rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END))
 
@@ -1320,7 +1350,9 @@ jobs:
                   }
                   gEct.setValue(89f); gEot.setValue(94f); gVolt.setValue(14.2f); gNm.setValue(120f); gKm.setValue(65f)
               }
-               private fun buildHomePlayerAndDrawer() {
+
+              @SuppressLint("ClickableViewAccessibility")
+              private fun buildHomePlayerAndDrawer() {
                   val pBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
                   val titleTv = TextView(ctx).apply {
                       text = musicEngine.currentTitle(); setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD
@@ -1331,29 +1363,43 @@ jobs:
                   tvMarqueeTitle = titleTv; pBox.addView(titleTv)
 
                   val btnRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-                  btnRow.addView(Round3dMediaButton(ctx, 0) { musicEngine.prev() }, LinearLayout.LayoutParams(0, 96, 1f))
-                  btnRow.addView(Round3dMediaButton(ctx, 1) { musicEngine.togglePlay() }, LinearLayout.LayoutParams(0, 96, 1f))
-                  btnRow.addView(Round3dMediaButton(ctx, 3) { musicEngine.next() }, LinearLayout.LayoutParams(0, 96, 1f))
+                  val bPrev = Round3dMediaButton(ctx, 0, holdSymbolType = 4, onHoldStep = { musicEngine.seekBy(-5000) }) { musicEngine.prev() }
+                  val bPlay = Round3dMediaButton(ctx, 1) { musicEngine.togglePlay() }
+                  val bNext = Round3dMediaButton(ctx, 3, holdSymbolType = 5, onHoldStep = { musicEngine.seekBy(5000) }) { musicEngine.next() }
+                  btnPrevMedia = bPrev; btnPlayMedia = bPlay; btnNextMedia = bNext
+                  btnRow.addView(bPrev, LinearLayout.LayoutParams(0, 96, 1f))
+                  btnRow.addView(bPlay, LinearLayout.LayoutParams(0, 96, 1f))
+                  btnRow.addView(bNext, LinearLayout.LayoutParams(0, 96, 1f))
                   pBox.addView(btnRow, LinearLayout.LayoutParams(-1, -2))
                   homePlayerBox = pBox
                   rootLayout.addView(pBox, FrameLayout.LayoutParams(340, 180, Gravity.BOTTOM or Gravity.START))
 
                   val drawer = LinearLayout(ctx).apply {
                       orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; elevation = 45f; isClickable = true
-                      background = makeGaugeStyleDrawable(28f, "#64748B", 8)
                       setPadding(18, 18, 18, 18)
                   }
+                  playlistDrawer = drawer
+                  applyPlaylistTransparency()
+
                   val leftCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -1, 1f) }
-                  val sc = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
+                  val sc = ScrollView(ctx).apply {
+                      layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+                      setOnTouchListener { _, ev -> if (ev.action == MotionEvent.ACTION_MOVE) userScrolledPlaylist = true; false }
+                  }
                   val itemsBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
                   sc.addView(itemsBox); playlistScroll = sc; playlistItemsBox = itemsBox; leftCol.addView(sc)
 
                   val botBar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 } }
                   botBtnsList.clear()
-                  val bRadio = make3dButton(ctx, "📻", "#1E293B", "#070A10", "#64748B") { radioModeInDrawer = !radioModeInDrawer; refreshPlayerAndPlaylist() }.apply { textSize = 18f; setPadding(10, 10, 10, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }
-                  val bWeb = make3dButton(ctx, "🌐", "#1E293B", "#070A10", "#64748B") { openWebBrowserIn3dFrame() }.apply { textSize = 18f; setPadding(10, 10, 10, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-                  botBtnsList.add(bRadio); botBtnsList.add(bWeb)
-                  botBar.addView(bRadio); botBar.addView(bWeb)
+                  val bRadio = make3dButton(ctx, "📻", "#1E293B", "#070A10", "#64748B") {
+                      drawerModeInDrawer = if (drawerModeInDrawer == 1) 0 else 1; refreshPlayerAndPlaylist()
+                  }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } }
+                  val bWeb = make3dButton(ctx, "🌐", "#1E293B", "#070A10", "#64748B") { openWebBrowserIn3dFrame() }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } }
+                  val bPlCfg = make3dButton(ctx, "⚙", "#1E293B", "#070A10", "#64748B") {
+                      drawerModeInDrawer = if (drawerModeInDrawer == 2) 0 else 2; refreshPlayerAndPlaylist()
+                  }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+                  botBtnsList.addAll(listOf(bRadio, bWeb, bPlCfg))
+                  botBar.addView(bRadio); botBar.addView(bWeb); botBar.addView(bPlCfg)
                   leftCol.addView(botBar); drawer.addView(leftCol)
 
                   val sideBtns = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(104, -1).apply { leftMargin = 12 } }
@@ -1374,7 +1420,7 @@ jobs:
                   }.apply { textSize = 18f; setPadding(4, 8, 4, 8); layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
                   sideBtnsList.addAll(listOf(sbFolder, sbUsb, sbFav, sbDel))
                   sideBtns.addView(sbFolder); sideBtns.addView(sbUsb); sideBtns.addView(sbFav); sideBtns.addView(sbDel)
-                  drawer.addView(sideBtns); playlistDrawer = drawer
+                  drawer.addView(sideBtns)
                   rootLayout.addView(drawer, FrameLayout.LayoutParams(520, -1, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 })
               }
 
@@ -1382,7 +1428,9 @@ jobs:
                   val dr = playlistDrawer ?: return
                   val w = (rootLayout.width / 2).coerceAtLeast(320) + 24
                   if (open && !drawerOpen) {
-                      drawerOpen = true; drawerZone = 0; dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront(); refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                      drawerOpen = true; drawerZone = 0; userScrolledPlaylist = false
+                      dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
+                      refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
                       dr.animate().translationX(0f).setDuration(1000).start()
                   } else if (!open && drawerOpen) {
                       drawerOpen = false; dr.animate().translationX(-w.toFloat()).setDuration(1000).withEndAction { if (!drawerOpen) dr.visibility = View.GONE }.start()
@@ -1391,19 +1439,51 @@ jobs:
 
               private fun refreshPlayerAndPlaylist() {
                   tvMarqueeTitle?.text = musicEngine.currentTitle(); tvMarqueeTitle?.isSelected = true
-                  val box = playlistItemsBox ?: return; box.removeAllViews(); var activeRow: View? = null
-                  if (radioModeInDrawer) {
+                  btnPlayMedia?.setIconType(if (musicEngine.isPlaying) 2 else 1)
+                  val box = playlistItemsBox ?: return; box.removeAllViews(); var targetRow: View? = null
+
+                  if (drawerModeInDrawer == 1) {
+                      val host = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 160).apply { bottomMargin = 8 } }
+                      embeddedRadioHost = host; box.addView(host)
                       val rPkg = prefs.getString("radio_pkg", "") ?: ""
                       if (rPkg.isNotEmpty()) {
-                          box.addView(make3dButton(ctx, "📻 URUCHOM WYBRANE RADIO", "#0284C7", "#070A10", "#38BDF8") {
-                              ctx.packageManager.getLaunchIntentForPackage(rPkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
-                          })
+                          box.addView(make3dButton(ctx, "📻 URUCHOM RADIO W OKNIE PLAYLISTY", "#0284C7", "#070A10", "#38BDF8") { launchRadioInsidePlaylist() })
+                          launchRadioInsidePlaylist()
                       }
                       val stations = listOf("RMF FM" to "http://interia.pl", "Radio ZET" to "https://redcdn.pl", "Antyradio" to "https://eurozet.pl", "Eska Rock" to "https://smcdn.pl")
-                      stations.forEach { (name, url) ->
-                          box.addView(make3dButton(ctx, "📡  " + name, "#1E293B", "#070A10", "#64748B") { playInternetRadio(name, url) })
-                      }
+                      stations.forEach { (name, url) -> box.addView(make3dButton(ctx, "📡  " + name, "#1E293B", "#070A10", "#64748B") { playInternetRadio(name, url) }) }
                       box.addView(make3dButton(ctx, "⏹ ZATRZYMAJ RADIO", "#E21B22", "#070A10", "#FCA5A5") { stopRadio() })
+                      return
+                  }
+
+                  if (drawerModeInDrawer == 2) {
+                      box.addView(TextView(ctx).apply { text = "USTAWIENIA PLAYLISTY I DŹWIĘKU"; setTextColor(Color.parseColor("#38BDF8")); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(4, 4, 4, 8) })
+                      val btnPickDir = make3dButton(ctx, "📁 WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", "#1E293B", "#070A10", "#38BDF8") { openMainMusicFolderPicker() }.apply { background = makePlaylistInnerDrawable(22f, "#38BDF8", 4) }
+                      box.addView(btnPickDir)
+
+                      box.addView(TextView(ctx).apply { text = "Przezroczystość wnętrza playlisty (ramka stała):"; setTextColor(Color.WHITE); textSize = 13f; setPadding(4, 8, 4, 2) })
+                      box.addView(SeekBar(ctx).apply {
+                          max = 80; progress = (prefs.getInt("pl_alpha", 92) - 20).coerceIn(0, 80)
+                          setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                              override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("pl_alpha", p + 20).apply(); applyPlaylistTransparency(); btnPickDir.background = makePlaylistInnerDrawable(22f, "#38BDF8", 4) }
+                              override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {}
+                          })
+                      })
+
+                      val sortRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                      sortRow.addView(make3dButton(ctx, "SORTUJ A → Z", "#1E293B", "#070A10", "#64748B") { musicEngine.sortTracks(true); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } })
+                      sortRow.addView(make3dButton(ctx, "SORTUJ Z → A", "#1E293B", "#070A10", "#64748B") { musicEngine.sortTracks(false); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+                      box.addView(sortRow)
+
+                      box.addView(Switch(ctx).apply { text = "Odtwarzanie losowe (Shuffle)"; setTextColor(Color.WHITE); isChecked = musicEngine.isShuffle(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_shuffle", chk).apply() } })
+                      box.addView(Switch(ctx).apply { text = "Odtwarzanie w kółko playlisty"; setTextColor(Color.WHITE); isChecked = musicEngine.isRepeat(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_repeat", chk).apply() } })
+                      box.addView(Switch(ctx).apply { text = "Automatycznie kolejny folder"; setTextColor(Color.WHITE); isChecked = musicEngine.isAutoNextFolder(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_next_folder", chk).apply() } })
+
+                      box.addView(TextView(ctx).apply { text = "Korektor — BAS:"; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(4, 8, 4, 2) })
+                      box.addView(SeekBar(ctx).apply { max = 100; progress = musicEngine.getBassLevel(); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { musicEngine.setBassLevel(p) }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
+                      box.addView(TextView(ctx).apply { text = "Korektor — SOPRAN:"; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(4, 6, 4, 2) })
+                      box.addView(SeekBar(ctx).apply { max = 100; progress = musicEngine.getTrebleLevel(); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { musicEngine.setTrebleLevel(p) }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
+                      box.addView(make3dButton(ctx, "◀ WRÓĆ DO LISTY UTWORÓW", "#0284C7", "#070A10", "#38BDF8") { drawerModeInDrawer = 0; refreshPlayerAndPlaylist() })
                       return
                   }
                   if (musicEngine.tracks.isEmpty()) {
@@ -1411,25 +1491,35 @@ jobs:
                   } else {
                       musicEngine.tracks.forEachIndexed { idx, tr ->
                           val isCur = idx == musicEngine.currentIdx
+                          val isSel = idx == musicEngine.selectedIdx
+                          val strokeHex = if (isSel && drawerZone == 0) "#38BDF8" else if (isCur) "#E21B22" else "#334155"
                           val row = TextView(ctx).apply {
-                              text = (if (isCur) "▶  " else "♪  ") + tr.title
-                              setTextColor(if (isCur) Color.WHITE else Color.parseColor("#CBD5E1"))
-                              textSize = if (isCur) 15f else 13f; typeface = if (isCur) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                              setPadding(16, 16, 16, 16); background = makeGaugeStyleDrawable(16f, if (isCur && drawerZone == 0) "#38BDF8" else if (isCur) "#94A3B8" else "#334155", if (isCur) 5 else 2)
+                              text = (if (isCur) "▶  " else if (isSel) "▸  " else "♪  ") + tr.title
+                              setTextColor(if (isCur || isSel) Color.WHITE else Color.parseColor("#CBD5E1"))
+                              textSize = if (isCur || isSel) 15f else 13f; typeface = if (isCur || isSel) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                              setPadding(16, 15, 16, 15); background = makePlaylistInnerDrawable(16f, strokeHex, if (isCur || isSel) 5 else 2)
                               layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
-                              setOnClickListener { musicEngine.playIndex(idx, true) }
+                              setOnClickListener { userScrolledPlaylist = false; musicEngine.playIndex(idx, true) }
                           }
-                          if (isCur) activeRow = row; box.addView(row)
+                          if (isSel) targetRow = row
+                          box.addView(row)
                       }
                   }
-                  activeRow?.let { target -> playlistScroll?.post { val y = (target.top - (playlistScroll?.height ?: 0) / 2 + target.height / 2).coerceAtLeast(0); playlistScroll?.smoothScrollTo(0, y) } }
+                  if (!userScrolledPlaylist) {
+                      targetRow?.let { target ->
+                          playlistScroll?.post {
+                              val twoRowsOffset = (target.height + 8) * 2
+                              val y = (target.top - twoRowsOffset).coerceAtLeast(0)
+                              playlistScroll?.smoothScrollTo(0, y)
+                          }
+                      }
+                  }
               }
 
               private fun playInternetRadio(name: String, url: String) {
                   try {
                       if (musicEngine.isPlaying) musicEngine.togglePlay()
-                      stopRadio()
-                      tvMarqueeTitle?.text = "📻 " + name
+                      stopRadio(); tvMarqueeTitle?.text = "📻 " + name
                       radioPlayer = MediaPlayer().apply { setDataSource(url); prepareAsync(); setOnPreparedListener { start() } }
                       Toast.makeText(ctx, "Łączenie: " + name, Toast.LENGTH_SHORT).show()
                   } catch (_: Exception) { Toast.makeText(ctx, "Błąd strumienia radia", Toast.LENGTH_SHORT).show() }
@@ -1438,52 +1528,39 @@ jobs:
               @SuppressLint("SetJavaScriptEnabled")
               private fun openWebBrowserIn3dFrame() {
                   closeAllWindows {
-                         val bPkg = prefs.getString("browser_pkg", "") ?: ""
-                      if (bPkg.isNotEmpty()) {
-                          ctx.packageManager.getLaunchIntentForPackage(bPkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return@closeAllWindows }
-                      }
-                      val frame = FrameLayout(ctx).apply {
-                          background = makeGaugeStyleDrawable(28f, "#64748B", 8)
-                          setPadding(12, 12, 12, 12); elevation = 70f; isClickable = true
-                      }
+                      val bPkg = prefs.getString("browser_pkg", "") ?: ""
+                      if (bPkg.isNotEmpty()) { ctx.packageManager.getLaunchIntentForPackage(bPkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return@closeAllWindows } }
+                      val frame = FrameLayout(ctx).apply { background = makeGaugeStyleDrawable(28f, "#64748B", 8); setPadding(12, 12, 12, 12); elevation = 70f; isClickable = true }
                       val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
                       val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                      val wv = WebView(ctx).apply {
-                          settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                          webViewClient = WebViewClient(); webChromeClient = WebChromeClient()
-                          loadUrl("https://google.pl")
-                      }
+                      val wv = WebView(ctx).apply { settings.javaScriptEnabled = true; settings.domStorageEnabled = true; webViewClient = WebViewClient(); webChromeClient = WebChromeClient(); loadUrl("https://google.pl") }
                       webViewRef = wv
                       val etUrl = EditText(ctx).apply { setText("https://google.pl"); setTextColor(Color.WHITE); textSize = 13f; isSingleLine = true; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
                       bar.addView(make3dButton(ctx, "◀", "#1E293B", "#070A10", "#64748B") { if (wv.canGoBack()) wv.goBack() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6 } })
                       bar.addView(etUrl)
                       bar.addView(make3dButton(ctx, "IDŹ", "#0284C7", "#070A10", "#38BDF8") { var u = etUrl.text.toString().trim(); if (!u.startsWith("http")) u = "https://" + u; wv.loadUrl(u) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { leftMargin = 6; rightMargin = 6 } })
                       bar.addView(make3dButton(ctx, "✕", "#E21B22", "#070A10", "#FCA5A5") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-                      box.addView(bar); box.addView(wv, LinearLayout.LayoutParams(-1, 0, 1f))
-                      frame.addView(box, FrameLayout.LayoutParams(-1, -1))
-                      browserFrame = frame
-                      rootLayout.addView(frame, FrameLayout.LayoutParams(-1, -1).apply { leftMargin = 8; topMargin = 8; rightMargin = 8; bottomMargin = 8 })
+                      box.addView(bar); box.addView(wv, LinearLayout.LayoutParams(-1, 0, 1f)); frame.addView(box, FrameLayout.LayoutParams(-1, -1))
+                      browserFrame = frame; rootLayout.addView(frame, FrameLayout.LayoutParams(-1, -1).apply { leftMargin = 8; topMargin = 8; rightMargin = 8; bottomMargin = 8 })
                   }
               }
 
               private fun openSubfolderPicker() {
                   closeAllWindows {
                       val base = musicEngine.getRootMusicDir(); val folders = musicEngine.listSubfolders(base)
-                      if (folders.size <= 1) { musicEngine.loadFolder(base, false); togglePlaylistDrawer(true); return@closeAllWindows }
+                      if (folders.size <= 1) { musicEngine.loadFolder(base, false); drawerModeInDrawer = 0; togglePlaylistDrawer(true); return@closeAllWindows }
                       val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
                       val sc = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
                       val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                       top.addView(TextView(ctx).apply { text = "WYBIERZ PLAYLISTĘ (FOLDER)"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
                       top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
                       box.addView(top)
-                      folders.forEach { dir -> box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#64748B") { musicEngine.loadFolder(dir, false); radioModeInDrawer = false; closeAllWindows { togglePlaylistDrawer(true) } }) }
+                      folders.forEach { dir -> box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#64748B") { musicEngine.loadFolder(dir, false); drawerModeInDrawer = 0; closeAllWindows { togglePlaylistDrawer(true) } }) }
                       sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); activeOverlay = bg; rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
                   }
               }
 
-              private fun openUsbPicker() {
-                closeAllWindows { onPickFile?.invoke(30) }
-             }
+              private fun openUsbPicker() { closeAllWindows { onPickFile?.invoke(30) } }
 
               private fun openMainMusicFolderPicker() {
                   closeAllWindows {
@@ -1518,7 +1595,7 @@ jobs:
               private fun openMainSettings() {
                   closeAllWindows {
                       var ov: View? = null
-                      ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, onPickFile, { openMainMusicFolderPicker() }, { k, t -> openAppSlotPicker(k, t) }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { closeAllWindows() })
+                      ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { openSaverSettings() }, { triggerBootSplash() }, { lightState = it; updateBackgroundPhoto() }, { closeAllWindows() })
                       activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
                   }
               }
@@ -1530,7 +1607,7 @@ jobs:
                   val btnTarget = Button(ctx).apply { text = "Edytujesz: Nm"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1E50A2")); setOnClickListener { selectedItem = (selectedItem + 1) % 5; text = "Edytujesz: " + items[selectedItem] } }
                   val btnMinus = Button(ctx).apply { text = " - "; textSize = 14f; setTextColor(Color.WHITE); setOnClickListener { adjustSelectedSize(-20) } }
                   val btnPlus = Button(ctx).apply { text = " + "; textSize = 14f; setTextColor(Color.WHITE); setOnClickListener { adjustSelectedSize(20) } }
-                   val btnColor = Button(ctx).apply { text = "KOLOR"; textSize = 11f; setTextColor(Color.WHITE); setOnClickListener { cycleSelectedColor() } }
+                  val btnColor = Button(ctx).apply { text = "KOLOR"; textSize = 11f; setTextColor(Color.WHITE); setOnClickListener { cycleSelectedColor() } }
                   val btnExit = Button(ctx).apply { text = "ZAKOŃCZ PODGLĄD"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#E21B22")); setOnClickListener { previewMode = false; applySettings() } }
                   bar.addView(btnTarget); bar.addView(btnMinus); bar.addView(btnPlus); bar.addView(btnColor); bar.addView(btnExit)
                   rootLayout.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 16 }); previewBar = bar
@@ -1622,7 +1699,7 @@ jobs:
               }
           }
           EOF
-          
+
       - name: Step 5 MainActivity
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/MainActivity.kt
@@ -1668,7 +1745,8 @@ jobs:
               private fun handleVoiceIntent(i: Intent?) {
                   if (i?.action == Intent.ACTION_VOICE_COMMAND || i?.action == Intent.ACTION_ASSIST) manager?.startVoiceCommand()
               }
-              override fun onResume() { super.onResume(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
+              override fun onPause() { manager?.saveStateOnPause(); super.onPause() }
+              override fun onResume() { super.onResume(); manager?.onAppResumed(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
               override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
               override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean { if (manager?.handleHardwareKey(keyCode, event) == true) return true; return super.onKeyDown(keyCode, event) }
               override fun onGenericMotionEvent(event: MotionEvent?): Boolean { if (event != null && event.action == MotionEvent.ACTION_SCROLL && manager?.handleRotaryScroll(event.getAxisValue(MotionEvent.AXIS_VSCROLL)) == true) return true; return super.onGenericMotionEvent(event) }
@@ -1702,17 +1780,12 @@ jobs:
           }
           EOF
 
-          
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Release APK
+        uses: softprops/action-gh-release@v2
         with:
-          gradle-version: '8.4'
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk E60-Cockpit-v1.${{ github.run_number }}.apk
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: E60-Cockpit-v1.${{ github.run_number }}
-          path: E60-Cockpit-v1.${{ github.run_number }}.apk
+          tag_name: E60-Cockpit-v1.${{ github.run_number }}
+          files: app/build/outputs/apk/debug/*.apk
