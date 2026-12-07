@@ -816,7 +816,7 @@ jobs:
               }
               fun stop() { try { recognizer?.destroy() } catch (_: Exception) {}; recognizer = null; isListening = false }
           }
-          fun buildFullPhoneAndVoiceOverlay(ctx: Context, prefs: SharedPreferences, voiceAssistant: E60VoiceAssistant, onClose: () -> Unit): View {
+          fun buildFullPhoneAndVoiceOverlay(ctx: Context, prefs: SharedPreferences, voiceAssistant: E60VoiceAssistant?, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
               val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
               val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -825,8 +825,8 @@ jobs:
               box.addView(top)
 
               val tvVoiceStatus = TextView(ctx).apply { text = "Gotowy — powiedz np. \"Zadzwoń do Marek\", \"Muzyka\", \"Nawigacja\", \"Wygaszacz\""; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(0, 8, 0, 8) }
-              voiceAssistant.onStatus = { st -> tvVoiceStatus.text = st }
-              box.addView(make3dButton(ctx, "🎤 POLECENIE GŁOSOWE OFFLINE (PO POLSKU)", "#E21B22", "#991B1B", "#FCA5A5") { voiceAssistant.startListening() })
+              voiceAssistant?.onStatus = { st -> tvVoiceStatus.text = st }
+              box.addView(make3dButton(ctx, "🎤 POLECENIE GŁOSOWE OFFLINE (PO POLSKU)", "#E21B22", "#991B1B", "#FCA5A5") { voiceAssistant?.startListening() })
               box.addView(tvVoiceStatus)
 
               val cfgRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
