@@ -1055,6 +1055,16 @@ jobs:
                   updateDrawerFocusVisuals()
                   if (drawerOpen && drawerModeInDrawer == 0) refreshPlayerAndPlaylist()
               }
+              private fun updateDrawerFocusVisuals() {
+                  sideBtnsList.forEachIndexed { i, b ->
+                      val sel = drawerZone == 1 && sideBtnIdx == i
+                      b.background = makePlaylistInnerDrawable(20f, if (sel) "#38BDF8" else "#64748B", if (sel) 6 else 4)
+                  }
+                  botBtnsList.forEachIndexed { i, b ->
+                      val sel = drawerZone == 2 && botBtnIdx == i
+                      b.background = makePlaylistInnerDrawable(20f, if (sel) "#38BDF8" else "#64748B", if (sel) 6 else 4)
+                  }
+              }
 
               private fun launchRadioInsidePlaylist() {
                   val rPkg = prefs.getString("radio_pkg", "") ?: ""
