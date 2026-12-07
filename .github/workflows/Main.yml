@@ -1014,16 +1014,23 @@ jobs:
               }
 
               init {
-                  E60SpeechBridge.readNotificationsEnabled = prefs.getBoolean("read_sms_tts", true)
-                  voiceAssistant = E60VoiceAssistant(ctx) { cmd -> handleAppVoiceCommand(cmd) }
+                  rootLayout.isFocusable = true
+                  rootLayout.isFocusableInTouchMode = true
+                  rootLayout.requestFocus()
+                  try { E60SpeechBridge.readNotificationsEnabled = prefs.getBoolean("read_sms_tts", true) } catch (_: Throwable) {}
+                  try { voiceAssistant = E60VoiceAssistant(ctx) { cmd -> handleAppVoiceCommand(cmd) } } catch (_: Throwable) {}
                   musicEngine.onStateChanged = { userScrolledPlaylist = false; refreshPlayerAndPlaylist() }
-                  buildUI(); musicEngine.restoreLastSession(); applySettings(); setupCallMonitor()
+                  buildUI()
+                  try { musicEngine.restoreLastSession() } catch (_: Throwable) {}
+                  applySettings()
+                  try { setupCallMonitor() } catch (_: Throwable) {}
                   handler.postDelayed(beepRunnable, 3000)
                   if (!isScreensaver) {
                       triggerBootSplash()
                       if (prefs.getBoolean("navi_was_active", false)) handler.postDelayed({ launchConfiguredNavi(ctx, prefs) {} }, 2500)
                   }
               }
+
               fun saveStateOnPause() { musicEngine.savePlaybackState() }
               fun onAppResumed() { prefs.edit().putBoolean("navi_was_active", false).apply(); musicEngine.savePlaybackState() }
               fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
@@ -1729,18 +1736,29 @@ jobs:
           import android.view.MotionEvent
           import android.view.View
           import android.view.WindowManager
+          import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
 
           class MainActivity : AppCompatActivity() {
               private var manager: CockpitManager? = null; private var pendingSlot = 0; private var firstStart = true
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
+                  Thread.setDefaultUncaughtExceptionHandler { _, e ->
+                      getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().putString("last_crash", e.stackTraceToString().take(800)).apply()
+                  }
                   requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                   window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                   @Suppress("DEPRECATION")
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                  val crashLog = getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).getString("last_crash", "") ?: ""
+                  if (crashLog.isNotEmpty()) {
+                      Toast.makeText(this, "Odzyskano po błędzie: " + crashLog.lines().firstOrNull(), Toast.LENGTH_LONG).show()
+                      getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().remove("last_crash").apply()
+                  }
                   if (Build.VERSION.SDK_INT >= 23) {
-                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE, "android.permission.READ_MEDIA_AUDIO"), 3001)
+                      try {
+                          requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE, "android.permission.READ_MEDIA_AUDIO"), 3001)
+                      } catch (_: Throwable) {}
                   }
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
                       pendingSlot = slot
@@ -1751,6 +1769,7 @@ jobs:
                       }
                   }
                   setContentView(manager!!.rootLayout)
+                  manager?.rootLayout?.requestFocus()
                   handleVoiceIntent(intent)
               }
               override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleVoiceIntent(intent) }
@@ -1758,10 +1777,32 @@ jobs:
                   if (i?.action == Intent.ACTION_VOICE_COMMAND || i?.action == Intent.ACTION_ASSIST) manager?.startVoiceCommand()
               }
               override fun onPause() { manager?.saveStateOnPause(); super.onPause() }
-              override fun onResume() { super.onResume(); manager?.onAppResumed(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
+              override fun onResume() { super.onResume(); manager?.onAppResumed(); manager?.rootLayout?.requestFocus(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
               override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-              override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean { if (manager?.handleHardwareKey(keyCode, event) == true) return true; return super.onKeyDown(keyCode, event) }
-              override fun onGenericMotionEvent(event: MotionEvent?): Boolean { if (event != null && event.action == MotionEvent.ACTION_SCROLL && manager?.handleRotaryScroll(event.getAxisValue(MotionEvent.AXIS_VSCROLL)) == true) return true; return super.onGenericMotionEvent(event) }
+
+              override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                  if (event.action == KeyEvent.ACTION_DOWN) {
+                      if (manager?.handleHardwareKey(event.keyCode, event) == true) return true
+                  }
+                  return super.dispatchKeyEvent(event)
+              }
+
+              override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+                  val v = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                  val h = event.getAxisValue(MotionEvent.AXIS_HSCROLL)
+                  val w = event.getAxisValue(MotionEvent.AXIS_WHEEL)
+                  val rz = event.getAxisValue(MotionEvent.AXIS_RZ)
+                  val delta = when {
+                      v != 0f -> v
+                      h != 0f -> h
+                      w != 0f -> w
+                      rz != 0f -> rz
+                      else -> 0f
+                  }
+                  if (delta != 0f && manager?.handleRotaryScroll(delta) == true) return true
+                  return super.dispatchGenericMotionEvent(event)
+              }
+
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
                   super.onActivityResult(requestCode, resultCode, data)
@@ -1791,7 +1832,7 @@ jobs:
               }
           }
           EOF
-
+          
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
