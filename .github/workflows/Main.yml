@@ -608,10 +608,6 @@ jobs:
               fun prev() { if (tracks.isEmpty()) return; playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
               fun release() { savePlaybackState(); try { bassBoost?.release(); equalizer?.release(); player?.release() } catch (_: Exception) {}; player = null }
-              fun pauseOnBackground() {
-                  savePlaybackState()
-                  try { if (player?.isPlaying == true) { player?.pause(); isPlaying = false; onStateChanged?.invoke() } } catch (_: Exception) {}
-              }
               }
 
           fun buildFolderChooserOverlay(ctx: Context, title: String, startDir: File, onFolderSelected: (File) -> Unit, onClose: () -> Unit): View {
@@ -1806,7 +1802,7 @@ jobs:
                   closeAllWindows {
                       var ov: View? = null
                       ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { tv ->
-              private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
+                          learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
                       }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { learningStep = -1; closeAllWindows() })
                       activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
                   }
