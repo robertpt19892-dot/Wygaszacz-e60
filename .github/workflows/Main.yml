@@ -1864,23 +1864,7 @@ jobs:
           gradle-version: '8.7'
       - name: Build APK
         run: |
-          cat << 'EOF' > settings.gradle
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "BMWE60Cockpit"
-          include ':app'
-          EOF
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.3.2' apply false
-              id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
-          }
-          EOF
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          kotlin.code.style=official
-          EOF
+          keytool -genkeypair -v -keystore e60_sign.jks -alias e60key -keyalg RSA -keysize 2048 -validity 10000 -storepass e60bmw2026 -keypass e60bmw2026 -dname "CN=E60Cockpit, OU=BMW, O=E60, L=Witkowo, ST=WLKP, C=PL" -startdate "2025/01/01 00:00:00"
           cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
@@ -1893,8 +1877,21 @@ jobs:
                   applicationId "com.example.bmwe60cockpit"
                   minSdk 21
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode ${{ github.run_number }}
+                  versionName "1.${{ github.run_number }}"
+              }
+              signingConfigs {
+                  e60Sign {
+                      storeFile file('../e60_sign.jks')
+                      storePassword 'e60bmw2026'
+                      keyAlias 'e60key'
+                      keyPassword 'e60bmw2026'
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.e60Sign
+                  }
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -1909,6 +1906,7 @@ jobs:
           }
           EOF
           gradle assembleDebug
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
