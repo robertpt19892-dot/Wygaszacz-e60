@@ -1806,13 +1806,14 @@ jobs:
                   closeAllWindows {
                       var ov: View? = null
                       ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { tv ->
-              private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-
-              private fun buildPreviewBar() {
+                          learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
+                      }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { learningStep = -1; closeAllWindows() })
                       activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
                   }
               }
               private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
+
+              private fun buildPreviewBar() {
                   val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = makeGaugeStyleDrawable(22f, "#64748B"); setPadding(16, 12, 16, 12); elevation = 50f }
                   val items = listOf("Nm", "KM", "Zegar M", "Cyfrowy", "Lewy")
                   val btnTarget = Button(ctx).apply { text = "Edytujesz: Nm"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1E50A2")); setOnClickListener { selectedItem = (selectedItem + 1) % 5; text = "Edytujesz: " + items[selectedItem] } }
