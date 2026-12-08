@@ -1807,15 +1807,7 @@ jobs:
                   }
               }
               private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-                      val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                      top.addView(TextView(ctx).apply { text = "WYBIERZ PLAYLISTĘ (FOLDER)"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-                      top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-                      box.addView(top)
-                      folders.forEach { dir -> box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#64748B") { musicEngine.loadFolder(dir, false); drawerModeInDrawer = 0; closeAllWindows { togglePlaylistDrawer(true) } }) }
-                      sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); activeOverlay = bg; rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
-                  }
-              }
-
+                    
               private fun openUsbPicker() { closeAllWindows { onPickFile?.invoke(30) } }
 
               private fun openMainMusicFolderPicker() {
@@ -1956,13 +1948,6 @@ jobs:
               }
           }
           EOF
-          python3 -c '
-          lines = open("app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt").readlines()
-          d = 0
-          for i, l in enumerate(lines, 1):
-              d += l.count("{") - l.count("}")
-              if d <= 0 and i < len(lines): print(f"LINIA {i}: {l.strip()}")
-          '
 
       - name: Step 5 MainActivity
         run: |
