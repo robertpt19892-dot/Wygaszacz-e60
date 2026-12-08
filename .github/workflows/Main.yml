@@ -909,7 +909,7 @@ jobs:
               return bg
           }
           EOF
-            - name: Step 4 Manager
+      - name: Step 4 Manager
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt
           package com.example.bmwe60cockpit
