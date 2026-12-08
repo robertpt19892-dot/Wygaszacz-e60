@@ -1956,6 +1956,13 @@ jobs:
               }
           }
           EOF
+          python3 -c '
+          lines = open("app/src/main/java/com/example/bmwe60cockpit/CockpitManager.kt").readlines()
+          d = 0
+          for i, l in enumerate(lines, 1):
+              d += l.count("{") - l.count("}")
+              if d <= 0 and i < len(lines): print(f"LINIA {i}: {l.strip()}")
+          '
 
       - name: Step 5 MainActivity
         run: |
