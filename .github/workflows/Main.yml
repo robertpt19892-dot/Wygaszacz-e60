@@ -599,6 +599,11 @@ jobs:
                   if (player == null) { playIndex(if (currentIdx >= 0) currentIdx else 0, true); return }
                   player?.let { p -> if (p.isPlaying) { p.pause(); isPlaying = false } else { p.start(); isPlaying = true }; savePlaybackState(); onStateChanged?.invoke() }
               }
+              fun pauseOnBackground() {
+                  savePlaybackState()
+                  try { if (player?.isPlaying == true) { player?.pause(); isPlaying = false; onStateChanged?.invoke() } } catch (_: Exception) {}
+              }
+
               fun next() { if (tracks.isEmpty()) return; if (isShuffle()) playIndex(kotlin.random.Random.nextInt(tracks.size), true) else playIndex((currentIdx + 1) % tracks.size, true) }
               fun prev() { if (tracks.isEmpty()) return; playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
@@ -1807,49 +1812,6 @@ jobs:
                   }
               }
               private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-                    
-              private fun openUsbPicker() { closeAllWindows { onPickFile?.invoke(30) } }
-
-              private fun openMainMusicFolderPicker() {
-                  closeAllWindows {
-                      var ov: View? = null
-                      ov = buildFolderChooserOverlay(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", musicEngine.getRootMusicDir(), { dir ->
-                          prefs.edit().putString("music_root_dir", dir.absolutePath).apply(); musicEngine.loadFolder(dir, false); Toast.makeText(ctx, "Folder muzyki: " + dir.name, Toast.LENGTH_SHORT).show()
-                      }) { closeAllWindows() }
-                      activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-                  }
-              }
-
-              private fun openAppSlotPicker(prefKey: String, title: String) {
-                  closeAllWindows {
-                      val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-                      val sc = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-                      val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                      top.addView(TextView(ctx).apply { text = title; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-                      top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-                      box.addView(top)
-                      box.addView(make3dButton(ctx, "WBUDOWANY (W RAMCE 3D E60)", "#10B981", "#070A10", "#6EE7B7") { prefs.edit().putString(prefKey, "").apply(); closeAllWindows() })
-                      val pm = ctx.packageManager
-                      pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0).sortedBy { it.loadLabel(pm).toString() }.forEach { info ->
-                          val pkg = info.activityInfo.packageName
-                          if (pkg != ctx.packageName) box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#070A10", "#64748B") { prefs.edit().putString(prefKey, pkg).apply(); closeAllWindows() })
-                      }
-                      sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); activeOverlay = bg; rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
-                  }
-              }
-
-              private fun openNaviPicker() { closeAllWindows { var ov: View? = null; ov = buildNaviPickerOverlay(ctx, prefs) { closeAllWindows() }; activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-              private fun openMainSettings() {
-                  closeAllWindows {
-                      var ov: View? = null
-                      ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { tv ->
-                          learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
-                      }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { learningStep = -1; closeAllWindows() })
-                      activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-                  }
-              }
-              private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-              private fun buildPreviewBar() {
                   val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = makeGaugeStyleDrawable(22f, "#64748B"); setPadding(16, 12, 16, 12); elevation = 50f }
                   val items = listOf("Nm", "KM", "Zegar M", "Cyfrowy", "Lewy")
                   val btnTarget = Button(ctx).apply { text = "Edytujesz: Nm"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1E50A2")); setOnClickListener { selectedItem = (selectedItem + 1) % 5; text = "Edytujesz: " + items[selectedItem] } }
