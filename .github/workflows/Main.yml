@@ -23,7 +23,7 @@ jobs:
           python3 -c '
           a = chr(97)+"nd"+chr(114)+"oid"
           s = chr(115)+"chemas."+a+".com"
-          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.WRITE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.MANAGE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.MODIFY_AUDIO_SETTINGS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":requestLegacyExternalStorage=\"true\" "+a+":usesCleartextTraffic=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"E60 Cockpit Pro\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"E60 Czytanie SMS/Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
+          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.WRITE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.MANAGE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.MODIFY_AUDIO_SETTINGS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":requestLegacyExternalStorage=\"true\" "+a+":usesCleartextTraffic=\"true\" "+a+":label=\"Cocpit E60\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":stateNotNeeded=\"true\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60 Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
           open("app/src/main/AndroidManifest.xml", "w").write(xml)
           '
 
@@ -205,7 +205,7 @@ jobs:
               try { ctx.startActivity(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK }) } catch (_: Exception) {}
           }
 
-          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickAppSlot: (String, String) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
+          fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, lastKeyInfo: String, canLightInfo: String, onPickPhoto: ((Int) -> Unit)?, onPickAppSlot: (String, String) -> Unit, onStartKnobCalibration: (TextView) -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
               val scroll = ScrollView(ctx)
               val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
@@ -222,23 +222,43 @@ jobs:
               appsRow.addView(make3dButton(ctx, "PRZEGLĄDARKA INTERNETOWA", "#1E293B", "#070A10", "#64748B") { onClose(); onPickAppSlot("browser_pkg", "WYBIERZ PRZEGLĄDARKĘ INTERNETOWĄ") }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               box.addView(appsRow)
 
+              box.addView(TextView(ctx).apply { text = "\nUSTAWIENIA TELEFONU, BLUETOOTH I GŁOSU"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              val phoneCfgRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              phoneCfgRow.addView(make3dButton(ctx, "USTAWIENIA BLUETOOTH", "#1E293B", "#070A10", "#64748B") {
+                  try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              phoneCfgRow.addView(make3dButton(ctx, "JĘZYK POLSKI OFFLINE", "#1E293B", "#070A10", "#64748B") {
+                  try { ctx.startActivity(Intent("com.android.settings.VOICE_INPUT_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                  catch (_: Exception) { try { ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(phoneCfgRow)
+              box.addView(Switch(ctx).apply {
+                  text = "Czytaj na głos przychodzące SMS / WhatsApp"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("read_sms_tts", true); textSize = 15f; setPadding(0, 8, 0, 8)
+                  setOnCheckedChangeListener { _, chk ->
+                      prefs.edit().putBoolean("read_sms_tts", chk).apply(); E60SpeechBridge.readNotificationsEnabled = chk
+                      if (chk) { try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+                  }
+              })
+
               box.addView(make3dButton(ctx, "WRÓĆ DO MENU WYŚWIETLACZA", "#E21B22", "#991B1B", "#FCA5A5") { openStockDisplayMenu(ctx) })
               box.addView(make3dButton(ctx, "USTAW JAKO DOMYŚLNY PULPIT (LAUNCHER)", "#2563EB", "#1E3A8A", "#60A5FA") {
                   try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
               })
 
-              box.addView(TextView(ctx).apply { text = "\nKONFIGURACJA POKRĘTŁA iDRIVE (CAN / HID)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              box.addView(TextView(ctx).apply { text = "Ostatni sygnał pokrętła / kierownicy: " + lastKeyInfo; setTextColor(Color.LTGRAY); textSize = 12f; setPadding(0, 4, 0, 8) })
-              val idriveModeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Tryb 1: D-Pad", "Tryb 2: Lista/Utwory", "Tryb 3: Zamień Góra/Dół").forEachIndexed { idx, txt ->
-                  idriveModeRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("idrive_knob_mode", idx).apply(); Toast.makeText(ctx, "Tryb: " + txt, Toast.LENGTH_SHORT).show() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
-              }
-              box.addView(idriveModeRow)
+              box.addView(TextView(ctx).apply { text = "\nKALIBRACJA POKRĘTŁA iDRIVE (ZQ9109 / CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              val tvCalib = TextView(ctx).apply { text = "Ostatni sygnał: " + lastKeyInfo; setTextColor(Color.LTGRAY); textSize = 13f; setPadding(0, 4, 0, 8) }
+              box.addView(tvCalib)
+              val calibRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+              calibRow.addView(make3dButton(ctx, "KALIBRUJ POKRĘTŁO (7 KROKÓW)", "#10B981", "#047857", "#6EE7B7") { onStartKnobCalibration(tvCalib) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } })
+              calibRow.addView(make3dButton(ctx, "RESET KALIBRACJI", "#334155", "#0F172A", "#64748B") {
+                  prefs.edit().remove("map_rot_l").remove("map_rot_r").remove("map_clk").remove("map_up").remove("map_dn").remove("map_lt").remove("map_rt").apply()
+                  tvCalib.text = "Zresetowano kalibrację pokrętła"
+              }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+              box.addView(calibRow)
 
               box.addView(Switch(ctx).apply { text = "Logo BMW 3D przy starcie / zapłonie"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("boot_logo", true); textSize = 15f; setPadding(0, 14, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("boot_logo", chk).apply() } })
               box.addView(make3dButton(ctx, "POKAŻ ANIMACJĘ STARTOWĄ BMW 3D", "#1E293B", "#0F172A", "#64748B") { onClose(); onShowBootSplash() })
               box.addView(Switch(ctx).apply { text = "Autostart po włączeniu radia / zapłonu"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("auto_boot", true); textSize = 15f; setPadding(0, 12, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("auto_boot", chk).apply(); if (chk && Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) { try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } } })
-
               box.addView(TextView(ctx).apply { text = "\nZDJĘCIA TŁA PULPITU (3 STANY ŚWIATEŁ CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               val photoRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
               listOf("1: WYŁ", "2: POSTOJOWE", "3: MIJANIA").forEachIndexed { idx, txt -> photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
@@ -247,7 +267,7 @@ jobs:
               listOf("Test: WYŁ", "Test: Postojowe", "Test: Mijania").forEachIndexed { idx, txt -> testRow.addView(make3dButton(ctx, txt, "#334155", "#0F172A", "#64748B") { onTestLight(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
               box.addView(testRow)
 
-              box.addView(TextView(ctx).apply { text = "\nSYGNAŁ ŚWIATEŁ (PIKANIE CO 10s)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              box.addView(TextView(ctx).apply { text = "\nSYGNAŁ ŚWIATEŁ (PIKANIE CO 10s) — " + canLightInfo; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply() } }) }
               addSwitch("Aktywuj cykliczny sygnał (co 10s)", "beep_on", true); addSwitch("Pikaj również na samych postojowych", "beep_pos", true)
               box.addView(TextView(ctx).apply { text = "Głośność pikania:"; setTextColor(Color.WHITE) })
@@ -256,50 +276,7 @@ jobs:
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
               return bg
           }
-          fun buildSaverSettingsOverlay(ctx: Context, prefs: SharedPreferences, isDemo: Boolean, onDemoToggle: (Boolean) -> Unit, onPickSaverPhoto: (() -> Unit)?, onOpenPreview: () -> Unit, onRefresh: () -> Unit, onClose: () -> Unit): View {
-              val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
-              val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-              val topBar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-              topBar.addView(TextView(ctx).apply { text = "USTAWIENIA WYGASZACZA E60"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-              topBar.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { onClose() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-              box.addView(topBar)
 
-              box.addView(make3dButton(ctx, "WYBIERZ ZDJĘCIE TŁA WYGASZACZA", "#2563EB", "#1E3A8A", "#60A5FA") { onPickSaverPhoto?.invoke() })
-              box.addView(TextView(ctx).apply { text = "\nJASNOŚĆ WYGASZACZA (10% - 100%)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              box.addView(SeekBar(ctx).apply { max = 90; progress = (prefs.getInt("saver_bright", 100) - 10).coerceIn(0, 90); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("saver_bright", p + 10).apply(); onRefresh() }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
-
-              fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply(); onRefresh() } }) }
-              box.addView(Switch(ctx).apply { text = "Symulacja jazdy (Test zegarów 3D)"; setTextColor(Color.WHITE); isChecked = isDemo; setOnCheckedChangeListener { _, chk -> onDemoToggle(chk) } })
-              box.addView(TextView(ctx).apply { text = "\nZEGARY GODZINY W WYGASZACZU"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              addSwitch("Zegar wskazówkowy (Styl BMW M)", "show_analog_clk", true); addSwitch("Zegar cyfrowy (Godzina 24h)", "show_digital_clk", false)
-              box.addView(TextView(ctx).apply { text = "\nLEWY PANEL I ZEGARY SILNIKA"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              addSwitch("Znaczek BMW 3D na górze", "show_logo", true); addSwitch("Zegar: Temperatura płynu (ECT)", "show_ect", true); addSwitch("Zegar: Temperatura oleju (EOT)", "show_eot", true); addSwitch("Zegar: Napięcie ładowania (V)", "show_volt", true)
-              val lStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Ramka 3D", "Zwykła", "Brak ramki").forEachIndexed { idx, txt -> lStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("left_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
-              box.addView(lStyleRow)
-
-              box.addView(TextView(ctx).apply { text = "\nZEGARY MOCY (Nm / KM) I SKALA (12:00 = POŁOWA)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              addSwitch("Zegar: Niutonometry (Nm)", "show_nm", true); addSwitch("Zegar: Konie mechaniczne (KM)", "show_km", true)
-              val scaleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              val etMaxNm = EditText(ctx).apply { hint = "Max Nm"; setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_NUMBER; setText(prefs.getInt("max_nm", 400).toString()); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-              val etMaxKm = EditText(ctx).apply { hint = "Max KM"; setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_NUMBER; setText(prefs.getInt("max_km", 200).toString()); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-              scaleRow.addView(etMaxNm); scaleRow.addView(etMaxKm)
-              scaleRow.addView(make3dButton(ctx, "USTAW", "#0284C7", "#0369A1", "#38BDF8") { val n = etMaxNm.text.toString().toIntOrNull()?.coerceIn(100, 1500) ?: 400; val k = etMaxKm.text.toString().toIntOrNull()?.coerceIn(50, 1000) ?: 200; prefs.edit().putInt("max_nm", n).putInt("max_km", k).apply(); onRefresh(); Toast.makeText(ctx, "Max: " + n + " Nm / " + k + " KM", Toast.LENGTH_SHORT).show() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-              box.addView(scaleRow)
-              addSwitch("Umieść Nm i KM w prawej ramce", "right_frame_mode", false)
-              val rStyleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Prawa: 3D", "Prawa: Zwykła", "Prawa: Brak").forEachIndexed { idx, txt -> rStyleRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { prefs.edit().putInt("right_style", idx + 1).apply(); onRefresh() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
-              box.addView(rStyleRow)
-
-              box.addView(TextView(ctx).apply { text = "\n"; textSize = 6f })
-              box.addView(make3dButton(ctx, "PODGLĄD WYGASZACZA (EDYCJA UKŁADU I KOLORÓW)", "#10B981", "#047857", "#6EE7B7") { onClose(); onOpenPreview() })
-              box.addView(make3dButton(ctx, "AKTYWUJ W SYSTEMIE ANDROID", "#0284C7", "#0369A1", "#38BDF8") {
-                  try { ctx.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-              })
-              scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-              return bg
-          }
-          EOF
 
       - name: Step 3b iDriveMedia
         run: |
