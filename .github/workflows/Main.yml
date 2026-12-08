@@ -1881,7 +1881,7 @@ jobs:
           android.useAndroidX=true
           kotlin.code.style=official
           EOF
-          keytool -genkeypair -v -keystore e60_sign.jks -alias e60key -keyalg RSA -keysize 2048 -validity 10000 -storepass e60bmw2026 -keypass e60bmw2026 -dname "CN=E60Cockpit, OU=BMW, O=E60, L=Witkowo, ST=WLKP, C=PL" -startdate "2025/01/01 00:00:00"
+          keytool -genkeypair -v -keystore e60_sign.jks -alias e60key -keyalg RSA -keysize 2048 -validity 10000 -storepass e60bmw2026 -keypass e60bmw2026 -dname "CN=CocpitE60, OU=BMW, O=E60, L=Witkowo, ST=WLKP, C=PL" -startdate "2025/01/01 00:00:00"
           cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
@@ -1906,6 +1906,10 @@ jobs:
                   }
               }
               buildTypes {
+                  release {
+                      signingConfig signingConfigs.e60Sign
+                      minifyEnabled false
+                  }
                   debug {
                       signingConfig signingConfigs.e60Sign
                   }
@@ -1922,16 +1926,17 @@ jobs:
               implementation 'androidx.appcompat:appcompat:1.6.1'
           }
           EOF
-          gradle assembleDebug
-
-
+          gradle assembleRelease
+          APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_SRC" "Cocpit-E60-v1.${{ github.run_number }}.apk"
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: E60-Cockpit-APK
-          path: "**/build/outputs/apk/**/*.apk"
+          name: Cocpit-E60-v1.${{ github.run_number }}
+          path: Cocpit-E60-v1.${{ github.run_number }}.apk
       - name: Release APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: E60-Cockpit-v1.${{ github.run_number }}
-          files: "**/build/outputs/apk/**/*.apk"
+          tag_name: Cocpit-E60-v1.${{ github.run_number }}
+          files: Cocpit-E60-v1.${{ github.run_number }}.apk
+
