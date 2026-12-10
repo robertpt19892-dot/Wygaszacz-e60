@@ -1092,6 +1092,7 @@ jobs:
               private var saverPaused = false; var lastKnobKeyInfo = "Brak (obróć lub wciśnij pokrętło)"
               private var canIllActive = false; private var canLightInfo = "Oczekiwanie na CAN"; private var manualLightTest = false
               private var learningStep = -1; private var tvLearnPrompt: TextView? = null
+              private var pendingBindKey: String = ""
               private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
               private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0
               private val colorPalette = listOf("#E21B22", "#00A3E0", "#FFFFFF", "#F59E0B", "#10B981", "#A855F7")
@@ -1129,7 +1130,8 @@ jobs:
               init {
                   rootLayout.isFocusable = true; rootLayout.isFocusableInTouchMode = true; rootLayout.requestFocus()
                   try { E60SpeechBridge.readNotificationsEnabled = prefs.getBoolean("read_sms_tts", true) } catch (_: Throwable) {}
-                  try { voiceAssistant = E60VoiceAssistant(ctx) { cmd -> handleAppVoiceCommand(cmd) } } catch (_: Throwable) {}
+                  try { voiceAssistant = E60VoiceAssistant(ctx, { onPickFile?.invoke(40) }) { cmd -> handleAppVoiceCommand(cmd) } } catch (_: Throwable) {}
+                  musicEngine.claimMediaControls { code -> handleHardwareKey(code, null) }
                   musicEngine.onStateChanged = { userScrolledPlaylist = false; refreshPlayerAndPlaylist() }
                   buildUI(); try { musicEngine.restoreLastSession() } catch (_: Throwable) {}; applySettings(); try { setupCallMonitor() } catch (_: Throwable) {}
                   handler.postDelayed(beepRunnable, 2000)
@@ -1159,13 +1161,42 @@ jobs:
               }
               fun saveStateOnPause() { musicEngine.savePlaybackState() }
               fun onAppStopped() { musicEngine.pauseOnBackground(); stopRadio() }
-              fun onAppResumed() { prefs.edit().putBoolean("navi_was_active", false).apply(); musicEngine.savePlaybackState() }
+              fun onAppResumed() {
+                  prefs.edit().putBoolean("navi_was_active", false).apply()
+                  musicEngine.savePlaybackState()
+                  musicEngine.claimMediaControls { code -> handleHardwareKey(code, null) }
+              }
               fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant?.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
               fun isSaverPaused(): Boolean = saverPaused
+                            fun handleVoiceResultText(spoken: String) { voiceAssistant?.processExternalSpeechResult(spoken) }
+
               fun startVoiceCommand() {
                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 180)
+                  confirmOverlay?.let { rootLayout.removeView(it); confirmOverlay = null }
+                  val banner = LinearLayout(ctx).apply {
+                      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; elevation = 90f
+                      background = makeGaugeStyleDrawable(28f, "#E21B22", 6); setPadding(28, 18, 28, 18)
+                  }
+                  val tvStat = TextView(ctx).apply {
+                      text = "🎤 SŁUCHAM POLECENIA (np. Zadzwoń do..., Muzyka, Nawigacja)..."; setTextColor(Color.WHITE)
+                      textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 16, 0)
+                  }
+                  banner.addView(tvStat)
+                  banner.addView(make3dButton(ctx, "✕", "#1E293B", "#070A10", "#FCA5A5") {
+                      voiceAssistant?.stop(); rootLayout.removeView(banner); confirmOverlay = null
+                      if (musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 500)
+                  }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+                  confirmOverlay = banner
+                  rootLayout.addView(banner, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 20 })
+
+                  voiceAssistant?.onStatus = { st -> tvStat.text = st }
                   voiceAssistant?.startListening()
-                  handler.postDelayed({ if (voiceAssistant?.isListening != true && musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 600) }, 6000)
+                  handler.postDelayed({
+                      if (voiceAssistant?.isListening != true && confirmOverlay == banner) {
+                          rootLayout.removeView(banner); confirmOverlay = null
+                          if (musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 500)
+                      }
+                  }, 6500)
               }
 
               private fun stopRadio() { try { radioPlayer?.stop(); radioPlayer?.release() } catch (_: Exception) {}; radioPlayer = null }
@@ -1205,6 +1236,11 @@ jobs:
               }
 
               private fun mapLearnedCode(rawCode: Int): Int {
+                  if (rawCode == prefs.getInt("bind_next", -999)) return KeyEvent.KEYCODE_MEDIA_NEXT
+                  if (rawCode == prefs.getInt("bind_prev", -999)) return KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                  if (rawCode == prefs.getInt("bind_play", -999)) return KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                  if (rawCode == prefs.getInt("bind_voice", -999)) return KeyEvent.KEYCODE_VOICE_ASSIST
+
                   val lRotL = prefs.getInt("map_rot_l", -999); val lRotR = prefs.getInt("map_rot_r", -999)
                   val lClk = prefs.getInt("map_clk", -999); val lUp = prefs.getInt("map_up", -999)
                   val lDn = prefs.getInt("map_dn", -999); val lLt = prefs.getInt("map_lt", -999); val lRt = prefs.getInt("map_rt", -999)
@@ -1322,6 +1358,13 @@ jobs:
               fun handleHardwareKey(rawKeyCode: Int, event: KeyEvent?): Boolean {
                   if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
                   lastKnobKeyInfo = KeyEvent.keyCodeToString(rawKeyCode) + " (" + rawKeyCode + ")"
+                  if (pendingBindKey.isNotEmpty()) {
+                      prefs.edit().putInt(pendingBindKey, rawKeyCode).apply()
+                      tvLearnPrompt?.text = "✓ Przypisano kod [" + rawKeyCode + "] do " + pendingBindKey
+                      pendingBindKey = ""
+                      return true
+                  }
+
                   if (recordCalibrationSignal(rawKeyCode)) return true
                   val mapped = mapLearnedCode(rawKeyCode)
                   if (mapped == -1001) return handleRotaryScroll(-1f)
@@ -1920,12 +1963,23 @@ jobs:
               private fun openMainSettings() {
                   closeAllWindows {
                       var ov: View? = null
-                      ov = buildMainSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { tv ->
-                          learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
-                      }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { learningStep = -1; closeAllWindows() })
+                      ov = buildMainSettingsOverlay(ctx, prefs, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { openCanSettings() }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { closeAllWindows() })
                       activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
                   }
               }
+
+              private fun openCanSettings() {
+                  closeAllWindows {
+                      var ov: View? = null
+                      ov = buildCanSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, { tv ->
+                          pendingBindKey = ""; learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
+                      }, { key, tv ->
+                          learningStep = -1; pendingBindKey = key; tvLearnPrompt = tv; tv.text = "Wciśnij teraz przycisk na kierownicy / radiu..."
+                      }) { learningStep = -1; pendingBindKey = ""; closeAllWindows() }
+                      activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+                  }
+              }
+
               private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
 
               private fun buildPreviewBar() {
@@ -2028,7 +2082,7 @@ jobs:
           }
           EOF
 
-      - name: Step 5 MainActivity
+      -      - name: Step 5 MainActivity
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/MainActivity.kt
           package com.example.bmwe60cockpit
@@ -2048,6 +2102,24 @@ jobs:
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
 
+          object ActiveCockpitBridge {
+              var currentManager: CockpitManager? = null
+              var isForeground: Boolean = false
+          }
+
+          class MediaButtonReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent) {
+                  if (!ActiveCockpitBridge.isForeground) return
+                  if (intent.action == Intent.ACTION_MEDIA_BUTTON) {
+                      val ke = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+                      if (ke != null && ke.action == KeyEvent.ACTION_DOWN) {
+                          ActiveCockpitBridge.currentManager?.handleHardwareKey(ke.keyCode, ke)
+                      }
+                      try { abortBroadcast() } catch (_: Throwable) {}
+                  }
+              }
+          }
+
           class MainActivity : AppCompatActivity() {
               private var manager: CockpitManager? = null; private var pendingSlot = 0; private var firstStart = true
               override fun onCreate(savedInstanceState: Bundle?) {
@@ -2064,23 +2136,45 @@ jobs:
                   }
                   manager = CockpitManager(this, isScreensaver = false) { slot ->
                       pendingSlot = slot
-                      if (slot == 30 && Build.VERSION.SDK_INT >= 21) {
+                      if (slot == 40) {
+                          try {
+                              startActivityForResult(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                  putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                  putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
+                                  putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Powiedz polecenie (np. Zadzwoń do...)")
+                              }, 2003)
+                          } catch (_: Throwable) {
+                              Toast.makeText(this, "Brak silnika mowy offline w systemie", Toast.LENGTH_SHORT).show()
+                          }
+                      } else if (slot == 30 && Build.VERSION.SDK_INT >= 21) {
                           startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }, 2002)
                       } else {
                           startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
                       }
                   }
+                  ActiveCockpitBridge.currentManager = manager
                   setContentView(manager!!.rootLayout)
                   manager?.rootLayout?.requestFocus()
                   handleVoiceIntent(intent)
               }
               override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleVoiceIntent(intent) }
               private fun handleVoiceIntent(i: Intent?) {
-                  if (i?.action == Intent.ACTION_VOICE_COMMAND || i?.action == Intent.ACTION_ASSIST) manager?.startVoiceCommand()
+                  val act = i?.action ?: return
+                  if (act.contains("VOICE", true) || act.contains("ASSIST", true) || act.contains("SEARCH", true)) {
+                      manager?.rootLayout?.postDelayed({ manager?.startVoiceCommand() }, 200)
+                  }
               }
-              override fun onPause() { manager?.saveStateOnPause(); super.onPause() }
-              override fun onStop() { manager?.onAppStopped(); super.onStop() }
-              override fun onResume() { super.onResume(); manager?.onAppResumed(); manager?.rootLayout?.requestFocus(); if (!firstStart) manager?.triggerBootSplash(); firstStart = false }
+              override fun onPause() { ActiveCockpitBridge.isForeground = false; manager?.saveStateOnPause(); super.onPause() }
+              override fun onStop() { ActiveCockpitBridge.isForeground = false; manager?.onAppStopped(); super.onStop() }
+              override fun onResume() {
+                  super.onResume()
+                  ActiveCockpitBridge.isForeground = true
+                  ActiveCockpitBridge.currentManager = manager
+                  manager?.onAppResumed()
+                  manager?.rootLayout?.requestFocus()
+                  if (!firstStart) manager?.triggerBootSplash()
+                  firstStart = false
+              }
               override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
               override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -2106,11 +2200,15 @@ jobs:
                   if (resultCode == Activity.RESULT_OK) {
                       if (requestCode == 2001) data?.data?.let { manager?.handlePickedUri(pendingSlot, it) }
                       if (requestCode == 2002) data?.data?.let { manager?.handlePickedTreeUri(it) }
+                      if (requestCode == 2003) {
+                          val list = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+                          list?.firstOrNull()?.let { manager?.handleVoiceResultText(it) }
+                      }
                   }
               }
               @Deprecated("Deprecated in Java")
               override fun onBackPressed() { manager?.handleHardwareKey(KeyEvent.KEYCODE_BACK, null) }
-              override fun onDestroy() { manager?.destroy(); super.onDestroy() }
+              override fun onDestroy() { if (ActiveCockpitBridge.currentManager == manager) ActiveCockpitBridge.currentManager = null; manager?.destroy(); super.onDestroy() }
           }
 
           class E60DreamService : DreamService() {
@@ -2123,6 +2221,9 @@ jobs:
               override fun onReceive(context: Context, intent: Intent) {
                   val prefs = context.getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE)
                   if (!prefs.getBoolean("auto_boot", true)) return
+                  val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                  val res = context.packageManager.resolveActivity(homeIntent, 0)
+                  if (res?.activityInfo?.packageName != context.packageName) return
                   if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == "android.intent.action.QUICKBOOT_POWERON") {
                       context.startActivity(Intent(context, MainActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
                   }
