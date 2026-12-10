@@ -2082,7 +2082,7 @@ jobs:
           }
           EOF
 
-      -      - name: Step 5 MainActivity
+      - name: Step 5 MainActivity
         run: |
           cat << 'EOF' > app/src/main/java/com/example/bmwe60cockpit/MainActivity.kt
           package com.example.bmwe60cockpit
