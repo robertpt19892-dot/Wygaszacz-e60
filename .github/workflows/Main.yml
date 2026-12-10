@@ -717,7 +717,6 @@ jobs:
               fun next() { if (tracks.isEmpty()) return; if (isShuffle()) playIndex(kotlin.random.Random.nextInt(tracks.size), true) else playIndex((currentIdx + 1) % tracks.size, true) }
               fun prev() { if (tracks.isEmpty()) return; playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
-              fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
               fun release() {
                   try { mediaSession?.isActive = false; mediaSession?.release(); mediaSession = null } catch (_: Throwable) {}
                   savePlaybackState()
@@ -1078,7 +1077,7 @@ jobs:
               private var phoneDrawer: LinearLayout? = null; private var phoneDrawerOpen = false
               private var embeddedRadioHost: FrameLayout? = null
               private var activeOverlay: View? = null; private var browserFrame: FrameLayout? = null; private var webViewRef: WebView? = null
-              private var confirmOverlay: FrameLayout? = null; private var confirmYesSelected = false; private var confirmAction: (() -> Unit)? = null
+              private var confirmOverlay: ViewGroup? = null; private var confirmYesSelected = false; private var confirmAction: (() -> Unit)? = null
               private var btnConfirmNo: Button? = null; private var btnConfirmYes: Button? = null
               private var incomingCallBanner: LinearLayout? = null; private var tvIncomingCaller: TextView? = null
 
