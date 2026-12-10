@@ -717,8 +717,14 @@ jobs:
               fun next() { if (tracks.isEmpty()) return; if (isShuffle()) playIndex(kotlin.random.Random.nextInt(tracks.size), true) else playIndex((currentIdx + 1) % tracks.size, true) }
               fun prev() { if (tracks.isEmpty()) return; playIndex(if (currentIdx - 1 < 0) tracks.size - 1 else currentIdx - 1, true) }
               fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
-              fun release() { savePlaybackState(); try { bassBoost?.release(); equalizer?.release(); player?.release() } catch (_: Exception) {}; player = null }
+              fun currentTitle(): String = if (currentIdx in tracks.indices) tracks[currentIdx].title else "Brak utworów — otwórz playlistę"
+              fun release() {
+                  try { mediaSession?.isActive = false; mediaSession?.release(); mediaSession = null } catch (_: Throwable) {}
+                  savePlaybackState()
+                  try { bassBoost?.release(); equalizer?.release(); player?.release() } catch (_: Exception) {}
+                  player = null
               }
+          }
 
           fun buildFolderChooserOverlay(ctx: Context, title: String, startDir: File, onFolderSelected: (File) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
@@ -855,36 +861,38 @@ jobs:
               }
           }
 
-          class E60VoiceAssistant(private val ctx: Context, private val onCommand: (String) -> Unit) {
+              class E60VoiceAssistant(private val ctx: Context, private val onFallbackDialog: (() -> Unit)? = null, private val onCommand: (String) -> Unit) {
               private var recognizer: SpeechRecognizer? = null; var isListening = false; var onStatus: ((String) -> Unit)? = null
               init { E60SpeechBridge.initTts(ctx) }
               fun startListening() {
-                  if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { E60SpeechBridge.speak("Brak silnika rozpoznawania mowy w systemie."); return }
+                  if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { onFallbackDialog?.invoke(); return }
                   stop()
                   try {
                       recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
                           setRecognitionListener(object : RecognitionListener {
-                              override fun onReadyForSpeech(p: Bundle?) { isListening = true; onStatus?.invoke("🎤 Słucham polecenia po polsku...") }
+                              override fun onReadyForSpeech(p: Bundle?) { isListening = true; onStatus?.invoke("🎤 Słucham polecenia...") }
                               override fun onBeginningOfSpeech() {}
                               override fun onRmsChanged(v: Float) {}
                               override fun onBufferReceived(b: ByteArray?) {}
-                              override fun onEndOfSpeech() { isListening = false; onStatus?.invoke("Przetwarzam...") }
-                              override fun onError(err: Int) { isListening = false; onStatus?.invoke("Błąd mikrofonu (" + err + ") — pobierz język polski offline") }
+                              override fun onEndOfSpeech() { isListening = false }
+                              override fun onError(err: Int) { isListening = false; onFallbackDialog?.invoke() }
                               override fun onResults(res: Bundle?) {
                                   isListening = false; val spoken = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
-                                  onStatus?.invoke("Rozpoznano: \"" + spoken + "\""); if (spoken.isNotBlank()) handleSpokenText(spoken)
+                                  if (spoken.isNotBlank()) handleSpokenText(spoken)
                               }
                               override fun onPartialResults(p: Bundle?) {}
                               override fun onEvent(t: Int, p: Bundle?) {}
                           })
                       }
                       recognizer?.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL"); putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
                       })
-                  } catch (_: Exception) { isListening = false }
+                  } catch (_: Exception) { isListening = false; onFallbackDialog?.invoke() }
               }
+              fun processExternalSpeechResult(spoken: String) { if (spoken.isNotBlank()) handleSpokenText(spoken) }
               private fun handleSpokenText(raw: String) {
                   val cmd = raw.lowercase(Locale("pl", "PL")).trim()
+                  Toast.makeText(ctx, "Głos: " + raw, Toast.LENGTH_SHORT).show()
                   when {
                       cmd.startsWith("zadzwoń do ") || cmd.startsWith("połącz z ") -> {
                           val target = cmd.removePrefix("zadzwoń do ").removePrefix("połącz z ").trim()
@@ -908,6 +916,7 @@ jobs:
               }
               fun stop() { try { recognizer?.destroy() } catch (_: Exception) {}; recognizer = null; isListening = false }
           }
+
           fun buildFullPhoneAndVoiceOverlay(ctx: Context, prefs: SharedPreferences, voiceAssistant: E60VoiceAssistant?, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
               val scroll = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
