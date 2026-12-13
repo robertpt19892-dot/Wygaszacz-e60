@@ -23,7 +23,7 @@ jobs:
           python3 -c '
           a = chr(97)+"nd"+chr(114)+"oid"
           s = chr(115)+"chemas."+a+".com"
-          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.WRITE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.MANAGE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.MODIFY_AUDIO_SETTINGS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".speech.RecognitionService\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":icon=\"@"+a+":drawable/ic_menu_compass\" "+a+":roundIcon=\"@"+a+":drawable/ic_menu_compass\" "+a+":requestLegacyExternalStorage=\"true\" "+a+":usesCleartextTraffic=\"true\" "+a+":label=\"Cocpit E60\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":stateNotNeeded=\"true\" "+a+":screenOrientation=\"landscape\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter "+a+":priority=\"1\">\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n      <intent-filter "+a+":priority=\"1000\">\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <action "+a+":name=\""+a+".intent.action.SEARCH_LONG_PRESS\" />\n        <action "+a+":name=\""+a+".speech.action.WEB_SEARCH\" />\n        <action "+a+":name=\""+a+".speech.action.VOICE_SEARCH_HANDS_FREE\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60 Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".MediaButtonReceiver\" "+a+":exported=\"true\">\n      <intent-filter "+a+":priority=\"2147483647\">\n        <action "+a+":name=\""+a+".intent.action.MEDIA_BUTTON\" />\n      </intent-filter>\n    </receiver>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
+          xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:"+a+"=\"http://"+s+"/apk/res/"+a+"\">\n  <uses-permission "+a+":name=\""+a+".permission.INTERNET\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_BOOT_COMPLETED\" />\n  <uses-permission "+a+":name=\""+a+".permission.SYSTEM_ALERT_WINDOW\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.WRITE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_MEDIA_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.MANAGE_EXTERNAL_STORAGE\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH\" />\n  <uses-permission "+a+":name=\""+a+".permission.BLUETOOTH_CONNECT\" />\n  <uses-permission "+a+":name=\""+a+".permission.CALL_PHONE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CONTACTS\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_PHONE_STATE\" />\n  <uses-permission "+a+":name=\""+a+".permission.READ_CALL_LOG\" />\n  <uses-permission "+a+":name=\""+a+".permission.ANSWER_PHONE_CALLS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECORD_AUDIO\" />\n  <uses-permission "+a+":name=\""+a+".permission.SEND_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.RECEIVE_SMS\" />\n  <uses-permission "+a+":name=\""+a+".permission.MODIFY_AUDIO_SETTINGS\" />\n  <queries>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.HOME\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".intent.action.MAIN\" />\n      <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n    </intent>\n    <intent>\n      <action "+a+":name=\""+a+".speech.RecognitionService\" />\n    </intent>\n  </queries>\n  <application "+a+":allowBackup=\"true\" "+a+":icon=\"@"+a+":drawable/ic_menu_compass\" "+a+":roundIcon=\"@"+a+":drawable/ic_menu_compass\" "+a+":requestLegacyExternalStorage=\"true\" "+a+":usesCleartextTraffic=\"true\" "+a+":label=\"Cocpit E60\" "+a+":theme=\"@style/Theme.AppCompat.NoActionBar\">\n    <activity "+a+":name=\".MainActivity\" "+a+":exported=\"true\" "+a+":launchMode=\"singleTask\" "+a+":stateNotNeeded=\"true\" "+a+":screenOrientation=\"landscape\">\n      </activity>\n    <activity "+a+":name=\".ScreensaverActivity\" "+a+":exported=\"true\" "+a+":excludeFromRecents=\"true\" "+a+":launchMode=\"singleTop\" "+a+":screenOrientation=\"landscape\" />\n    <service<intent-filter>\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.LAUNCHER\" />\n      </intent-filter>\n      <intent-filter "+a+":priority=\"1\">\n        <action "+a+":name=\""+a+".intent.action.MAIN\" />\n        <category "+a+":name=\""+a+".intent.category.HOME\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n      <intent-filter "+a+":priority=\"1000\">\n        <action "+a+":name=\""+a+".intent.action.VOICE_COMMAND\" />\n        <action "+a+":name=\""+a+".intent.action.ASSIST\" />\n        <action "+a+":name=\""+a+".intent.action.SEARCH_LONG_PRESS\" />\n        <action "+a+":name=\""+a+".speech.action.WEB_SEARCH\" />\n        <action "+a+":name=\""+a+".speech.action.VOICE_SEARCH_HANDS_FREE\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </activity>\n    <service "+a+":name=\".E60DreamService\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60\" "+a+":permission=\""+a+".permission.BIND_DREAM_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.dreams.DreamService\" />\n        <category "+a+":name=\""+a+".intent.category.DEFAULT\" />\n      </intent-filter>\n    </service>\n    <service "+a+":name=\".E60NotificationReader\" "+a+":exported=\"true\" "+a+":label=\"Cocpit E60 Wiadomości\" "+a+":permission=\""+a+".permission.BIND_NOTIFICATION_LISTENER_SERVICE\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".service.notification.NotificationListenerService\" />\n      </intent-filter>\n    </service>\n    <receiver "+a+":name=\".MediaButtonReceiver\" "+a+":exported=\"true\">\n      <intent-filter "+a+":priority=\"2147483647\">\n        <action "+a+":name=\""+a+".intent.action.MEDIA_BUTTON\" />\n      </intent-filter>\n    </receiver>\n    <receiver "+a+":name=\".BootReceiver\" "+a+":enabled=\"true\" "+a+":exported=\"true\">\n      <intent-filter>\n        <action "+a+":name=\""+a+".intent.action.BOOT_COMPLETED\" />\n        <action "+a+":name=\""+a+".intent.action.QUICKBOOT_POWERON\" />\n      </intent-filter>\n    </receiver>\n  </application>\n</manifest>"
           open("app/src/main/AndroidManifest.xml", "w").write(xml)
           '
 
@@ -197,7 +197,7 @@ jobs:
               }
           }
 
-                   fun openStockDisplayMenu(ctx: Context) {
+          fun openStockDisplayMenu(ctx: Context) {
               ctx.getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().putBoolean("auto_boot", false).apply()
               val pm = ctx.packageManager
               val flags = if (Build.VERSION.SDK_INT >= 23) android.content.pm.PackageManager.MATCH_ALL else 0
@@ -205,12 +205,13 @@ jobs:
               val stock = launchers.firstOrNull { it.activityInfo.packageName != ctx.packageName && !it.activityInfo.packageName.contains("settings") }
               if (stock != null) {
                   pm.getLaunchIntentForPackage(stock.activityInfo.packageName)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let {
-                      ctx.startActivity(it)
-                      return
+                      try { ctx.startActivity(it); return } catch (_: Throwable) {}
                   }
               }
               try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
           }
+
+ 
 
           fun buildMainSettingsOverlay(ctx: Context, prefs: SharedPreferences, onPickPhoto: ((Int) -> Unit)?, onPickAppSlot: (String, String) -> Unit, onOpenCanMenu: () -> Unit, onOpenSaverMenu: () -> Unit, onShowBootSplash: () -> Unit, onTestLight: (Int) -> Unit, onClose: () -> Unit): View {
               val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true; isFocusable = true }
@@ -258,12 +259,12 @@ jobs:
               box.addView(make3dButton(ctx, "POKAŻ ANIMACJĘ STARTOWĄ BMW 3D", "#1E293B", "#0F172A", "#64748B") { onClose(); onShowBootSplash() })
               box.addView(Switch(ctx).apply { text = "Autostart po włączeniu radia / zapłonu"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("auto_boot", true); textSize = 15f; setPadding(0, 12, 0, 8); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("auto_boot", chk).apply(); if (chk && Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) { try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } } })
 
-              box.addView(TextView(ctx).apply { text = "\nZDJĘCIA TŁA PULPITU (3 STANY ŚWIATEŁ CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              box.addView(TextView(ctx).apply { text = "\nZDJĘCIA TŁA PULPITU (2 STANY ŚWIATEŁ CAN)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
               val photoRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("1: WYŁ", "2: POSTOJOWE", "3: MIJANIA").forEachIndexed { idx, txt -> photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
+              listOf("1: ŚWIATŁA WYŁĄCZONE", "2: ŚWIATŁA WŁĄCZONE").forEachIndexed { idx, txt -> photoRow.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { onPickPhoto?.invoke(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = if (idx == 0) 8 else 0 } }) }
               box.addView(photoRow)
               val testRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-              listOf("Test: WYŁ", "Test: Postojowe", "Test: Mijania").forEachIndexed { idx, txt -> testRow.addView(make3dButton(ctx, txt, "#334155", "#0F172A", "#64748B") { onTestLight(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 8 } }) }
+              listOf("Test: WYŁĄCZONE", "Test: WŁĄCZONE").forEachIndexed { idx, txt -> testRow.addView(make3dButton(ctx, txt, "#334155", "#0F172A", "#64748B") { onTestLight(idx) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = if (idx == 0) 8 else 0 } }) }
               box.addView(testRow)
 
               scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
@@ -303,10 +304,8 @@ jobs:
               swRow2.addView(make3dButton(ctx, "GŁOS (KIEROWNICA)", "#1E293B", "#070A10", "#38BDF8") { onStartKeyBind("bind_voice", tvMonitor) }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
               box.addView(swRow2)
 
-              box.addView(TextView(ctx).apply { text = "\nSYGNAŁ ŚWIATEŁ Z MAGISTRALI CAN (PIKANIE CO 10s)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
-              fun addSwitch(label: String, key: String, def: Boolean) { box.addView(Switch(ctx).apply { text = label; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, def); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean(key, chk).apply() } }) }
-              addSwitch("Aktywuj cykliczny sygnał braku świateł", "beep_on", true)
-              addSwitch("Pikaj również na samych światłach postojowych", "beep_pos", true)
+              box.addView(TextView(ctx).apply { text = "\nSYGNAŁ ŚWIATEŁ Z MAGISTRALI CAN (PIKANIE GDY WYŁĄCZONE)"; setTextColor(Color.parseColor("#38BDF8")); typeface = Typeface.DEFAULT_BOLD })
+              box.addView(Switch(ctx).apply { text = "Aktywuj cykliczny sygnał braku świateł (gdy wyłączone)"; setTextColor(Color.WHITE); isChecked = prefs.getBoolean("beep_on", true); textSize = 15f; setPadding(0, 10, 0, 10); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("beep_on", chk).apply() } })
               box.addView(TextView(ctx).apply { text = "Głośność sygnału świateł:"; setTextColor(Color.WHITE) })
               box.addView(SeekBar(ctx).apply { max = 100; progress = prefs.getInt("beep_vol", 80); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("beep_vol", p).apply() }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
 
@@ -830,6 +829,51 @@ jobs:
           }
 
           data class ContactItem(val name: String, val phone: String)
+          @SuppressLint("MissingPermission")
+          fun getBtConnectionSummary(ctx: Context): Pair<Boolean, String> {
+              return try {
+                  val bm = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+                  val ad = bm?.adapter ?: android.bluetooth.BluetoothAdapter.getDefaultAdapter()
+                  if (ad == null || !ad.isEnabled) return false to "Bluetooth WYŁĄCZONY"
+                  val bonded = ad.bondedDevices ?: emptySet()
+                  val connectedDev = bonded.firstOrNull { dev ->
+                      try { (dev.javaClass.getMethod("isConnected").invoke(dev) as? Boolean) == true } catch (_: Throwable) { false }
+                  }
+                  if (connectedDev != null) true to "Połączono: ${connectedDev.name ?: connectedDev.address}"
+                  else if (bonded.isNotEmpty()) false to "Gotowy (Sparowane: ${bonded.size})"
+                  else false to "Bluetooth WŁ — brak urządzeń"
+              } catch (_: Throwable) { false to "Moduł BT radia" }
+          }
+
+          @SuppressLint("MissingPermission")
+          fun getPairedBtDevices(ctx: Context): List<android.bluetooth.BluetoothDevice> {
+              return try {
+                  val bm = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+                  val ad = bm?.adapter ?: android.bluetooth.BluetoothAdapter.getDefaultAdapter()
+                  ad?.bondedDevices?.toList() ?: emptyList()
+              } catch (_: Throwable) { emptyList() }
+          }
+
+          fun connectOrOpenBtDevice(ctx: Context, dev: android.bluetooth.BluetoothDevice) {
+              try {
+                  dev.javaClass.getMethod("connect").invoke(dev)
+                  Toast.makeText(ctx, "Łączenie BT z: ${dev.name ?: dev.address}", Toast.LENGTH_SHORT).show()
+              } catch (_: Throwable) {
+                  try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+              }
+          }
+
+          fun triggerBtAudioCommand(ctx: Context, keyCode: Int) {
+              try {
+                  val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                  am?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+                  am?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+              } catch (_: Throwable) {}
+              try {
+                  ctx.sendBroadcast(Intent("com.zq.bluetooth.action.AVRCP_CMD").putExtra("cmd", keyCode))
+                  ctx.sendBroadcast(Intent("com.dofun.bluetooth.AVRCP").putExtra("key", keyCode))
+              } catch (_: Throwable) {}
+          }
 
           fun loadPhoneContacts(ctx: Context): List<ContactItem> {
               val list = mutableListOf<ContactItem>(); val seen = mutableSetOf<String>()
@@ -1070,7 +1114,7 @@ jobs:
               private lateinit var logoView: Bmw3dLogoView; private lateinit var gEct: PerformanceGaugeView; private lateinit var gEot: PerformanceGaugeView; private lateinit var gVolt: PerformanceGaugeView
               private lateinit var gNm: PerformanceGaugeView; private lateinit var gKm: PerformanceGaugeView
               private lateinit var analogClock: MStyleAnalogClockView; private lateinit var digitalClock: DigitalClockView
-              private var iDriveView: BmwIDriveCrossView? = null; private var topBtns: LinearLayout? = null
+              private var iDriveView: BmwIDriveCrossView? = null; private var topBtns: View? = null
               private var homePlayerBox: LinearLayout? = null; private var tvMarqueeTitle: TextView? = null
               private var btnPrevMedia: Round3dMediaButton? = null; private var btnPlayMedia: Round3dMediaButton? = null; private var btnNextMedia: Round3dMediaButton? = null
               private var playlistDrawer: LinearLayout? = null; private var playlistScroll: ScrollView? = null; private var playlistItemsBox: LinearLayout? = null
@@ -1093,27 +1137,50 @@ jobs:
               private var learningStep = -1; private var tvLearnPrompt: TextView? = null
               private var pendingBindKey: String = ""
               private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
-              private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0
+              private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0              
               private val colorPalette = listOf("#E21B22", "#00A3E0", "#FFFFFF", "#F59E0B", "#10B981", "#A855F7")
+
+              private var inCallActive = false
+              private var lastUserInteractionMs = System.currentTimeMillis()
+              private var playlistStage = 0
+              private var subMenuFocusIdx = 0
+              private var subMenuEditActive = false
+              private val subMenuWidgets = mutableListOf<View>()
+              private var phoneFocusIdx = 0
+              private var phoneEditActive = false
+              private val phoneFocusWidgets = mutableListOf<View>()
+              private var overlayFocusIdx = 0
+              private var overlayEditActive = false
+              private val overlayWidgets = mutableListOf<View>()
+              private var btAudioActive = false
+              private var logcatCanActive = false
 
               private val beepRunnable = object : Runnable {
                   override fun run() {
-                      try {
-                          val uiNight = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                          val sysIll = listOf("zq_ill_state", "ill_state", "car_light_state", "illumination_state").any { k ->
-                              try { android.provider.Settings.System.getInt(ctx.contentResolver, k, 0) > 0 } catch (_: Throwable) { false }
-                          }
-                          canLightInfo = "CAN=" + canIllActive + " SYS=" + sysIll + " NIGHT=" + uiNight
-                          val detected = if (uiNight || sysIll || canIllActive) 2 else 0
-                          if (detected != lightState && !manualLightTest) { lightState = detected; updateBackgroundPhoto() }
-                      } catch (_: Throwable) {}
-                      val vol = prefs.getInt("beep_vol", 80)
-                      if (prefs.getBoolean("beep_on", true) && (lightState == 0 || (lightState == 1 && prefs.getBoolean("beep_pos", true))) && vol > 0) {
-                          try { val tg = ToneGenerator(AudioManager.STREAM_ALARM, vol.coerceIn(1, 100)); tg.startTone(ToneGenerator.TONE_PROP_BEEP, 160); handler.postDelayed({ tg.release() }, 250) } catch (_: Exception) {}
+                      if (!isScreensaver && !inCallActive && lightState == 0 && prefs.getBoolean("beep_on", true)) {
+                          try {
+                              val vol = prefs.getInt("beep_vol", 80).coerceIn(10, 100)
+                              ToneGenerator(AudioManager.STREAM_ALARM, vol).startTone(ToneGenerator.TONE_PROP_BEEP2, 220)
+                          } catch (_: Exception) {}
                       }
-                      handler.postDelayed(this, 3000)
+                      handler.postDelayed(this, 10000)
                   }
               }
+
+              private val idleSaverRunnable = object : Runnable {
+                  override fun run() {
+                      if (!isScreensaver) {
+                          val timeoutMs = try { Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 60000).toLong().coerceAtLeast(15000L) } catch (_: Throwable) { 60000L }
+                          val canLaunchSaver = !saverPaused && !inCallActive && !previewMode && activeOverlay == null && browserFrame == null && confirmOverlay == null
+                          if (canLaunchSaver && (System.currentTimeMillis() - lastUserInteractionMs) >= timeoutMs) {
+                              lastUserInteractionMs = System.currentTimeMillis()
+                              launchIndependentScreensaver()
+                          }
+                      }
+                      handler.postDelayed(this, 1000)
+                  }
+              }
+
 
               private val demoRunnable = object : Runnable {
                   override fun run() {
@@ -1157,17 +1224,25 @@ jobs:
                       }
                       if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(rcv, filter, Context.RECEIVER_EXPORTED) else ctx.registerReceiver(rcv, filter)
                   } catch (_: Throwable) {}
+                  startZqCanLogWatcher()
+                  if (!isScreensaver) handler.postDelayed(idleSaverRunnable, 2000)
               }
               fun saveStateOnPause() { musicEngine.savePlaybackState() }
               fun onAppStopped() { musicEngine.pauseOnBackground(); stopRadio() }
               fun onAppResumed() {
+                  notifyUserActivity()
                   prefs.edit().putBoolean("navi_was_active", false).apply()
                   musicEngine.savePlaybackState()
                   musicEngine.claimMediaControls { code -> handleHardwareKey(code, null) }
               }
-              fun destroy() { musicEngine.savePlaybackState(); demoMode = false; voiceAssistant?.stop(); musicEngine.release(); stopRadio(); handler.removeCallbacksAndMessages(null) }
-              fun isSaverPaused(): Boolean = saverPaused
-                            fun handleVoiceResultText(spoken: String) { voiceAssistant?.processExternalSpeechResult(spoken) }
+              fun destroy() { logcatCanActive = false; musicEngine.savePlaybackState(); demoMode = false; voiceAssistant?.stop(); musicEngine.release() }
+              fun notifyUserActivity() { lastUserInteractionMs = System.currentTimeMillis() }
+              fun launchIndependentScreensaver() {
+                  try { ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }) } catch (_: Throwable) {}
+              }
+              fun shouldKeepScreenOn(): Boolean = isScreensaver || saverPaused || inCallActive || previewMode || activeOverlay != null || browserFrame != null
+              fun isSaverPaused(): Boolean = saverPaused || inCallActive
+              fun handleVoiceResultText(spoken: String) { voiceAssistant?.processExternalSpeechResult(spoken) }
 
               fun startVoiceCommand() {
                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 180)
@@ -1338,6 +1413,8 @@ jobs:
                       tm?.listen(object : PhoneStateListener() {
                           override fun onCallStateChanged(state: Int, phoneNumber: String?) {
                               if (state == TelephonyManager.CALL_STATE_RINGING) {
+                                  inCallActive = true
+                                  ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER"))
                                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 150)
                                   val num = phoneNumber ?: ""
                                   val contact = if (num.isNotEmpty()) loadPhoneContacts(ctx).firstOrNull { it.phone.endsWith(num.takeLast(7)) } else null
@@ -1345,7 +1422,14 @@ jobs:
                                   E60SpeechBridge.speak("Połączenie przychodzące: " + label)
                                   tvIncomingCaller?.text = "📞 POŁĄCZENIE: " + label
                                   incomingCallBanner?.visibility = View.VISIBLE; incomingCallBanner?.bringToFront()
+                              } else if (state == TelephonyManager.CALL_STATE_OFFHOOK) {
+                                  inCallActive = true
+                                  ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER"))
+                                  if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 150)
+                                  incomingCallBanner?.visibility = View.GONE
                               } else if (state == TelephonyManager.CALL_STATE_IDLE) {
+                                  inCallActive = false
+                                  notifyUserActivity()
                                   incomingCallBanner?.visibility = View.GONE
                                   if (musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 600)
                               }
@@ -1628,7 +1712,7 @@ jobs:
                       val name = if (slot == 10) "e60_saver_bg.jpg" else "e60_bg_" + slot + ".jpg"
                       val file = File(ctx.filesDir, name)
                       ctx.contentResolver.openInputStream(uri)?.use { inp -> FileOutputStream(file).use { out -> inp.copyTo(out) } }
-                      if (slot in 0..2) lightState = slot
+                      if (slot in 0..1) lightState = slot
                       updateBackgroundPhoto(); Toast.makeText(ctx, "Zapisano tapetę!", Toast.LENGTH_SHORT).show()
                   } catch (_: Exception) { Toast.makeText(ctx, "Błąd zapisu tapety", Toast.LENGTH_SHORT).show() }
               }
@@ -1643,6 +1727,28 @@ jobs:
                       if (bmp != null) { bgImage.setImageBitmap(bmp); bgImage.visibility = View.VISIBLE; return }
                   }
                   bgImage.visibility = View.GONE
+              }
+
+              private fun startZqCanLogWatcher() {
+                  logcatCanActive = true
+                  Thread {
+                      try {
+                          val proc = Runtime.getRuntime().exec("logcat -v brief WY-CanbusState:D launcherLogicManager:D *:S")
+                          val br = java.io.BufferedReader(java.io.InputStreamReader(proc.inputStream))
+                          while (logcatCanActive) {
+                              val line = br.readLine() ?: break
+                              if (line.contains("headlightStatus -> 1")) {
+                                  handler.post { manualLightTest = false; lightState = 1; canLightInfo = "WY-CanbusState: WŁĄCZONE (1)"; updateBackgroundPhoto() }
+                              } else if (line.contains("headlightStatus -> 0")) {
+                                  handler.post { manualLightTest = false; lightState = 0; canLightInfo = "WY-CanbusState: WYŁĄCZONE (0)"; updateBackgroundPhoto() }
+                              } else if (line.contains("dire = left")) {
+                                  handler.post { handleRotaryScroll(-1f) }
+                              } else if (line.contains("dire = right")) {
+                                  handler.post { handleRotaryScroll(1f) }
+                              }
+                          }
+                      } catch (_: Throwable) {}
+                  }.start()
               }
 
               @SuppressLint("ClickableViewAccessibility")
@@ -1674,20 +1780,36 @@ jobs:
                       buildHomePlayerAndDrawer()
                       iDriveView = BmwIDriveCrossView(ctx) { dir ->
                           when (dir) {
-                              0 -> openPhoneBtOverlay()
+                              0 -> togglePhoneTopDrawer(true)
                               1 -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
-                              2 -> { if (drawerOpen) handleTwoStepPlaylistClose() else closeAllWindows { togglePlaylistDrawer(true) } }
+                              2 -> { if (playlistStage > 0) advancePlaylistStage() else closeAllWindows { advancePlaylistStage() } }
                               3 -> toggleSaverPause()
                           }
                       }
-                      rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END))
+                      rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END).apply { rightMargin = 28; bottomMargin = 28 })
 
-                      val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; elevation = 40f }
-                      val btnMic = Button(ctx).apply { text = "🎤"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#38BDF8"); layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { startVoiceCommand() } }
-                      val btnHome = Button(ctx).apply { text = "🏠"; textSize = 18f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#E21B22"); layoutParams = LinearLayout.LayoutParams(80, 74).apply { rightMargin = 14 }; setOnClickListener { openStockDisplayMenu(ctx) } }
-                      val btnGear = Button(ctx).apply { text = "⚙"; textSize = 22f; setTextColor(Color.WHITE); setPadding(0, 0, 0, 0); background = makeGaugeStyleDrawable(45f, "#64748B"); layoutParams = LinearLayout.LayoutParams(80, 74); setOnClickListener { openMainSettings() } }
-                      btns.addView(btnMic); btns.addView(btnHome); btns.addView(btnGear); topBtns = btns
-                      rootLayout.addView(btns, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = 20; rightMargin = 24 })
+                      // Tylko 2 przyciski: Ustawienia (godz. 14) oraz Asystent Glosowy (kolejny po luku nad iDrive), powiekszone o 50% (114x114), widoczne tylko w glownym menu
+                      val btnSize = 114
+                      val ringR = 110f + 16f + (btnSize / 2f)
+                      val cxDrive = 28f + 110f
+                      val cyDrive = 28f + 110f
+
+                      val btnGear = makeGaugeCircleIconButton("⚙") { openMainSettings() }
+                      val btnMic = makeGaugeCircleIconButton("🎤") { startVoiceCommand() }
+                      val boxBtns = FrameLayout(ctx).apply { elevation = 40f }
+
+                      val r1 = Math.toRadians(-45.0)
+                      val rMargin1 = (cxDrive - ringR * kotlin.math.cos(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
+                      val bMargin1 = (cyDrive - ringR * kotlin.math.sin(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
+                      boxBtns.addView(btnGear, FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMargin1; bottomMargin = bMargin1 })
+
+                      val r2 = Math.toRadians(-92.0)
+                      val rMargin2 = (cxDrive - ringR * kotlin.math.cos(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
+                      val bMargin2 = (cyDrive - ringR * kotlin.math.sin(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
+                      boxBtns.addView(btnMic, FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMargin2; bottomMargin = bMargin2 })
+
+                      topBtns = boxBtns
+                      rootLayout.addView(boxBtns, FrameLayout.LayoutParams(-1, -1))
 
                       val callBan = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE; elevation = 60f; background = makeGaugeStyleDrawable(26f, "#10B981"); setPadding(22, 16, 22, 16) }
                       val tvCall = TextView(ctx).apply { text = "📞 POŁĄCZENIE"; setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 18, 0) }
@@ -1701,6 +1823,18 @@ jobs:
                   }
                   gEct.setValue(89f); gEot.setValue(94f); gVolt.setValue(14.2f); gNm.setValue(120f); gKm.setValue(65f)
               }
+                private fun makeGaugeCircleIconButton(symbol: String, onClick: () -> Unit): Button {
+                  return Button(ctx).apply {
+                      text = symbol; setTextColor(Color.WHITE); textSize = 32f; typeface = Typeface.DEFAULT_BOLD
+                      setShadowLayer(10f, 0f, 4f, Color.BLACK)
+                      background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#24334D"), Color.parseColor("#0B0F19"), Color.parseColor("#04060A"))).apply {
+                          shape = GradientDrawable.OVAL; setStroke(5, Color.parseColor("#64748B"))
+                      }
+                      elevation = 24f; setPadding(0, 0, 0, 0)
+                      setOnClickListener { notifyUserActivity(); onClick() }
+                  }
+              }
+
               @SuppressLint("ClickableViewAccessibility")
               private fun buildHomePlayerAndDrawer() {
                   val pBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
@@ -1775,18 +1909,58 @@ jobs:
                   buildPhoneTopDrawer()
               }
 
-              private fun togglePlaylistDrawer(open: Boolean) {
-                  val dr = playlistDrawer ?: return
-                  val w = (rootLayout.width / 2).coerceAtLeast(320) + 24
-                  if (open && !drawerOpen) {
-                      drawerOpen = true; drawerZone = 0; userScrolledPlaylist = false
-                      dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
-                      refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
-                      dr.animate().translationX(0f).setDuration(1000).start()
-                  } else if (!open && drawerOpen) {
-                      drawerOpen = false; dr.animate().translationX(-w.toFloat()).setDuration(1000).withEndAction { if (!drawerOpen) dr.visibility = View.GONE }.start()
+               private fun advancePlaylistStage() {
+                  when (playlistStage) {
+                      0 -> setPlaylistStage(1)
+                      1 -> setPlaylistStage(2)
+                      2 -> setPlaylistStage(3)
+                      3 -> setPlaylistStage(0)
                   }
               }
+
+              private fun setPlaylistStage(newStage: Int) {
+                  val dr = playlistDrawer ?: return
+                  val w = (rootLayout.width / 2).coerceAtLeast(320) + 24
+                  when (newStage) {
+                      0 -> {
+                          playlistStage = 0; drawerOpen = false
+                          tvMarqueeTitle?.visibility = View.VISIBLE
+                          sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
+                          botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
+                          dr.animate().translationX(-w.toFloat()).setDuration(500).withEndAction { dr.visibility = View.GONE }.start()
+                      }
+                      1 -> {
+                          playlistStage = 1; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0; userScrolledPlaylist = false
+                          tvMarqueeTitle?.visibility = View.INVISIBLE
+                          sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
+                          botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
+                          refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                          if (dr.visibility != View.VISIBLE) {
+                              dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
+                              dr.animate().translationX(0f).setDuration(500).start()
+                          }
+                      }
+                      2 -> {
+                          playlistStage = 2; drawerOpen = true; drawerZone = 0
+                          tvMarqueeTitle?.visibility = View.INVISIBLE
+                          if (dr.visibility != View.VISIBLE) { dr.translationX = 0f; dr.visibility = View.VISIBLE; dr.bringToFront() }
+                          sideBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
+                          botBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
+                          refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                      }
+                      3 -> {
+                          playlistStage = 3; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0
+                          sideBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE }.start() }
+                          botBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE }.start() }
+                          refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                      }
+                  }
+              }
+
+              private fun togglePlaylistDrawer(open: Boolean) {
+                  if (open) advancePlaylistStage() else setPlaylistStage(0)
+              }
+
 
               private fun refreshPlayerAndPlaylist() {
                   tvMarqueeTitle?.text = musicEngine.currentTitle(); tvMarqueeTitle?.isSelected = true
@@ -2016,7 +2190,10 @@ jobs:
                   homePlayerBox?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
                   if (showSaver) { drawerOpen = false; playlistDrawer?.visibility = View.GONE; phoneDrawerOpen = false; phoneDrawer?.visibility = View.GONE }
                   previewBar?.visibility = if (previewMode && !isScreensaver) View.VISIBLE else View.GONE
-                  updateBackgroundPhoto(); topBtns?.bringToFront()
+                  updateBackgroundPhoto()
+                  val isCleanHome = !showSaver && !isScreensaver && activeOverlay == null && browserFrame == null && confirmOverlay == null && playlistStage == 0 && !phoneDrawerOpen
+                  topBtns?.visibility = if (isCleanHome) View.VISIBLE else View.GONE
+                  if (isCleanHome) topBtns?.bringToFront()
 
                   rootLayout.post {
                       val w = rootLayout.width; val h = rootLayout.height
@@ -2025,6 +2202,23 @@ jobs:
                           val idriveSize = (thirdW * 0.80f).toInt().coerceAtMost((h * 0.62f).toInt())
                           iDriveView?.layoutParams = FrameLayout.LayoutParams(idriveSize, idriveSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = (w * 0.03f).toInt(); bottomMargin = (h * 0.04f).toInt() }
                           val mX = (w * 0.20f).toInt(); val mBot = (h * 0.08f).toInt()
+                      val btnSize = 114
+                      val ringR = (idriveSize / 2f) + 16f + (btnSize / 2f)
+                      val cxDrive = mX + (idriveSize / 2f)
+                      val cyDrive = mBot + (idriveSize / 2f)
+                      (topBtns as? ViewGroup)?.let { vg ->
+                          if (vg.childCount >= 2) {
+                              val r1 = Math.toRadians(-45.0)
+                              val rm1 = (cxDrive - ringR * kotlin.math.cos(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
+                              val bm1 = (cyDrive - ringR * kotlin.math.sin(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
+                              vg.getChildAt(0).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm1; bottomMargin = bm1 }
+
+                              val r2 = Math.toRadians(-92.0)
+                              val rm2 = (cxDrive - ringR * kotlin.math.cos(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
+                              val bm2 = (cyDrive - ringR * kotlin.math.sin(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
+                              vg.getChildAt(1).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm2; bottomMargin = bm2 }
+                          }
+                      }
                           homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
                           playlistDrawer?.layoutParams = FrameLayout.LayoutParams(w / 2, h - 16, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 }
                           phoneDrawer?.layoutParams = FrameLayout.LayoutParams(thirdW, (h * 0.86f).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 8 }
