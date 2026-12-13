@@ -1356,10 +1356,12 @@ jobs:
                   browserFrame?.let { webViewRef?.destroy(); webViewRef = null; rootLayout.removeView(it); browserFrame = null; hadWindow = true }
                   if (phoneDrawerOpen) { togglePhoneDrawer(false); hadWindow = true }
                   if (drawerOpen) {
-                      togglePlaylistDrawer(false)
-                      if (onDone != null) handler.postDelayed(onDone, 1020)
+                      setPlaylistStage(0)
+                      topBtns?.visibility = if (!isScreensaver && !previewMode && !phoneDrawerOpen) View.VISIBLE else View.GONE
+                      if (onDone != null) handler.postDelayed(onDone, 520)
                       return
                   }
+                  topBtns?.visibility = if (!isScreensaver && !previewMode && playlistStage == 0 && !phoneDrawerOpen) View.VISIBLE else View.GONE
                   if (hadWindow && onDone != null) handler.postDelayed(onDone, 520) else onDone?.invoke()
               }
 
@@ -1440,6 +1442,8 @@ jobs:
 
               fun handleHardwareKey(rawKeyCode: Int, event: KeyEvent?): Boolean {
                   if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
+                  if (isScreensaver) { ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER")); return true }
+                  notifyUserActivity()                  
                   lastKnobKeyInfo = KeyEvent.keyCodeToString(rawKeyCode) + " (" + rawKeyCode + ")"
                   if (pendingBindKey.isNotEmpty()) {
                       prefs.edit().putInt(pendingBindKey, rawKeyCode).apply()
@@ -1489,7 +1493,7 @@ jobs:
                           KeyEvent.KEYCODE_DPAD_LEFT -> {
                               if (drawerZone == 1) { drawerZone = 0 }
                               else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 2) % 3 }
-                              else { handleTwoStepPlaylistClose() }
+                              else { advancePlaylistStage()}
                               updateDrawerFocusVisuals(); return true
                           }
                           KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { executeDrawerSelection(); return true }
@@ -1499,11 +1503,11 @@ jobs:
                   val mode = prefs.getInt("idrive_knob_mode", 0)
                   val centerPlay = prefs.getBoolean("idrive_center_play", false)
                   when (keyCode) {
-                      KeyEvent.KEYCODE_DPAD_UP -> { if (mode == 2) { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } } else openPhoneBtOverlay(); return true }
-                      KeyEvent.KEYCODE_DPAD_DOWN -> { if (mode == 2) openPhoneBtOverlay() else toggleSaverPause(); return true }
-                      KeyEvent.KEYCODE_DPAD_RIGHT -> { if (mode == 1) { if (isLong) musicEngine.seekBy(5000) else musicEngine.next() } else { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }; return true }
-                      KeyEvent.KEYCODE_DPAD_LEFT -> { if (mode == 1) { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev() } else closeAllWindows { togglePlaylistDrawer(true) }; return true }
-                      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (centerPlay) musicEngine.togglePlay() else toggleSaverPause(); return true }
+                      KeyEvent.KEYCODE_DPAD_UP -> { togglePhoneDrawer(true); return true }
+                      KeyEvent.KEYCODE_DPAD_DOWN -> { launchIndependentScreensaver(); return true }
+                      KeyEvent.KEYCODE_DPAD_RIGHT -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; return true }
+                      KeyEvent.KEYCODE_DPAD_LEFT -> { advancePlaylistStage(); return true }
+                      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (centerPlay) { if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) else musicEngine.togglePlay() } else toggleSaverPause(); return true }
                       KeyEvent.KEYCODE_MEDIA_NEXT -> { if (isLong) musicEngine.seekBy(5000) else musicEngine.next(); return true }
                       KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev(); return true }
                       KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { musicEngine.seekBy(5000); return true }
@@ -1523,9 +1527,12 @@ jobs:
 
               fun handleRotaryScroll(delta: Float): Boolean {
                   if (delta == 0f) return false
+                  if (isScreensaver) { ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER")); return true }
+                  notifyUserActivity()                  
                   val sig = if (delta < 0) -2001 else -2002
                   lastKnobKeyInfo = if (delta > 0) "OBRÓT W PRAWO (+)" else "OBRÓT W LEWO (-)"
                   if (recordCalibrationSignal(sig)) return true
+                  if (btAudioActive) triggerBtAudioCommand(ctx, if (delta > 0) KeyEvent.KEYCODE_MEDIA_NEXT else KeyEvent.KEYCODE_MEDIA_PREVIOUS) else if (delta > 0) musicEngine.next() else musicEngine.prev()                  
                   if (confirmOverlay != null) { confirmYesSelected = !confirmYesSelected; updateConfirmHighlight(); return true }
                   if (drawerOpen) { moveDrawerSelection(if (delta > 0) 1 else -1); return true }
                   if (delta > 0) musicEngine.next() else musicEngine.prev()
@@ -1568,6 +1575,7 @@ jobs:
                   val h = (rootLayout.height * 0.86f).toInt().coerceAtLeast(360)
                   if (open && !phoneDrawerOpen) {
                       phoneDrawerOpen = true
+                      topBtns?.visibility = View.GONE
                       pd.background = makePlaylistInnerDrawable(28f, "#64748B", 8)
                       pd.translationY = -h.toFloat()
                       pd.visibility = View.VISIBLE
@@ -1575,6 +1583,7 @@ jobs:
                       pd.animate().translationY(0f).setDuration(500).start()
                   } else if (!open && phoneDrawerOpen) {
                       phoneDrawerOpen = false
+                      topBtns?.visibility = if (playlistStage == 0) View.VISIBLE else View.GONE
                       pd.animate().translationY(-h.toFloat()).setDuration(500).withEndAction { if (!phoneDrawerOpen) pd.visibility = View.GONE }.start()
                   }
               }
@@ -1587,6 +1596,29 @@ jobs:
                   }
                   val sc = ScrollView(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, -1) }
                   val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+                  val (btOk, btTxt) = getBtConnectionSummary(ctx)
+                  box.addView(TextView(ctx).apply {
+                      text = "📶 " + btTxt; setTextColor(if (btOk) Color.parseColor("#6EE7B7") else Color.parseColor("#38BDF8"))
+                      textSize = 13f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, 0, 0, 6)
+                  })
+                  val btDevList = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+                  val btRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } }
+                  btRow.addView(make3dButton(ctx, "🔗 BT", "#1E293B", "#070A10", "#38BDF8") {
+                      btDevList.visibility = if (btDevList.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                      if (btDevList.visibility == View.VISIBLE) {
+                          btDevList.removeAllViews()
+                          val devs = getPairedBtDevices(ctx)
+                          if (devs.isEmpty()) btDevList.addView(make3dButton(ctx, "PARUJ BLUETOOTH", "#2563EB", "#1E3A8A", "#60A5FA") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
+                          else devs.forEach { d -> @SuppressLint("MissingPermission") val n = try { d.name ?: d.address } catch (_: Throwable) { d.address }; btDevList.addView(make3dButton(ctx, "📱 Połącz: $n", "#1E293B", "#070A10", "#38BDF8") { connectOrOpenBtDevice(ctx, d) }) }
+                      }
+                  }.apply { textSize = 14f; setPadding(8, 10, 8, 10); background = makePlaylistInnerDrawable(20f, "#38BDF8", 5); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 4 } })
+                  btRow.addView(make3dButton(ctx, "🎵 BT AUDIO", "#1E293B", "#070A10", "#38BDF8") {
+                      btAudioActive = !btAudioActive
+                      if (btAudioActive) { musicEngine.pauseOnBackground(); tvMarqueeTitle?.text = "Bluetooth Audio (A2DP) — Sterowanie telefonem"; triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY) }
+                      else refreshPlayerAndPlaylist()
+                      Toast.makeText(ctx, if (btAudioActive) "Tryb BT Audio WŁĄCZONY" else "Tryb lokalnej playlisty E60", Toast.LENGTH_SHORT).show()
+                  }.apply { textSize = 14f; setPadding(8, 10, 8, 10); background = makePlaylistInnerDrawable(20f, "#38BDF8", 5); layoutParams = LinearLayout.LayoutParams(0, -2, 1.3f).apply { leftMargin = 4 } })
+                  box.addView(btRow); box.addView(btDevList)
 
                   box.addView(make3dButton(ctx, "🎤", "#1E293B", "#070A10", "#38BDF8") { startVoiceCommand() }.apply {
                       textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#38BDF8", 4)
@@ -1924,6 +1956,7 @@ jobs:
                   when (newStage) {
                       0 -> {
                           playlistStage = 0; drawerOpen = false
+                          topBtns?.visibility = if (!phoneDrawerOpen) View.VISIBLE else View.GONE
                           tvMarqueeTitle?.visibility = View.VISIBLE
                           sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
                           botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
@@ -1931,6 +1964,7 @@ jobs:
                       }
                       1 -> {
                           playlistStage = 1; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0; userScrolledPlaylist = false
+                          topBtns?.visibility = View.GONE
                           tvMarqueeTitle?.visibility = View.INVISIBLE
                           sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
                           botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
@@ -1942,6 +1976,7 @@ jobs:
                       }
                       2 -> {
                           playlistStage = 2; drawerOpen = true; drawerZone = 0
+                          topBtns?.visibility = View.GONE
                           tvMarqueeTitle?.visibility = View.INVISIBLE
                           if (dr.visibility != View.VISIBLE) { dr.translationX = 0f; dr.visibility = View.VISIBLE; dr.bringToFront() }
                           sideBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
@@ -2284,6 +2319,7 @@ jobs:
           import android.content.BroadcastReceiver
           import android.content.Context
           import android.content.Intent
+          import android.content.IntentFilter
           import android.content.pm.ActivityInfo
           import android.os.Build
           import android.os.Bundle
@@ -2319,7 +2355,6 @@ jobs:
                   super.onCreate(savedInstanceState)
                   Thread.setDefaultUncaughtExceptionHandler { _, e -> getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().putString("last_crash", e.stackTraceToString().take(800)).apply() }
                   requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                  window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                   @Suppress("DEPRECATION")
                   window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   if (Build.VERSION.SDK_INT >= 23) {
@@ -2348,8 +2383,15 @@ jobs:
                   ActiveCockpitBridge.currentManager = manager
                   setContentView(manager!!.rootLayout)
                   manager?.rootLayout?.requestFocus()
+                  updateScreenOnFlag()
                   handleVoiceIntent(intent)
               }
+
+              private fun updateScreenOnFlag() {
+                  if (manager?.shouldKeepScreenOn() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                  else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+              }
+
               override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleVoiceIntent(intent) }
               private fun handleVoiceIntent(i: Intent?) {
                   val act = i?.action ?: return
@@ -2365,10 +2407,15 @@ jobs:
                   ActiveCockpitBridge.currentManager = manager
                   manager?.onAppResumed()
                   manager?.rootLayout?.requestFocus()
+                  updateScreenOnFlag()
                   if (!firstStart) manager?.triggerBootSplash()
                   firstStart = false
               }
-              override fun onUserInteraction() { super.onUserInteraction(); if (manager?.isSaverPaused() == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+              override fun onUserInteraction() {
+                  super.onUserInteraction()
+                  manager?.notifyUserActivity()
+                  updateScreenOnFlag()
+              }
 
               override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                   if (event.action == KeyEvent.ACTION_DOWN) {
@@ -2404,10 +2451,53 @@ jobs:
               override fun onDestroy() { if (ActiveCockpitBridge.currentManager == manager) ActiveCockpitBridge.currentManager = null; manager?.destroy(); super.onDestroy() }
           }
 
+          class ScreensaverActivity : AppCompatActivity() {
+              private var saverManager: CockpitManager? = null
+              private var closeRcv: BroadcastReceiver? = null
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                  window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                  @Suppress("DEPRECATION")
+                  window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                  saverManager = CockpitManager(this, isScreensaver = true)
+                  setContentView(saverManager!!.rootLayout)
+                  closeRcv = object : BroadcastReceiver() {
+                      override fun onReceive(c: Context?, i: Intent?) { finish() }
+                  }
+                  val f = IntentFilter("com.example.bmwe60cockpit.CLOSE_SAVER")
+                  try { if (Build.VERSION.SDK_INT >= 33) registerReceiver(closeRcv, f, Context.RECEIVER_EXPORTED) else registerReceiver(closeRcv, f) } catch (_: Throwable) {}
+              }
+              override fun dispatchTouchEvent(ev: MotionEvent): Boolean { if (ev.action == MotionEvent.ACTION_DOWN) { finish(); return true }; return super.dispatchTouchEvent(ev) }
+              override fun dispatchKeyEvent(event: KeyEvent): Boolean { if (event.action == KeyEvent.ACTION_DOWN) { finish(); return true }; return super.dispatchKeyEvent(event) }
+              override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean { finish(); return true }
+              override fun onDestroy() {
+                  try { closeRcv?.let { unregisterReceiver(it) } } catch (_: Throwable) {}
+                  saverManager?.destroy()
+                  super.onDestroy()
+              }
+          }
+
           class E60DreamService : DreamService() {
               private var manager: CockpitManager? = null
-              override fun onAttachedToWindow() { super.onAttachedToWindow(); isInteractive = true; isFullscreen = true; manager = CockpitManager(this, isScreensaver = true); setContentView(manager!!.rootLayout) }
-              override fun onDetachedFromWindow() { manager?.destroy(); super.onDetachedFromWindow() }
+              private var closeRcv: BroadcastReceiver? = null
+              override fun onAttachedToWindow() {
+                  super.onAttachedToWindow(); isInteractive = true; isFullscreen = true
+                  manager = CockpitManager(this, isScreensaver = true)
+                  setContentView(manager!!.rootLayout)
+                  closeRcv = object : BroadcastReceiver() {
+                      override fun onReceive(c: Context?, i: Intent?) { finish() }
+                  }
+                  val f = IntentFilter("com.example.bmwe60cockpit.CLOSE_SAVER")
+                  try { if (Build.VERSION.SDK_INT >= 33) registerReceiver(closeRcv, f, Context.RECEIVER_EXPORTED) else registerReceiver(closeRcv, f) } catch (_: Throwable) {}
+              }
+              override fun dispatchTouchEvent(ev: MotionEvent): Boolean { if (ev.action == MotionEvent.ACTION_DOWN) { finish(); return true }; return super.dispatchTouchEvent(ev) }
+              override fun dispatchKeyEvent(event: KeyEvent): Boolean { if (event.action == KeyEvent.ACTION_DOWN) { finish(); return true }; return super.dispatchKeyEvent(event) }
+              override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean { finish(); return true }
+              override fun onDetachedFromWindow() {
+                  try { closeRcv?.let { unregisterReceiver(it) } } catch (_: Throwable) {}
+                  manager?.destroy(); super.onDetachedFromWindow()
+              }
           }
 
           class BootReceiver : BroadcastReceiver() {
@@ -2447,7 +2537,6 @@ jobs:
           android.useAndroidX=true
           kotlin.code.style=official
           EOF
-          keytool -genkeypair -v -keystore e60_sign.jks -alias e60key -keyalg RSA -keysize 2048 -validity 10000 -storepass e60bmw2026 -keypass e60bmw2026 -dname "CN=CocpitE60, OU=BMW, O=E60, L=Witkowo, ST=WLKP, C=PL" -startdate "2025/01/01 00:00:00"
           cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
@@ -2463,23 +2552,6 @@ jobs:
                   versionCode ${{ github.run_number }}
                   versionName "1.${{ github.run_number }}"
               }
-              signingConfigs {
-                  e60Sign {
-                      storeFile file('../e60_sign.jks')
-                      storePassword 'e60bmw2026'
-                      keyAlias 'e60key'
-                      keyPassword 'e60bmw2026'
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.e60Sign
-                      minifyEnabled false
-                  }
-                  debug {
-                      signingConfig signingConfigs.e60Sign
-                  }
-              }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
@@ -2492,16 +2564,13 @@ jobs:
               implementation 'androidx.appcompat:appcompat:1.6.1'
           }
           EOF
-          gradle assembleRelease
-          APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          cp "$APK_SRC" "Cocpit-E60-v1.${{ github.run_number }}.apk"
-      - name: Upload APK Artifact
+          gradle assembleDebug
+          APK_SRC=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          APK_NAME="Cocpit-E60-v1.${{ github.run_number }}.apk"
+          cp "$APK_SRC" "$APK_NAME"
+          echo "APK_NAME=$APK_NAME" >> $GITHUB_ENV
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Cocpit-E60-v1.${{ github.run_number }}
-          path: Cocpit-E60-v1.${{ github.run_number }}.apk
-      - name: Release APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: Cocpit-E60-v1.${{ github.run_number }}
-          files: Cocpit-E60-v1.${{ github.run_number }}.apk
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_NAME }}
