@@ -1346,7 +1346,7 @@ jobs:
                       cmd.contains("pauza") || cmd.contains("zatrzymaj") -> { if (musicEngine.isPlaying) musicEngine.togglePlay() }
                       cmd.contains("następn") || cmd.contains("kolejn") -> musicEngine.next()
                       cmd.contains("poprzedn") -> musicEngine.prev()
-                      cmd.contains("telefon") || cmd.contains("kontakty") -> openPhoneBtOverlay()
+                      cmd.contains("telefon") || cmd.contains("kontakty") -> togglePhoneTopDrawer(true)
                       cmd.contains("wygaszacz") || cmd.contains("zegar") -> launchIndependentScreensaver()
                       else -> Toast.makeText(ctx, "Nieznane polecenie: " + cmd, Toast.LENGTH_SHORT).show()
                   }
