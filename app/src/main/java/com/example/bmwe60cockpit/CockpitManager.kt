@@ -78,22 +78,38 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     private val overlayWidgets = mutableListOf<View>()
     private var btAudioActive = false
     private var logcatCanActive = false
+    private var initialBrightness = -1
 
     private val beepRunnable = object : Runnable {
         override fun run() {
-            if (!isScreensaver && !inCallActive && lightState == 0 && prefs.getBoolean("beep_on", true)) {
+            if (!manualLightTest) {
+                try {
+                    val curBr = Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_BRIGHTNESS, -1)
+                    if (initialBrightness < 0 && curBr > 0) initialBrightness = curBr
+                    val uiNight = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    val sysIll = listOf("zq_ill_state", "ill_state", "car_light_state", "illumination_state", "backlight_state").any { k ->
+                        try { Settings.System.getInt(ctx.contentResolver, k, 0) > 0 } catch (_: Throwable) { false }
+                    }
+                    val dimmedByCan = (curBr in 1..75 && initialBrightness > 85)
+                    val detected = if (uiNight || sysIll || canIllActive || dimmedByCan) 1 else 0
+                    canLightInfo = "CAN=$canIllActive SYS=$sysIll BR=$curBr/$initialBrightness"
+                    if (detected != lightState) { lightState = detected; updateBackgroundPhoto() }
+                } catch (_: Throwable) {}
+            }
+            if (!isScreensaver && ActiveCockpitBridge.isForeground && !inCallActive && lightState == 0 && prefs.getBoolean("beep_on", true)) {
                 try {
                     val vol = prefs.getInt("beep_vol", 80).coerceIn(10, 100)
                     ToneGenerator(AudioManager.STREAM_ALARM, vol).startTone(ToneGenerator.TONE_PROP_BEEP2, 220)
                 } catch (_: Exception) {}
             }
-            handler.postDelayed(this, 10000)
+            handler.postDelayed(this, 3000)
         }
     }
 
     private val idleSaverRunnable = object : Runnable {
         override fun run() {
-            if (!isScreensaver) {
+            if (!isScreensaver && ActiveCockpitBridge.isForeground) {
+
                 val timeoutMs = try { Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 60000).toLong().coerceAtLeast(15000L) } catch (_: Throwable) { 60000L }
                 val canLaunchSaver = !saverPaused && !inCallActive && !previewMode && activeOverlay == null && browserFrame == null && confirmOverlay == null
                 if (canLaunchSaver && (System.currentTimeMillis() - lastUserInteractionMs) >= timeoutMs) {
@@ -876,7 +892,9 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
 
     private fun setPlaylistStage(newStage: Int) {
         val dr = playlistDrawer ?: return
-        val w = (rootLayout.width / 2).coerceAtLeast(320) + 24
+        val wFull = (rootLayout.width / 2).coerceAtLeast(420)
+        val wListOnly = (wFull - 90).coerceAtLeast(310)
+        dr.animate().cancel()
         when (newStage) {
             0 -> {
                 playlistStage = 0; drawerOpen = false
@@ -884,7 +902,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 tvMarqueeTitle?.visibility = View.VISIBLE
                 sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
                 botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                dr.animate().translationX(-w.toFloat()).setDuration(500).withEndAction { dr.visibility = View.GONE }.start()
+                dr.animate().translationX(-wFull.toFloat()).setDuration(500).withEndAction { dr.visibility = View.GONE }.start()
             }
             1 -> {
                 playlistStage = 1; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0; userScrolledPlaylist = false
@@ -892,29 +910,32 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 tvMarqueeTitle?.visibility = View.INVISIBLE
                 sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
                 botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wListOnly }
                 if (dr.visibility != View.VISIBLE) {
-                    dr.translationX = -w.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
+                    dr.translationX = -wListOnly.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
                     dr.animate().translationX(0f).setDuration(500).start()
                 }
+                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
             }
             2 -> {
                 playlistStage = 2; drawerOpen = true; drawerZone = 0
                 topBtns?.visibility = View.GONE
                 tvMarqueeTitle?.visibility = View.INVISIBLE
+                dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wFull }
                 if (dr.visibility != View.VISIBLE) { dr.translationX = 0f; dr.visibility = View.VISIBLE; dr.bringToFront() }
                 sideBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
                 botBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
-                refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
             }
             3 -> {
                 playlistStage = 3; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0
-                sideBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE }.start() }
+                sideBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE; dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wListOnly } }.start() }
                 botBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE }.start() }
-                refreshPlayerAndPlaylist(); updateDrawerFocusVisuals()
+                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
             }
         }
     }
+
 
     private fun togglePlaylistDrawer(open: Boolean) {
         if (open) advancePlaylistStage() else setPlaylistStage(0)
@@ -1159,24 +1180,32 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
             if (w > 0 && h > 0) {
                 val thirdW = w / 3
                 val idriveSize = (thirdW * 0.80f).toInt().coerceAtMost((h * 0.62f).toInt())
-                iDriveView?.layoutParams = FrameLayout.LayoutParams(idriveSize, idriveSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = (w * 0.03f).toInt(); bottomMargin = (h * 0.04f).toInt() }
-                val mX = (w * 0.20f).toInt(); val mBot = (h * 0.08f).toInt()
+            val rMarginDrive = (w * 0.03f).toInt()
+            val bMarginDrive = (h * 0.04f).toInt()
+            iDriveView?.layoutParams = FrameLayout.LayoutParams(idriveSize, idriveSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMarginDrive; bottomMargin = bMarginDrive }
+
+            val isCleanHome = !showSaver && !isScreensaver && activeOverlay == null && browserFrame == null && confirmOverlay == null && playlistStage == 0 && !phoneDrawerOpen
+            topBtns?.visibility = if (isCleanHome) View.VISIBLE else View.GONE
+            if (isCleanHome) topBtns?.bringToFront()
+
             val btnSize = 114
-            val ringR = (idriveSize / 2f) + 16f + (btnSize / 2f)
-            val cxDrive = mX + (idriveSize / 2f)
-            val cyDrive = mBot + (idriveSize / 2f)
+            val ringR = (idriveSize / 2f) + 18f + (btnSize / 2f)
+            val cxFromRight = rMarginDrive + (idriveSize / 2f)
+            val cyFromBottom = bMarginDrive + (idriveSize / 2f)
             (topBtns as? ViewGroup)?.let { vg ->
                 if (vg.childCount >= 2) {
-                    val r1 = Math.toRadians(-45.0)
-                    val rm1 = (cxDrive - ringR * kotlin.math.cos(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
-                    val bm1 = (cyDrive - ringR * kotlin.math.sin(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
+                    val a1 = Math.toRadians(60.0)
+                    val rm1 = (cxFromRight - ringR * kotlin.math.cos(a1) - btnSize / 2f).toInt().coerceAtLeast(12)
+                    val bm1 = (cyFromBottom + ringR * kotlin.math.sin(a1) - btnSize / 2f).toInt().coerceAtLeast(12)
                     vg.getChildAt(0).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm1; bottomMargin = bm1 }
 
-                    val r2 = Math.toRadians(-92.0)
-                    val rm2 = (cxDrive - ringR * kotlin.math.cos(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
-                    val bm2 = (cyDrive - ringR * kotlin.math.sin(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
+                    val a2 = Math.toRadians(108.0)
+                    val rm2 = (cxFromRight - ringR * kotlin.math.cos(a2) - btnSize / 2f).toInt().coerceAtLeast(12)
+                    val bm2 = (cyFromBottom + ringR * kotlin.math.sin(a2) - btnSize / 2f).toInt().coerceAtLeast(12)
                     vg.getChildAt(1).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm2; bottomMargin = bm2 }
                 }
+            }
+
             }
                 homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
                 playlistDrawer?.layoutParams = FrameLayout.LayoutParams(w / 2, h - 16, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 }
