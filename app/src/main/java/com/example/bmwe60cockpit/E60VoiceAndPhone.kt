@@ -114,17 +114,42 @@ fun loadPhoneContacts(ctx: Context): List<ContactItem> {
 @SuppressLint("MissingPermission")
 fun placeCallToNumber(ctx: Context, number: String) {
     val clean = number.replace(Regex("[^0-9+*#]"), ""); if (clean.isEmpty()) return
-    try { ctx.startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    catch (_: Exception) { try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+    try {
+        ctx.sendBroadcast(Intent("com.zq.bluetooth.action.DIAL").putExtra("number", clean))
+        ctx.sendBroadcast(Intent("com.dofun.bluetooth.CALL").putExtra("number", clean))
+    } catch (_: Throwable) {}
+    val btPkgs = listOf("com.zq.bluetooth", "com.dofun.bluetooth", "com.syu.bt", "com.tw.bt", "com.android.bt")
+    for (pkg in btPkgs) {
+        val it = ctx.packageManager.getLaunchIntentForPackage(pkg)
+        if (it != null) {
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            it.putExtra("number", clean)
+            try { ctx.startActivity(it); return } catch (_: Throwable) {}
+        }
+    }
+    try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
 }
 
 @SuppressLint("MissingPermission")
-fun answerOrEndCall(ctx: Context, answer: Boolean) {
-    if (Build.VERSION.SDK_INT >= 26) {
-        val tm = ctx.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-        try { if (answer) tm?.acceptRingingCall() else if (Build.VERSION.SDK_INT >= 28) tm?.endCall() } catch (_: Exception) {}
+fun placeCallToNumber(ctx: Context, rawNum: String) {
+    val clean = rawNum.replace(Regex("[^0-9+*#]"), ""); if (clean.isEmpty()) return
+    try {
+        ctx.sendBroadcast(Intent("com.zq.bluetooth.action.DIAL").putExtra("number", clean))
+        ctx.sendBroadcast(Intent("com.dofun.bluetooth.CALL").putExtra("number", clean))
+    } catch (_: Throwable) {}
+    val btPkgs = listOf("com.zq.bluetooth", "com.dofun.bluetooth", "com.syu.bt", "com.tw.bt", "com.android.bt")
+    for (pkg in btPkgs) {
+        val it = ctx.packageManager.getLaunchIntentForPackage(pkg)
+        if (it != null) {
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            it.putExtra("number", clean)
+            try { ctx.startActivity(it); return } catch (_: Throwable) {}
+        }
     }
+    try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(clean))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
 }
+
+
 
     class E60VoiceAssistant(private val ctx: Context, private val onFallbackDialog: (() -> Unit)? = null, private val onCommand: (String) -> Unit) {
     private var recognizer: SpeechRecognizer? = null; var isListening = false; var onStatus: ((String) -> Unit)? = null
