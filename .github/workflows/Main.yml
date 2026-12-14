@@ -2520,14 +2520,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Zapisz pliki zrodlowe w repozytorium
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add app/ settings.gradle build.gradle gradle.properties
-          git commit -m "Rozdzielenie plikow zrodlowych projektu" || true
-          git push
-
       - name: Build APK
         run: |
           cat << 'EOF' > settings.gradle
@@ -2579,6 +2571,13 @@ jobs:
           APK_NAME="Cocpit-E60-v1.${{ github.run_number }}.apk"
           cp "$APK_SRC" "$APK_NAME"
           echo "APK_NAME=$APK_NAME" >> $GITHUB_ENV
+      - name: Zapisz pliki zrodlowe w repozytorium
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add app/ settings.gradle build.gradle gradle.properties
+          git commit -m "Rozdzielenie plikow zrodlowych projektu" || true
+          git push
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
