@@ -44,7 +44,7 @@ fun make3dButton(ctx: Context, label: String, topHex: String, botHex: String, st
 fun openStockDisplayMenu(ctx: Context) {
     ctx.getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().putBoolean("auto_boot", false).apply()
     val pm = ctx.packageManager
-    val flags = if (Build.VERSION.SDK_INT >= 23) android.content.pm.PackageManager.MATCH_ALL else 0
+    val flags = if (Build.VERSION.SDK_INT >= 23) PackageManager.MATCH_ALL else 0
     val launchers = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }, flags)
     val stock = launchers.firstOrNull { it.activityInfo.packageName != ctx.packageName && !it.activityInfo.packageName.contains("settings") }
     if (stock != null) {
@@ -54,6 +54,7 @@ fun openStockDisplayMenu(ctx: Context) {
     }
     try { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
 }
+
 
 
 
