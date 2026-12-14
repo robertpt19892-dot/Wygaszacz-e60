@@ -52,6 +52,7 @@
       </intent-filter>
     </activity>
     <activity android:name=".ScreensaverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="landscape" />
+    <activity android:name=".ScreensaverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="landscape" />
     <service android:name=".E60DreamService" android:exported="true" android:label="Cocpit E60" android:permission="android.permission.BIND_DREAM_SERVICE">
       <intent-filter>
         <action android:name="android.service.dreams.DreamService" />
