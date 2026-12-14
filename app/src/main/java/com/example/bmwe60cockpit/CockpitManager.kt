@@ -1206,8 +1206,8 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 }
             }
 
-            }
-                homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
+            val thirdW = w / 3; val mX = (w * 0.20f).toInt(); val mBot = (h * 0.08f).toInt()
+            homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
                 playlistDrawer?.layoutParams = FrameLayout.LayoutParams(w / 2, h - 16, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 }
                 phoneDrawer?.layoutParams = FrameLayout.LayoutParams(thirdW, (h * 0.86f).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 8 }
             }
