@@ -2202,6 +2202,13 @@ jobs:
               }
 
               private fun buildPreviewBar() {
+                  val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.parseColor("#E6060911")); setPadding(16, 12, 16, 12); gravity = Gravity.CENTER; visibility = View.GONE; elevation = 60f }
+                  listOf("Nm", "KM", "Zegar", "Cyfr.").forEachIndexed { idx, txt ->
+                      bar.addView(make3dButton(ctx, txt, "#1E293B", "#0F172A", "#64748B") { selectedItem = idx; Toast.makeText(ctx, "Wybrano: $txt", Toast.LENGTH_SHORT).show() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } })
+                  }
+                  bar.addView(make3dButton(ctx, "KOLOR", "#0284C7", "#0369A1", "#38BDF8") { val cIdx = (prefs.getInt("accent_idx", 0) + 1) % colorPalette.size; prefs.edit().putInt("accent_idx", cIdx).apply(); applySettings() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } })
+                  bar.addView(make3dButton(ctx, "+", "#10B981", "#047857", "#6EE7B7") { adjustSelectedSize(24) }.apply { layoutParams = LinearLayout.LayoutParams(72, -2).apply { rightMargin = 6 } })
+                  bar.addView(make3dButton(ctx, "-", "#F59E0B", "#B45309", "#FCD34D") { adjustSelectedSize(-24) }.apply { layoutParams = LinearLayout.LayoutParams(72, -2).apply { rightMargin = 6 } })
                   bar.addView(make3dButton(ctx, "✓ GOTOWE", "#E21B22", "#991B1B", "#FCA5A5") { previewMode = false; applySettings() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1.2f) })
                   previewBar = bar; rootLayout.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
               }
