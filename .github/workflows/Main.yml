@@ -782,6 +782,7 @@ jobs:
           import android.bluetooth.BluetoothAdapter
           import android.content.Context
           import android.content.Intent
+          import android.view.KeyEvent
           import android.content.SharedPreferences
           import android.graphics.Color
           import android.graphics.Typeface
@@ -1101,6 +1102,7 @@ jobs:
           import java.io.FileOutputStream
           import kotlin.math.sin
           import kotlin.random.Random
+          import android.provider.Settings
 
           class CockpitManager(private val ctx: Context, private val isScreensaver: Boolean, private val onPickFile: ((Int) -> Unit)? = null) {
               val rootLayout = FrameLayout(ctx)
@@ -1812,7 +1814,7 @@ jobs:
                       buildHomePlayerAndDrawer()
                       iDriveView = BmwIDriveCrossView(ctx) { dir ->
                           when (dir) {
-                              0 -> togglePhoneTopDrawer(true)
+                              0 -> togglePhoneDrawer(true)
                               1 -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
                               2 -> { if (playlistStage > 0) advancePlaylistStage() else closeAllWindows { advancePlaylistStage() } }
                               3 -> toggleSaverPause()
