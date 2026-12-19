@@ -1395,8 +1395,8 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
 
         val maxNm = prefs.getInt("max_nm", 400).toFloat()
         val maxKm = prefs.getInt("max_km", 250).toFloat()
-        gNm.setMaxRange(maxNm, maxNm * 0.85f)
-        gKm.setMaxRange(maxKm, maxKm * 0.86f)
+        gNm.maxV = maxNm; gNm.invalidate()
+        gKm.maxV = maxKm; gKm.invalidate()
 
         val lStyle = prefs.getInt("left_frame_style", 1)
         leftPanel.background = when (lStyle) {
@@ -1408,11 +1408,11 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         val freeMode = prefs.getBoolean("right_free_mode", true)
         rightPanel.visibility = if (!freeMode && showSaver) View.VISIBLE else View.GONE
         listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
-            val col = Color.parseColor(prefs.getString("item_color_" + idx, "#E21B22") ?: "#E21B22")
+            val colHex = prefs.getString("item_color_" + idx, "#E21B22") ?: "#E21B22"
             when (v) {
-                is PerformanceGaugeView -> v.setAccentColor(col)
-                is MStyleAnalogClockView -> v.setAccentColor(col)
-                is DigitalClockView -> v.setAccentColor(col)
+                is PerformanceGaugeView -> { v.accentHex = colHex; v.invalidate() }
+                is MStyleAnalogClockView -> { v.accentHex = colHex; v.invalidate() }
+                is DigitalClockView -> { v.accentHex = colHex; v.invalidate() }
             }
             val sz = prefs.getInt("free_size_" + idx, 195)
             val lp = v.layoutParams as? FrameLayout.LayoutParams ?: FrameLayout.LayoutParams(sz, sz)
@@ -1441,43 +1441,65 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     }
 
     private fun openSettingsOverlay() {
-        val ov = buildE60SettingsOverlay(
+        val ov = buildMainSettingsOverlay(
             ctx = ctx,
             prefs = prefs,
-            musicEngine = musicEngine,
-            getCanInfo = { "$canLightInfo | $lastKnobKeyInfo" },
-            onTestLight = { st -> manualLightTest = true; lightState = st; updateBackgroundPhoto() },
-            onStartCalibration = { tv -> tvLearnPrompt = tv; learningStep = 0; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO" },
-            onBindSingleKey = { k, tv -> tvLearnPrompt = tv; pendingBindKey = k; tv.text = "Naciśnij przycisk na kierownicy/iDrive..." },
-            onPickFile = { slot -> onPickFile?.invoke(slot) },
-            onOpenFolderBrowser = {
-                val fb = buildFolderChooserOverlay(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", musicEngine.getRootMusicDir(), { dir ->
-                    prefs.edit().putString("music_root_dir", dir.absolutePath).apply()
-                    musicEngine.loadFolder(dir, false)
-                }) {
+            onPickPhoto = { slot -> onPickFile?.invoke(slot) },
+            onPickAppSlot = { key, title ->
+                val ap = buildAppSlotPickerOverlay(ctx, prefs, key, title) {
                     activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
                     openSettingsOverlay()
                 }
                 activeOverlay?.let { rootLayout.removeView(it) }
-                activeOverlay = fb
-                rootLayout.addView(fb, FrameLayout.LayoutParams(-1, -1))
+                activeOverlay = ap
+                rootLayout.addView(ap, FrameLayout.LayoutParams(-1, -1))
             },
-            onStartPreview = {
-                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
-                previewMode = true
-                applySettings()
+            onOpenCanMenu = {
+                val cm = buildCanSettingsOverlay(
+                    ctx = ctx,
+                    prefs = prefs,
+                    getLastKeyInfo = { "$canLightInfo | $lastKnobKeyInfo" },
+                    onTestLight = { st -> manualLightTest = true; lightState = st; updateBackgroundPhoto() },
+                    onStartCalibration = { tv -> tvLearnPrompt = tv; learningStep = 0; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO" },
+                    onBindSingleKey = { k, tv -> tvLearnPrompt = tv; pendingBindKey = k; tv.text = "Naciśnij przycisk na kierownicy/iDrive..." }
+                ) {
+                    learningStep = -1; pendingBindKey = ""; tvLearnPrompt = null
+                    activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                    openSettingsOverlay()
+                }
+                activeOverlay?.let { rootLayout.removeView(it) }
+                activeOverlay = cm
+                rootLayout.addView(cm, FrameLayout.LayoutParams(-1, -1))
             },
-            onSettingsChanged = { applySettings(); applyPlaylistTransparency() },
-            onClose = {
-                learningStep = -1; pendingBindKey = ""; tvLearnPrompt = null
-                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
-                applySettings()
+            onOpenSaverMenu = {
+                val sm = buildSaverSettingsOverlay(
+                    ctx = ctx,
+                    prefs = prefs,
+                    onPickSaverBg = { onPickFile?.invoke(10) },
+                    onStartPreview = {
+                        activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                        previewMode = true
+                        applySettings()
+                    },
+                    onSettingsChanged = { applySettings() }
+                ) {
+                    activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                    openSettingsOverlay()
+                }
+                activeOverlay?.let { rootLayout.removeView(it) }
+                activeOverlay = sm
+                rootLayout.addView(sm, FrameLayout.LayoutParams(-1, -1))
             }
-        )
+        ) {
+            activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+            applySettings()
+        }
         activeOverlay = ov
         topBtns?.visibility = View.GONE
         rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
     }
+}
+
 class RoundIconButton(c: Context, private val type: Int, private val onClick: () -> Unit) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var pressed = false
@@ -1517,6 +1539,4 @@ class RoundIconButton(c: Context, private val type: Int, private val onClick: ()
         }
         return super.onTouchEvent(ev)
     }
-}
-
 }
