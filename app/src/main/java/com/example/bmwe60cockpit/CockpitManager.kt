@@ -1,4 +1,5 @@
 package com.example.bmwe60cockpit
+
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.content.Context
@@ -12,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyManager
 import android.text.TextUtils
@@ -24,7 +26,6 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.sin
 import kotlin.random.Random
-import android.provider.Settings
 
 class CockpitManager(private val ctx: Context, private val isScreensaver: Boolean, private val onPickFile: ((Int) -> Unit)? = null) {
     val rootLayout = FrameLayout(ctx)
@@ -33,49 +34,77 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     private val musicEngine = E60MusicEngine(ctx, prefs)
     private var radioPlayer: MediaPlayer? = null
     private var voiceAssistant: E60VoiceAssistant? = null
-    private lateinit var bgImage: ImageView; private lateinit var saverLayer: FrameLayout; private lateinit var freeLayer: FrameLayout
-    private lateinit var leftPanel: LinearLayout; private lateinit var rightPanel: LinearLayout; private lateinit var dimOverlay: View
-    private lateinit var logoView: Bmw3dLogoView; private lateinit var gEct: PerformanceGaugeView; private lateinit var gEot: PerformanceGaugeView; private lateinit var gVolt: PerformanceGaugeView
-    private lateinit var gNm: PerformanceGaugeView; private lateinit var gKm: PerformanceGaugeView
-    private lateinit var analogClock: MStyleAnalogClockView; private lateinit var digitalClock: DigitalClockView
-    private var iDriveView: BmwIDriveCrossView? = null; private var topBtns: View? = null
-    private var homePlayerBox: LinearLayout? = null; private var tvMarqueeTitle: TextView? = null
-    private var btnPrevMedia: Round3dMediaButton? = null; private var btnPlayMedia: Round3dMediaButton? = null; private var btnNextMedia: Round3dMediaButton? = null
-    private var playlistDrawer: LinearLayout? = null; private var playlistScroll: ScrollView? = null; private var playlistItemsBox: LinearLayout? = null
-    private var phoneDrawer: LinearLayout? = null; private var phoneDrawerOpen = false
-    private var embeddedRadioHost: FrameLayout? = null
-    private var activeOverlay: View? = null; private var browserFrame: FrameLayout? = null; private var webViewRef: WebView? = null
-    private var confirmOverlay: ViewGroup? = null; private var confirmYesSelected = false; private var confirmAction: (() -> Unit)? = null
-    private var btnConfirmNo: Button? = null; private var btnConfirmYes: Button? = null
-    private var incomingCallBanner: LinearLayout? = null; private var tvIncomingCaller: TextView? = null
+    private lateinit var bgImage: ImageView
+    private lateinit var saverLayer: FrameLayout
+    private lateinit var freeLayer: FrameLayout
+    private lateinit var leftPanel: LinearLayout
+    private lateinit var rightPanel: LinearLayout
+    private lateinit var dimOverlay: View
+    private lateinit var logoView: Bmw3dLogoView
+    private lateinit var gEct: PerformanceGaugeView
+    private lateinit var gEot: PerformanceGaugeView
+    private lateinit var gVolt: PerformanceGaugeView
+    private lateinit var gNm: PerformanceGaugeView
+    private lateinit var gKm: PerformanceGaugeView
+    private lateinit var analogClock: MStyleAnalogClockView
+    private lateinit var digitalClock: DigitalClockView
+    private var iDriveView: BmwIDriveCrossView? = null
+    private var topBtns: View? = null
+    private var homePlayerBox: LinearLayout? = null
+    private var tvMarqueeTitle: TextView? = null
+    private var btnPrevMedia: Round3dMediaButton? = null
+    private var btnPlayMedia: Round3dMediaButton? = null
+    private var btnNextMedia: Round3dMediaButton? = null
 
-    private var drawerOpen = false; private var drawerModeInDrawer = 0
+    private var playlistDrawer: LinearLayout? = null
+    private var playlistListView: ListView? = null
+    private var playlistAdapter: BaseAdapter? = null
+    private var playlistSubView: ScrollView? = null
+    private var playlistSubBox: LinearLayout? = null
+
+    private var phoneDrawer: LinearLayout? = null
+    private var phoneDrawerOpen = false
+    private var embeddedRadioHost: FrameLayout? = null
+    private var activeOverlay: View? = null
+    private var browserFrame: FrameLayout? = null
+    private var webViewRef: WebView? = null
+    private var confirmOverlay: ViewGroup? = null
+    private var confirmYesSelected = false
+    private var confirmAction: (() -> Unit)? = null
+    private var btnConfirmNo: Button? = null
+    private var btnConfirmYes: Button? = null
+    private var incomingCallBanner: LinearLayout? = null
+    private var tvIncomingCaller: TextView? = null
+
+    private var drawerOpen = false
+    private var drawerModeInDrawer = 0
     private var userScrolledPlaylist = false
     private var drawerZone = 0
-    private var sideBtnIdx = 0; private var botBtnIdx = 0
+    private var sideBtnIdx = 0
+    private var botBtnIdx = 0
     private val sideBtnsList = mutableListOf<Button>()
     private val botBtnsList = mutableListOf<Button>()
 
-    private var saverPaused = false; var lastKnobKeyInfo = "Brak (obróć lub wciśnij pokrętło)"
-    private var canIllActive = false; private var canLightInfo = "Oczekiwanie na CAN"; private var manualLightTest = false
-    private var learningStep = -1; private var tvLearnPrompt: TextView? = null
+    private var saverPaused = false
+    var lastKnobKeyInfo = "Brak (obróć lub wciśnij pokrętło)"
+    private var canIllActive = false
+    private var canLightInfo = "Oczekiwanie na CAN"
+    private var manualLightTest = false
+    private var learningStep = -1
+    private var tvLearnPrompt: TextView? = null
     private var pendingBindKey: String = ""
-    private var previewBar: LinearLayout? = null; private var splashOverlay: FrameLayout? = null
-    private var previewMode = false; private var lightState = 0; private var demoMode = false; private var phase = 0.0; private var selectedItem = 0              
+    private var previewBar: LinearLayout? = null
+    private var splashOverlay: FrameLayout? = null
+    private var previewMode = false
+    private var lightState = 0
+    private var demoMode = false
+    private var phase = 0.0
+    private var selectedItem = 0
     private val colorPalette = listOf("#E21B22", "#00A3E0", "#FFFFFF", "#F59E0B", "#10B981", "#A855F7")
 
     private var inCallActive = false
     private var lastUserInteractionMs = System.currentTimeMillis()
     private var playlistStage = 0
-    private var subMenuFocusIdx = 0
-    private var subMenuEditActive = false
-    private val subMenuWidgets = mutableListOf<View>()
-    private var phoneFocusIdx = 0
-    private var phoneEditActive = false
-    private val phoneFocusWidgets = mutableListOf<View>()
-    private var overlayFocusIdx = 0
-    private var overlayEditActive = false
-    private val overlayWidgets = mutableListOf<View>()
     private var btAudioActive = false
     private var logcatCanActive = false
     private var initialBrightness = -1
@@ -109,7 +138,6 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     private val idleSaverRunnable = object : Runnable {
         override fun run() {
             if (!isScreensaver && ActiveCockpitBridge.isForeground) {
-
                 val timeoutMs = try { Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 60000).toLong().coerceAtLeast(15000L) } catch (_: Throwable) { 60000L }
                 val canLaunchSaver = !saverPaused && !inCallActive && !previewMode && activeOverlay == null && browserFrame == null && confirmOverlay == null
                 if (canLaunchSaver && (System.currentTimeMillis() - lastUserInteractionMs) >= timeoutMs) {
@@ -121,11 +149,12 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         }
     }
 
-
     private val demoRunnable = object : Runnable {
         override fun run() {
             if (!demoMode) return
-            phase += 0.07; val w = (sin(phase) + 1.0).toFloat() / 2f; val maxNm = prefs.getInt("max_nm", 400).toFloat()
+            phase += 0.07
+            val w = (sin(phase) + 1.0).toFloat() / 2f
+            val maxNm = prefs.getInt("max_nm", 400).toFloat()
             gEct.setValue(86f + w * 8f); gEot.setValue(90f + w * 14f); gVolt.setValue(13.9f + w * 0.5f)
             val nm = 50f + w * (maxNm - 50f); val rpm = 850f + w * 3200f + Random.nextInt(-20, 20)
             gNm.setValue(nm); gKm.setValue((nm * rpm) / 7023f)
@@ -139,7 +168,10 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         try { voiceAssistant = E60VoiceAssistant(ctx, { onPickFile?.invoke(40) }) { cmd -> handleAppVoiceCommand(cmd) } } catch (_: Throwable) {}
         musicEngine.claimMediaControls { code -> handleHardwareKey(code, null) }
         musicEngine.onStateChanged = { userScrolledPlaylist = false; refreshPlayerAndPlaylist() }
-        buildUI(); try { musicEngine.restoreLastSession() } catch (_: Throwable) {}; applySettings(); try { setupCallMonitor() } catch (_: Throwable) {}
+        buildUI()
+        try { musicEngine.restoreLastSession() } catch (_: Throwable) {}
+        applySettings()
+        try { setupCallMonitor() } catch (_: Throwable) {}
         handler.postDelayed(beepRunnable, 2000)
         if (!isScreensaver) {
             triggerBootSplash()
@@ -155,7 +187,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                     val act = i?.action ?: ""
                     if (act.contains("LIGHT", true) || act.contains("ILL", true)) {
                         val st = i?.getIntExtra("state", i.getIntExtra("ill", i.getIntExtra("light", 1))) ?: 1
-                        canIllActive = st > 0; manualLightTest = false; lightState = if (canIllActive) 2 else 0; updateBackgroundPhoto(); return
+                        canIllActive = st > 0; manualLightTest = false; lightState = if (canIllActive) 1 else 0; updateBackgroundPhoto(); return
                     }
                     val code = i?.getIntExtra("key", i.getIntExtra("keycode", i.getIntExtra("cmd", -1))) ?: -1
                     lastKnobKeyInfo = "CAN ZQ9109: " + act + " [" + code + "]"
@@ -167,6 +199,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         startZqCanLogWatcher()
         if (!isScreensaver) handler.postDelayed(idleSaverRunnable, 2000)
     }
+
     fun saveStateOnPause() { musicEngine.savePlaybackState() }
     fun onAppStopped() { musicEngine.pauseOnBackground(); stopRadio() }
     fun onAppResumed() {
@@ -232,10 +265,10 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     }
 
     private fun applyPlaylistTransparency() {
-        playlistDrawer?.background = makePlaylistInnerDrawable(28f, "#64748B", 8)
+        playlistDrawer?.background = if (playlistStage == 2) makePlaylistInnerDrawable(28f, "#64748B", 8) else null
         phoneDrawer?.background = makePlaylistInnerDrawable(28f, "#64748B", 8)
         updateDrawerFocusVisuals()
-        if (drawerOpen && drawerModeInDrawer == 0) refreshPlayerAndPlaylist()
+        if (drawerOpen && drawerModeInDrawer == 0) playlistAdapter?.notifyDataSetChanged()
     }
 
     private fun updateDrawerFocusVisuals() {
@@ -380,10 +413,38 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         } catch (_: Exception) {}
     }
 
+    private fun isPlaylistCenteredOnCurrent(): Boolean {
+        if (musicEngine.tracks.isEmpty() || musicEngine.currentIdx !in musicEngine.tracks.indices) return true
+        if (userScrolledPlaylist || musicEngine.selectedIdx != musicEngine.currentIdx) return false
+        val lv = playlistListView ?: return true
+        return lv.firstVisiblePosition == musicEngine.currentIdx
+    }
+
+    private fun handleLeftActionOnPlaylist() {
+        if (drawerZone == 1) {
+            drawerZone = 0
+            updateDrawerFocusVisuals()
+            playlistAdapter?.notifyDataSetChanged()
+            return
+        }
+        if (drawerZone == 2) {
+            botBtnIdx = (botBtnIdx + 2) % 3
+            updateDrawerFocusVisuals()
+            return
+        }
+        if (drawerModeInDrawer == 0 && !isPlaylistCenteredOnCurrent()) {
+            userScrolledPlaylist = false
+            musicEngine.selectedIdx = musicEngine.currentIdx
+            refreshPlayerAndPlaylist()
+            return
+        }
+        advancePlaylistStage()
+    }
+
     fun handleHardwareKey(rawKeyCode: Int, event: KeyEvent?): Boolean {
         if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
         if (isScreensaver) { ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER")); return true }
-        notifyUserActivity()                  
+        notifyUserActivity()
         lastKnobKeyInfo = KeyEvent.keyCodeToString(rawKeyCode) + " (" + rawKeyCode + ")"
         if (pendingBindKey.isNotEmpty()) {
             prefs.edit().putInt(pendingBindKey, rawKeyCode).apply()
@@ -426,28 +487,34 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 KeyEvent.KEYCODE_DPAD_UP -> { moveDrawerSelection(-1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { moveDrawerSelection(1); return true }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    if (drawerZone == 0) { drawerZone = 1; sideBtnIdx = 0 }
-                    else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 3 }
-                    updateDrawerFocusVisuals(); return true
+                    if (playlistStage == 2) {
+                        if (drawerZone == 0) { drawerZone = 1; sideBtnIdx = 0 }
+                        else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 3 }
+                        updateDrawerFocusVisuals()
+                        playlistAdapter?.notifyDataSetChanged()
+                    }
+                    return true
                 }
                 KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    if (drawerZone == 1) { drawerZone = 0 }
-                    else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 2) % 3 }
-                    else { advancePlaylistStage()}
-                    updateDrawerFocusVisuals(); return true
+                    handleLeftActionOnPlaylist()
+                    return true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { executeDrawerSelection(); return true }
                 KeyEvent.KEYCODE_BACK -> { handleTwoStepPlaylistClose(); return true }
             }
         }
-        val mode = prefs.getInt("idrive_knob_mode", 0)
         val centerPlay = prefs.getBoolean("idrive_center_play", false)
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> { togglePhoneDrawer(true); return true }
             KeyEvent.KEYCODE_DPAD_DOWN -> { launchIndependentScreensaver(); return true }
             KeyEvent.KEYCODE_DPAD_RIGHT -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; return true }
             KeyEvent.KEYCODE_DPAD_LEFT -> { advancePlaylistStage(); return true }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (centerPlay) { if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) else musicEngine.togglePlay() } else toggleSaverPause(); return true }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (centerPlay) {
+                    if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) else musicEngine.togglePlay()
+                } else toggleSaverPause()
+                return true
+            }
             KeyEvent.KEYCODE_MEDIA_NEXT -> { if (isLong) musicEngine.seekBy(5000) else musicEngine.next(); return true }
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev(); return true }
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { musicEngine.seekBy(5000); return true }
@@ -459,33 +526,46 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     }
 
     private fun handleTwoStepPlaylistClose() {
-        if (userScrolledPlaylist || musicEngine.selectedIdx != musicEngine.currentIdx || drawerZone != 0) {
-            userScrolledPlaylist = false; drawerZone = 0; musicEngine.selectedIdx = musicEngine.currentIdx
-            updateDrawerFocusVisuals(); refreshPlayerAndPlaylist()
-        } else togglePlaylistDrawer(false)
+        if (!isPlaylistCenteredOnCurrent() || drawerZone != 0) {
+            userScrolledPlaylist = false
+            drawerZone = 0
+            musicEngine.selectedIdx = musicEngine.currentIdx
+            updateDrawerFocusVisuals()
+            refreshPlayerAndPlaylist()
+        } else {
+            togglePlaylistDrawer(false)
+        }
     }
 
     fun handleRotaryScroll(delta: Float): Boolean {
         if (delta == 0f) return false
         if (isScreensaver) { ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER")); return true }
-        notifyUserActivity()                  
+        notifyUserActivity()
         val sig = if (delta < 0) -2001 else -2002
         lastKnobKeyInfo = if (delta > 0) "OBRÓT W PRAWO (+)" else "OBRÓT W LEWO (-)"
         if (recordCalibrationSignal(sig)) return true
-        if (btAudioActive) triggerBtAudioCommand(ctx, if (delta > 0) KeyEvent.KEYCODE_MEDIA_NEXT else KeyEvent.KEYCODE_MEDIA_PREVIOUS) else if (delta > 0) musicEngine.next() else musicEngine.prev()                  
         if (confirmOverlay != null) { confirmYesSelected = !confirmYesSelected; updateConfirmHighlight(); return true }
         if (drawerOpen) { moveDrawerSelection(if (delta > 0) 1 else -1); return true }
-        if (delta > 0) musicEngine.next() else musicEngine.prev()
+        if (btAudioActive) {
+            triggerBtAudioCommand(ctx, if (delta > 0) KeyEvent.KEYCODE_MEDIA_NEXT else KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        } else {
+            if (delta > 0) musicEngine.next() else musicEngine.prev()
+        }
         return true
     }
 
     private fun moveDrawerSelection(step: Int) {
         if (drawerZone == 0) {
             if (musicEngine.tracks.isNotEmpty()) {
-                userScrolledPlaylist = false
+                userScrolledPlaylist = true
                 val base = if (musicEngine.selectedIdx in musicEngine.tracks.indices) musicEngine.selectedIdx else musicEngine.currentIdx
-                musicEngine.selectedIdx = (base + step).coerceIn(0, musicEngine.tracks.size - 1)
-                refreshPlayerAndPlaylist()
+                val nextSel = (base + step).coerceIn(0, musicEngine.tracks.size - 1)
+                musicEngine.selectedIdx = nextSel
+                playlistAdapter?.notifyDataSetChanged()
+                playlistListView?.let { lv ->
+                    val visPos = nextSel + 2
+                    lv.smoothScrollToPositionFromTop(visPos, lv.height / 3, 180)
+                }
             }
         } else if (drawerZone == 1) {
             val n = sideBtnIdx + step
@@ -500,9 +580,15 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     private fun executeDrawerSelection() {
         if (drawerZone == 0) {
             val target = if (musicEngine.selectedIdx in musicEngine.tracks.indices) musicEngine.selectedIdx else musicEngine.currentIdx
-            if (target in musicEngine.tracks.indices) musicEngine.playIndex(target, true)
-        } else if (drawerZone == 1) sideBtnsList.getOrNull(sideBtnIdx)?.performClick()
-        else if (drawerZone == 2) botBtnsList.getOrNull(botBtnIdx)?.performClick()
+            if (target in musicEngine.tracks.indices) {
+                userScrolledPlaylist = false
+                musicEngine.onTrackClicked(target)
+            }
+        } else if (drawerZone == 1) {
+            sideBtnsList.getOrNull(sideBtnIdx)?.performClick()
+        } else if (drawerZone == 2) {
+            botBtnsList.getOrNull(botBtnIdx)?.performClick()
+        }
     }
 
     private fun openPhoneBtOverlay() {
@@ -644,19 +730,20 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         })
         contactsContainer.addView(searchEt); contactsContainer.addView(contactsList)
 
-        val bContacts = make3dButton(ctx, "📖 KONTAKTY ▼", "#1E293B", "#070A10", "#38BDF8") {}.apply {
+        val bContacts = make3dButton(ctx, "📖 KONTAKTY ▾", "#1E293B", "#070A10", "#38BDF8") {}.apply {
             textSize = 15f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#38BDF8", 4)
         }
         bContacts.setOnClickListener {
             contactsExpanded = !contactsExpanded
             contactsContainer.visibility = if (contactsExpanded) View.VISIBLE else View.GONE
-            bContacts.text = if (contactsExpanded) "📖 KONTAKTY ▲" else "📖 KONTAKTY ▼"
+            bContacts.text = if (contactsExpanded) "📖 KONTAKTY ▴" else "📖 KONTAKTY ▾"
         }
         box.addView(bContacts); box.addView(contactsContainer)
 
         sc.addView(box); pd.addView(sc); phoneDrawer = pd
         rootLayout.addView(pd, FrameLayout.LayoutParams(420, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 8 })
     }
+
     private fun toggleSaverPause() {
         saverPaused = !saverPaused; iDriveView?.saverPaused = saverPaused; iDriveView?.invalidate()
         Toast.makeText(ctx, if (saverPaused) "Wygaszacz WSTRZYMANY" else "Wygaszacz AKTYWNY", Toast.LENGTH_SHORT).show()
@@ -705,559 +792,691 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         logcatCanActive = true
         Thread {
             try {
+                try { Runtime.getRuntime().exec("logcat -c").waitFor() } catch (_: Throwable) {}
                 val proc = Runtime.getRuntime().exec("logcat -v brief WY-CanbusState:D launcherLogicManager:D *:S")
                 val br = java.io.BufferedReader(java.io.InputStreamReader(proc.inputStream))
                 while (logcatCanActive) {
                     val line = br.readLine() ?: break
-                    if (line.contains("headlightStatus -> 1")) {
-                        handler.post { manualLightTest = false; lightState = 1; canLightInfo = "WY-CanbusState: WŁĄCZONE (1)"; updateBackgroundPhoto() }
-                    } else if (line.contains("headlightStatus -> 0")) {
-                        handler.post { manualLightTest = false; lightState = 0; canLightInfo = "WY-CanbusState: WYŁĄCZONE (0)"; updateBackgroundPhoto() }
-                    } else if (line.contains("dire = left")) {
-                        handler.post { handleRotaryScroll(-1f) }
-                    } else if (line.contains("dire = right")) {
-                        handler.post { handleRotaryScroll(1f) }
+                    when {
+                        line.contains("headlightStatus -> 1") -> {
+                            handler.post { manualLightTest = false; canIllActive = true; lightState = 1; canLightInfo = "WY-CanbusState: WŁĄCZONE (1)"; updateBackgroundPhoto() }
+                        }
+                        line.contains("headlightStatus -> 0") -> {
+                            handler.post { manualLightTest = false; canIllActive = false; lightState = 0; canLightInfo = "WY-CanbusState: WYŁĄCZONE (0)"; updateBackgroundPhoto() }
+                        }
+                        line.contains("dire = left") || line.contains(",,left") -> {
+                            handler.post { handleRotaryScroll(-1f) }
+                        }
+                        line.contains("dire = right") || line.contains(",,right") -> {
+                            handler.post { handleRotaryScroll(1f) }
+                        }
                     }
                 }
             } catch (_: Throwable) {}
         }.start()
     }
-
-    @SuppressLint("ClickableViewAccessibility")
     private fun buildUI() {
         rootLayout.setBackgroundColor(Color.parseColor("#05070B"))
-        bgImage = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }; rootLayout.addView(bgImage, FrameLayout.LayoutParams(-1, -1))
+        bgImage = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; visibility = View.GONE }
+        rootLayout.addView(bgImage, FrameLayout.LayoutParams(-1, -1))
         saverLayer = FrameLayout(ctx); rootLayout.addView(saverLayer, FrameLayout.LayoutParams(-1, -1))
+        leftPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18, 12, 18, 12) }
+        logoView = Bmw3dLogoView(ctx); leftPanel.addView(logoView, LinearLayout.LayoutParams(90, 90).apply { bottomMargin = 6 })
+        gEct = PerformanceGaugeView(ctx, "ECT", "°C", 50f, 130f, 112f, 22f).apply { setValue(90f) }
+        gEot = PerformanceGaugeView(ctx, "EOT", "°C", 50f, 150f, 128f, 22f).apply { setValue(95f) }
+        gVolt = PerformanceGaugeView(ctx, "VOLT", "V", 10f, 16f, 15.0f, 22f, true).apply { setValue(14.2f) }
+        listOf(gEct, gEot, gVolt).forEach { leftPanel.addView(it, LinearLayout.LayoutParams(170, 0, 1f).apply { topMargin = 2; bottomMargin = 2 }) }
+        saverLayer.addView(leftPanel, FrameLayout.LayoutParams(220, -1, Gravity.START).apply { leftMargin = 24; topMargin = 16; bottomMargin = 16 })
         freeLayer = FrameLayout(ctx); saverLayer.addView(freeLayer, FrameLayout.LayoutParams(-1, -1))
-
-        leftPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(12, 18, 12, 18) }
-        logoView = Bmw3dLogoView(ctx); leftPanel.addView(logoView)
-        val leftGaugesBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
-        gEct = PerformanceGaugeView(ctx, "ECT", "°C", 40f, 120f, "#00A3E0", 1); gEot = PerformanceGaugeView(ctx, "EOT", "°C", 40f, 150f, "#F59E0B", 2); gVolt = PerformanceGaugeView(ctx, "VOLT", "V", 10f, 16f, "#10B981", 3)
-        leftGaugesBox.addView(gEct); leftGaugesBox.addView(gEot); leftGaugesBox.addView(gVolt); leftPanel.addView(leftGaugesBox)
-        saverLayer.addView(leftPanel, FrameLayout.LayoutParams(240, -1, Gravity.START))
-
-        rightPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(12, 18, 12, 18) }
-        saverLayer.addView(rightPanel, FrameLayout.LayoutParams(260, -1, Gravity.END))
-
-        gNm = PerformanceGaugeView(ctx, "Nm", "Nm", 0f, 400f, "#E21B22", 4); gKm = PerformanceGaugeView(ctx, "KM", "KM", 0f, 200f, "#00A3E0", 5)
-        analogClock = MStyleAnalogClockView(ctx); digitalClock = DigitalClockView(ctx)
-        setupDragAndSelect(gNm, "nm_x", "nm_y", 0); setupDragAndSelect(gKm, "km_x", "km_y", 1)
-        setupDragAndSelect(analogClock, "aclk_x", "aclk_y", 2); setupDragAndSelect(digitalClock, "dclk_x", "dclk_y", 3)
-
+        rightPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18, 14, 18, 14) }
+        freeLayer.addView(rightPanel, FrameLayout.LayoutParams(420, 420))
+        gNm = PerformanceGaugeView(ctx, "MOMENT", "Nm", 0f, 400f, 340f, 24f).apply { setValue(185f) }
+        gKm = PerformanceGaugeView(ctx, "MOC", "KM", 0f, 250f, 215f, 24f).apply { setValue(142f) }
+        analogClock = MStyleAnalogClockView(ctx)
+        digitalClock = DigitalClockView(ctx)
+        listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
+            freeLayer.addView(v, FrameLayout.LayoutParams(200, 200))
+            v.setOnTouchListener { view, ev ->
+                if (!previewMode) return@setOnTouchListener false
+                if (ev.action == MotionEvent.ACTION_DOWN) { selectedItem = idx; updatePreviewSelection(); view.tag = floatArrayOf(view.x - ev.rawX, view.y - ev.rawY) }
+                else if (ev.action == MotionEvent.ACTION_MOVE) {
+                    val d = view.tag as? FloatArray ?: return@setOnTouchListener true
+                    view.x = (ev.rawX + d[0]).coerceIn(220f, (rootLayout.width - view.width).toFloat().coerceAtLeast(240f))
+                    view.y = (ev.rawY + d[1]).coerceIn(10f, (rootLayout.height - view.height).toFloat().coerceAtLeast(50f))
+                } else if (ev.action == MotionEvent.ACTION_UP) saveFreePositions()
+                true
+            }
+        }
         dimOverlay = View(ctx).apply { setBackgroundColor(Color.BLACK); alpha = 0f; isClickable = false }
-        saverLayer.addView(dimOverlay, FrameLayout.LayoutParams(-1, -1))
-
+        rootLayout.addView(dimOverlay, FrameLayout.LayoutParams(-1, -1))
         if (!isScreensaver) {
-            buildHomePlayerAndDrawer()
-            iDriveView = BmwIDriveCrossView(ctx) { dir ->
+            buildHomePlayerAndPlaylist()
+            buildPhoneTopDrawer()
+            val cross = BmwIDriveCrossView(ctx) { dir ->
                 when (dir) {
-                    0 -> togglePhoneDrawer(true)
+                    0 -> openPhoneBtOverlay()
                     1 -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() } }
-                    2 -> { if (playlistStage > 0) advancePlaylistStage() else closeAllWindows { advancePlaylistStage() } }
+                    2 -> {
+                        if (drawerOpen) handleLeftActionOnPlaylist()
+                        else advancePlaylistStage()
+                    }
                     3 -> toggleSaverPause()
                 }
             }
-            rootLayout.addView(iDriveView, FrameLayout.LayoutParams(220, 220, Gravity.BOTTOM or Gravity.END).apply { rightMargin = 28; bottomMargin = 28 })
+            iDriveView = cross
+            rootLayout.addView(cross, FrameLayout.LayoutParams(300, 300, Gravity.BOTTOM or Gravity.END).apply { rightMargin = 26; bottomMargin = 20 })
+            val topBox = FrameLayout(ctx)
+            val bSet = RoundIconButton(ctx, 0) { closeAllWindows { openSettingsOverlay() } }
+            val bMic = RoundIconButton(ctx, 1) { startVoiceCommand() }
+            topBox.addView(bSet, FrameLayout.LayoutParams(90, 90).apply { leftMargin = 22; topMargin = 78 })
+            topBox.addView(bMic, FrameLayout.LayoutParams(90, 90).apply { leftMargin = 138; topMargin = 16 })
+            topBtns = topBox
+            rootLayout.addView(topBox, FrameLayout.LayoutParams(310, 185, Gravity.BOTTOM or Gravity.END).apply { rightMargin = 115; bottomMargin = 250 })
 
-            // Tylko 2 przyciski: Ustawienia (godz. 14) oraz Asystent Glosowy (kolejny po luku nad iDrive), powiekszone o 50% (114x114), widoczne tylko w glownym menu
-            val btnSize = 114
-            val ringR = 110f + 16f + (btnSize / 2f)
-            val cxDrive = 28f + 110f
-            val cyDrive = 28f + 110f
-
-            val btnGear = makeGaugeCircleIconButton("⚙") { openMainSettings() }
-            val btnMic = makeGaugeCircleIconButton("🎤") { startVoiceCommand() }
-            val boxBtns = FrameLayout(ctx).apply { elevation = 40f }
-
-            val r1 = Math.toRadians(-45.0)
-            val rMargin1 = (cxDrive - ringR * kotlin.math.cos(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
-            val bMargin1 = (cyDrive - ringR * kotlin.math.sin(r1) - btnSize / 2f).toInt().coerceAtLeast(10)
-            boxBtns.addView(btnGear, FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMargin1; bottomMargin = bMargin1 })
-
-            val r2 = Math.toRadians(-92.0)
-            val rMargin2 = (cxDrive - ringR * kotlin.math.cos(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
-            val bMargin2 = (cyDrive - ringR * kotlin.math.sin(r2) - btnSize / 2f).toInt().coerceAtLeast(10)
-            boxBtns.addView(btnMic, FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMargin2; bottomMargin = bMargin2 })
-
-            topBtns = boxBtns
-            rootLayout.addView(boxBtns, FrameLayout.LayoutParams(-1, -1))
-
-            val callBan = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE; elevation = 60f; background = makeGaugeStyleDrawable(26f, "#10B981"); setPadding(22, 16, 22, 16) }
-            val tvCall = TextView(ctx).apply { text = "📞 POŁĄCZENIE"; setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 18, 0) }
-            tvIncomingCaller = tvCall; callBan.addView(tvCall)
-            callBan.addView(make3dButton(ctx, "ODBIERZ", "#10B981", "#047857", "#6EE7B7") { answerOrEndCall(ctx, true); callBan.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 10 } })
-            callBan.addView(make3dButton(ctx, "ODRZUĆ", "#E21B22", "#991B1B", "#FCA5A5") { answerOrEndCall(ctx, false); callBan.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-            incomingCallBanner = callBan
-            rootLayout.addView(callBan, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 24 })
-
-            buildPreviewBar()
-        }
-        gEct.setValue(89f); gEot.setValue(94f); gVolt.setValue(14.2f); gNm.setValue(120f); gKm.setValue(65f)
-    }
-      private fun makeGaugeCircleIconButton(symbol: String, onClick: () -> Unit): Button {
-        return Button(ctx).apply {
-            text = symbol; setTextColor(Color.WHITE); textSize = 32f; typeface = Typeface.DEFAULT_BOLD
-            setShadowLayer(10f, 0f, 4f, Color.BLACK)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#24334D"), Color.parseColor("#0B0F19"), Color.parseColor("#04060A"))).apply {
-                shape = GradientDrawable.OVAL; setStroke(5, Color.parseColor("#64748B"))
+            val inc = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE; elevation = 95f
+                background = makeGaugeStyleDrawable(26f, "#10B981", 6); setPadding(22, 14, 22, 14)
             }
-            elevation = 24f; setPadding(0, 0, 0, 0)
-            setOnClickListener { notifyUserActivity(); onClick() }
+            val tvInc = TextView(ctx).apply { text = "📞 POŁĄCZENIE PRZYCHODZĄCE"; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 18, 0) }
+            tvIncomingCaller = tvInc; inc.addView(tvInc)
+            inc.addView(make3dButton(ctx, "📞 ODBIERZ", "#10B981", "#047857", "#6EE7B7") { answerOrEndCall(ctx, true); inc.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 12 } })
+            inc.addView(make3dButton(ctx, "📵 ODRZUĆ", "#E21B22", "#7F1D1D", "#FCA5A5") { answerOrEndCall(ctx, false); inc.visibility = View.GONE }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+            incomingCallBanner = inc
+            rootLayout.addView(inc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 16 })
         }
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun buildHomePlayerAndDrawer() {
-        val pBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
-        val titleTv = TextView(ctx).apply {
-            text = musicEngine.currentTitle(); setTextColor(Color.WHITE); textSize = 16f; typeface = Typeface.DEFAULT_BOLD
-            isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; isSelected = true
-            gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 3f, Color.BLACK)
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 14 }
-        }
-        tvMarqueeTitle = titleTv; pBox.addView(titleTv)
-
-        val btnRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        val bPrev = Round3dMediaButton(ctx, 0, holdSymbolType = 4, onHoldStep = { musicEngine.seekBy(-5000) }) { musicEngine.prev() }
-        val bPlay = Round3dMediaButton(ctx, 1) { musicEngine.togglePlay() }
-        val bNext = Round3dMediaButton(ctx, 3, holdSymbolType = 5, onHoldStep = { musicEngine.seekBy(5000) }) { musicEngine.next() }
-        btnPrevMedia = bPrev; btnPlayMedia = bPlay; btnNextMedia = bNext
-        btnRow.addView(bPrev, LinearLayout.LayoutParams(0, 96, 1f))
-        btnRow.addView(bPlay, LinearLayout.LayoutParams(0, 96, 1f))
-        btnRow.addView(bNext, LinearLayout.LayoutParams(0, 96, 1f))
-        pBox.addView(btnRow, LinearLayout.LayoutParams(-1, -2))
-        homePlayerBox = pBox
-        rootLayout.addView(pBox, FrameLayout.LayoutParams(340, 180, Gravity.BOTTOM or Gravity.START))
-
-        val drawer = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; elevation = 45f; isClickable = true
-            setPadding(18, 18, 18, 18)
-        }
-        playlistDrawer = drawer
-        applyPlaylistTransparency()
-
-        val leftCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -1, 1f) }
-        val sc = ScrollView(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
-            setOnTouchListener { _, ev -> if (ev.action == MotionEvent.ACTION_MOVE) userScrolledPlaylist = true; false }
-        }
-        val itemsBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        sc.addView(itemsBox); playlistScroll = sc; playlistItemsBox = itemsBox; leftCol.addView(sc)
-
-        val botBar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 } }
-        botBtnsList.clear()
-        val bRadio = make3dButton(ctx, "📻", "#1E293B", "#070A10", "#64748B") {
-            drawerModeInDrawer = if (drawerModeInDrawer == 1) 0 else 1; refreshPlayerAndPlaylist()
-        }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } }
-        val bWeb = make3dButton(ctx, "🌐", "#1E293B", "#070A10", "#64748B") { openWebBrowserIn3dFrame() }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } }
-        val bPlCfg = make3dButton(ctx, "⚙", "#1E293B", "#070A10", "#64748B") {
-            drawerModeInDrawer = if (drawerModeInDrawer == 2) 0 else 2; refreshPlayerAndPlaylist()
-        }.apply { textSize = 18f; setPadding(8, 10, 8, 10); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        botBtnsList.addAll(listOf(bRadio, bWeb, bPlCfg))
-        botBar.addView(bRadio); botBar.addView(bWeb); botBar.addView(bPlCfg)
-        leftCol.addView(botBar); drawer.addView(leftCol)
-
-        val sideBtns = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(104, -1).apply { leftMargin = 12 } }
-        sideBtnsList.clear()
-        val sbFolder = make3dButton(ctx, "📁", "#1E293B", "#070A10", "#64748B") { openSubfolderPicker() }.apply { textSize = 18f; setPadding(4, 8, 4, 8); layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = 6 } }
-        val sbUsb = make3dButton(ctx, "💾", "#1E293B", "#070A10", "#64748B") { openUsbPicker() }.apply { textSize = 18f; setPadding(4, 8, 4, 8); layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = 6 } }
-        val sbFav = make3dButton(ctx, "★", "#1E293B", "#070A10", "#64748B") {
-            showConfirmDialog("Skopiować utwór do Ulubionych?") {
-                val ok = musicEngine.copyCurrentToFavorites()
-                Toast.makeText(ctx, if (ok) "Skopiowano do Ulubione!" else "Błąd kopiowania", Toast.LENGTH_SHORT).show()
-            }
-        }.apply { textSize = 18f; setPadding(4, 8, 4, 8); layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = 6 } }
-        val sbDel = make3dButton(ctx, "🗑", "#1E293B", "#070A10", "#64748B") {
-            showConfirmDialog("Usunąć plik całkowicie z dysku?") {
-                val ok = musicEngine.deleteCurrentFromDisk()
-                Toast.makeText(ctx, if (ok) "Usunięto plik z dysku" else "Nie udało się usunąć", Toast.LENGTH_SHORT).show()
-            }
-        }.apply { textSize = 18f; setPadding(4, 8, 4, 8); layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
-        sideBtnsList.addAll(listOf(sbFolder, sbUsb, sbFav, sbDel))
-        sideBtns.addView(sbFolder); sideBtns.addView(sbUsb); sideBtns.addView(sbFav); sideBtns.addView(sbDel)
-        drawer.addView(sideBtns)
-        rootLayout.addView(drawer, FrameLayout.LayoutParams(520, -1, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 })
-        buildPhoneTopDrawer()
-    }
-
-     private fun advancePlaylistStage() {
-        when (playlistStage) {
-            0 -> setPlaylistStage(1)
-            1 -> setPlaylistStage(2)
-            2 -> setPlaylistStage(3)
-            3 -> setPlaylistStage(0)
-        }
-    }
-
-    private fun setPlaylistStage(newStage: Int) {
-        val dr = playlistDrawer ?: return
-        val wFull = (rootLayout.width / 2).coerceAtLeast(420)
-        val wListOnly = (wFull - 90).coerceAtLeast(310)
-        dr.animate().cancel()
-        when (newStage) {
-            0 -> {
-                playlistStage = 0; drawerOpen = false
-                topBtns?.visibility = if (!phoneDrawerOpen) View.VISIBLE else View.GONE
-                tvMarqueeTitle?.visibility = View.VISIBLE
-                sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                dr.animate().translationX(-wFull.toFloat()).setDuration(500).withEndAction { dr.visibility = View.GONE }.start()
-            }
-            1 -> {
-                playlistStage = 1; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0; userScrolledPlaylist = false
-                topBtns?.visibility = View.GONE
-                tvMarqueeTitle?.visibility = View.INVISIBLE
-                sideBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                botBtnsList.forEach { it.visibility = View.GONE; it.alpha = 0f }
-                dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wListOnly }
-                if (dr.visibility != View.VISIBLE) {
-                    dr.translationX = -wListOnly.toFloat(); dr.visibility = View.VISIBLE; dr.bringToFront()
-                    dr.animate().translationX(0f).setDuration(500).start()
-                }
-                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
-            }
-            2 -> {
-                playlistStage = 2; drawerOpen = true; drawerZone = 0
-                topBtns?.visibility = View.GONE
-                tvMarqueeTitle?.visibility = View.INVISIBLE
-                dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wFull }
-                if (dr.visibility != View.VISIBLE) { dr.translationX = 0f; dr.visibility = View.VISIBLE; dr.bringToFront() }
-                sideBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
-                botBtnsList.forEach { it.visibility = View.VISIBLE; it.alpha = 0f; it.animate().alpha(1f).setDuration(500).start() }
-                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
-            }
-            3 -> {
-                playlistStage = 3; drawerOpen = true; drawerZone = 0; drawerModeInDrawer = 0
-                sideBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE; dr.layoutParams = (dr.layoutParams as FrameLayout.LayoutParams).apply { width = wListOnly } }.start() }
-                botBtnsList.forEach { b -> b.animate().alpha(0f).setDuration(500).withEndAction { b.visibility = View.GONE }.start() }
-                handler.post { refreshPlayerAndPlaylist(); updateDrawerFocusVisuals() }
-            }
-        }
-    }
-
-
-    private fun togglePlaylistDrawer(open: Boolean) {
-        if (open) advancePlaylistStage() else setPlaylistStage(0)
-    }
-
-
-    private fun refreshPlayerAndPlaylist() {
-        tvMarqueeTitle?.text = musicEngine.currentTitle(); tvMarqueeTitle?.isSelected = true
-        btnPlayMedia?.setIconType(if (musicEngine.isPlaying) 2 else 1)
-        val box = playlistItemsBox ?: return; box.removeAllViews(); var targetRow: View? = null
-
-        if (drawerModeInDrawer == 1) {
-            val host = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(-1, 160).apply { bottomMargin = 8 } }
-            embeddedRadioHost = host; box.addView(host)
-            val rPkg = prefs.getString("radio_pkg", "") ?: ""
-            if (rPkg.isNotEmpty()) {
-                box.addView(make3dButton(ctx, "📻 URUCHOM RADIO W OKNIE PLAYLISTY", "#0284C7", "#070A10", "#38BDF8") { launchRadioInsidePlaylist() })
-                launchRadioInsidePlaylist()
-            }
-            val stations = listOf("RMF FM" to "http://interia.pl", "Radio ZET" to "https://redcdn.pl", "Antyradio" to "https://eurozet.pl", "Eska Rock" to "https://smcdn.pl")
-            stations.forEach { (name, url) -> box.addView(make3dButton(ctx, "📡  " + name, "#1E293B", "#070A10", "#64748B") { playInternetRadio(name, url) }) }
-            box.addView(make3dButton(ctx, "⏹ ZATRZYMAJ RADIO", "#E21B22", "#070A10", "#FCA5A5") { stopRadio() })
-            return
-        }
-
-        if (drawerModeInDrawer == 2) {
-            box.addView(TextView(ctx).apply { text = "USTAWIENIA PLAYLISTY I DŹWIĘKU"; setTextColor(Color.parseColor("#38BDF8")); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(4, 4, 4, 8) })
-            val btnPickDir = make3dButton(ctx, "📁 WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", "#1E293B", "#070A10", "#38BDF8") { openMainMusicFolderPicker() }.apply { background = makePlaylistInnerDrawable(22f, "#38BDF8", 4) }
-            box.addView(btnPickDir)
-
-            box.addView(TextView(ctx).apply { text = "Przezroczystość wnętrza playlisty (ramka stała):"; setTextColor(Color.WHITE); textSize = 13f; setPadding(4, 8, 4, 2) })
-            box.addView(SeekBar(ctx).apply {
-                max = 80; progress = (prefs.getInt("pl_alpha", 92) - 20).coerceIn(0, 80)
-                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { prefs.edit().putInt("pl_alpha", p + 20).apply(); applyPlaylistTransparency(); btnPickDir.background = makePlaylistInnerDrawable(22f, "#38BDF8", 4) }
-                    override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {}
-                })
-            })
-
-            val sortRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            sortRow.addView(make3dButton(ctx, "SORTUJ A → Z", "#1E293B", "#070A10", "#64748B") { musicEngine.sortTracks(true); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6 } })
-            sortRow.addView(make3dButton(ctx, "SORTUJ Z → A", "#1E293B", "#070A10", "#64748B") { musicEngine.sortTracks(false); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-            box.addView(sortRow)
-
-            box.addView(Switch(ctx).apply { text = "Odtwarzanie losowe (Shuffle)"; setTextColor(Color.WHITE); isChecked = musicEngine.isShuffle(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_shuffle", chk).apply() } })
-            box.addView(Switch(ctx).apply { text = "Odtwarzanie w kółko playlisty"; setTextColor(Color.WHITE); isChecked = musicEngine.isRepeat(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_repeat", chk).apply() } })
-            box.addView(Switch(ctx).apply { text = "Automatycznie kolejny folder"; setTextColor(Color.WHITE); isChecked = musicEngine.isAutoNextFolder(); setOnCheckedChangeListener { _, chk -> prefs.edit().putBoolean("pl_next_folder", chk).apply() } })
-
-            box.addView(TextView(ctx).apply { text = "Korektor — BAS:"; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(4, 8, 4, 2) })
-            box.addView(SeekBar(ctx).apply { max = 100; progress = musicEngine.getBassLevel(); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { musicEngine.setBassLevel(p) }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
-            box.addView(TextView(ctx).apply { text = "Korektor — SOPRAN:"; setTextColor(Color.parseColor("#38BDF8")); textSize = 13f; setPadding(4, 6, 4, 2) })
-            box.addView(SeekBar(ctx).apply { max = 100; progress = musicEngine.getTrebleLevel(); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { musicEngine.setTrebleLevel(p) }; override fun onStartTrackingTouch(s: SeekBar?) {}; override fun onStopTrackingTouch(s: SeekBar?) {} }) })
-            box.addView(make3dButton(ctx, "◀ WRÓĆ DO LISTY UTWORÓW", "#0284C7", "#070A10", "#38BDF8") { drawerModeInDrawer = 0; refreshPlayerAndPlaylist() })
-            return
-        }
-
-        if (musicEngine.tracks.isEmpty()) {
-            box.addView(TextView(ctx).apply { text = "Brak plików audio w folderze.\nWybierz 📁 lub 💾 po prawej."; setTextColor(Color.LTGRAY); setPadding(12, 24, 12, 12) })
-        } else {
-            musicEngine.tracks.forEachIndexed { idx, tr ->
-                val isCur = idx == musicEngine.currentIdx
-                val isSel = idx == musicEngine.selectedIdx
-                val strokeHex = if (isSel && drawerZone == 0) "#38BDF8" else if (isCur) "#E21B22" else "#334155"
-                val row = TextView(ctx).apply {
-                    text = (if (isCur) "▶  " else if (isSel) "▸  " else "♪  ") + tr.title
-                    setTextColor(if (isCur || isSel) Color.WHITE else Color.parseColor("#CBD5E1"))
-                    textSize = if (isCur || isSel) 15f else 13f; typeface = if (isCur || isSel) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                    setPadding(16, 15, 16, 15); background = makePlaylistInnerDrawable(16f, strokeHex, if (isCur || isSel) 5 else 2)
-                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
-                    setOnClickListener { userScrolledPlaylist = false; musicEngine.playIndex(idx, true) }
-                }
-                if (isSel) targetRow = row
-                box.addView(row)
-            }
-        }
-        if (!userScrolledPlaylist) {
-            targetRow?.let { target ->
-                playlistScroll?.post {
-                    val twoRowsOffset = (target.height + 8) * 2
-                    val y = (target.top - twoRowsOffset).coerceAtLeast(0)
-                    playlistScroll?.smoothScrollTo(0, y)
-                }
-            }
-        }
-    }
-
-    private fun launchRadioInsidePlaylist() {
-        val rPkg = prefs.getString("radio_pkg", "") ?: ""
-        if (rPkg.isEmpty()) return
-        val launchIntent = ctx.packageManager.getLaunchIntentForPackage(rPkg) ?: return
-        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
-        val host = embeddedRadioHost ?: return
-        host.post {
-            val loc = IntArray(2); host.getLocationOnScreen(loc)
-            val rect = Rect(loc[0], loc[1], loc[0] + host.width.coerceAtLeast(300), loc[1] + host.height.coerceAtLeast(240))
-            try {
-                if (Build.VERSION.SDK_INT >= 24) ctx.startActivity(launchIntent, ActivityOptions.makeBasic().setLaunchBounds(rect).toBundle())
-                else ctx.startActivity(launchIntent)
-            } catch (_: Exception) { try { ctx.startActivity(launchIntent) } catch (_: Exception) {} }
-        }
-    }
-
-    private fun playInternetRadio(name: String, url: String) {
-        try {
-            if (musicEngine.isPlaying) musicEngine.togglePlay()
-            stopRadio(); tvMarqueeTitle?.text = "📻 " + name
-            radioPlayer = MediaPlayer().apply { setDataSource(url); prepareAsync(); setOnPreparedListener { start() } }
-            Toast.makeText(ctx, "Łączenie: " + name, Toast.LENGTH_SHORT).show()
-        } catch (_: Exception) { Toast.makeText(ctx, "Błąd strumienia radia", Toast.LENGTH_SHORT).show() }
+        buildPreviewToolbar()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun openWebBrowserIn3dFrame() {
         closeAllWindows {
-            val bPkg = prefs.getString("browser_pkg", "") ?: ""
-            if (bPkg.isNotEmpty()) { ctx.packageManager.getLaunchIntentForPackage(bPkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it); return@closeAllWindows } }
-            val frame = FrameLayout(ctx).apply { background = makeGaugeStyleDrawable(28f, "#64748B", 8); setPadding(12, 12, 12, 12); elevation = 70f; isClickable = true }
+            val frame = FrameLayout(ctx).apply { background = makePlaylistInnerDrawable(28f, "#38BDF8", 8); elevation = 65f; setPadding(14, 14, 14, 14) }
             val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            val wv = WebView(ctx).apply { settings.javaScriptEnabled = true; settings.domStorageEnabled = true; webViewClient = WebViewClient(); webChromeClient = WebChromeClient(); loadUrl("https://google.pl") }
-            webViewRef = wv
-            val etUrl = EditText(ctx).apply { setText("https://google.pl"); setTextColor(Color.WHITE); textSize = 13f; isSingleLine = true; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-            bar.addView(make3dButton(ctx, "◀", "#1E293B", "#070A10", "#64748B") { if (wv.canGoBack()) wv.goBack() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6 } })
-            bar.addView(etUrl)
-            bar.addView(make3dButton(ctx, "IDŹ", "#0284C7", "#070A10", "#38BDF8") { var u = etUrl.text.toString().trim(); if (!u.startsWith("http")) u = "https://" + u; wv.loadUrl(u) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { leftMargin = 6; rightMargin = 6 } })
-            bar.addView(make3dButton(ctx, "✕", "#E21B22", "#070A10", "#FCA5A5") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-            box.addView(bar); box.addView(wv, LinearLayout.LayoutParams(-1, 0, 1f)); frame.addView(box, FrameLayout.LayoutParams(-1, -1))
-            browserFrame = frame; rootLayout.addView(frame, FrameLayout.LayoutParams(-1, -1).apply { leftMargin = 8; topMargin = 8; rightMargin = 8; bottomMargin = 8 })
-        }
-    }
-
-    private fun openSubfolderPicker() {
-        closeAllWindows {
-            val base = musicEngine.getRootMusicDir(); val folders = musicEngine.listSubfolders(base)
-            if (folders.size <= 1) { musicEngine.loadFolder(base, false); drawerModeInDrawer = 0; togglePlaylistDrawer(true); return@closeAllWindows }
-            val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-            val sc = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-            val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            top.addView(TextView(ctx).apply { text = "WYBIERZ PLAYLISTĘ (FOLDER)"; setTextColor(Color.WHITE); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-            top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-            box.addView(top)
-            folders.forEach { dir -> box.addView(make3dButton(ctx, "📁  " + dir.name, "#1E293B", "#0F172A", "#64748B") { musicEngine.loadFolder(dir, false); drawerModeInDrawer = 0; closeAllWindows { togglePlaylistDrawer(true) } }) }
-            sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); activeOverlay = bg; rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
-        }
-    }
-
-    private fun openUsbPicker() { closeAllWindows { onPickFile?.invoke(30) } }
-
-    private fun openMainMusicFolderPicker() {
-        closeAllWindows {
-            var ov: View? = null
-            ov = buildFolderChooserOverlay(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", musicEngine.getRootMusicDir(), { dir ->
-                prefs.edit().putString("music_root_dir", dir.absolutePath).apply(); musicEngine.loadFolder(dir, false); Toast.makeText(ctx, "Folder muzyki: " + dir.name, Toast.LENGTH_SHORT).show()
-            }) { closeAllWindows() }
-            activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
-        }
-    }
-
-    private fun openAppSlotPicker(prefKey: String, title: String) {
-        closeAllWindows {
-            val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
-            val sc = ScrollView(ctx); val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
-            val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            top.addView(TextView(ctx).apply { text = title; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-            top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") { closeAllWindows() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
-            box.addView(top)
-            box.addView(make3dButton(ctx, "WBUDOWANY (W RAMCE 3D E60)", "#10B981", "#070A10", "#6EE7B7") { prefs.edit().putString(prefKey, "").apply(); closeAllWindows() })
-            val pm = ctx.packageManager
-            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0).sortedBy { it.loadLabel(pm).toString() }.forEach { info ->
-                val pkg = info.activityInfo.packageName
-                if (pkg != ctx.packageName) box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#070A10", "#64748B") { prefs.edit().putString(prefKey, pkg).apply(); closeAllWindows() })
+            val topBar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(6, 0, 6, 8) }
+            topBar.addView(TextView(ctx).apply { text = "🌐 PRZEGLĄDARKA WWW (E60)"; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+            topBar.addView(make3dButton(ctx, "◀ WSTECZ", "#1E293B", "#070A10", "#64748B") { if (webViewRef?.canGoBack() == true) webViewRef?.goBack() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 8 } })
+            topBar.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#E21B22", "#7F1D1D", "#FCA5A5") {
+                webViewRef?.destroy(); webViewRef = null; rootLayout.removeView(frame); browserFrame = null
+                topBtns?.visibility = if (!isScreensaver && !previewMode && playlistStage == 0 && !phoneDrawerOpen) View.VISIBLE else View.GONE
+            }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+            box.addView(topBar)
+            val wv = WebView(ctx).apply {
+                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+                webViewClient = WebViewClient(); webChromeClient = WebChromeClient()
+                loadUrl("https://google.pl")
             }
-            sc.addView(box); bg.addView(sc, FrameLayout.LayoutParams(-1, -1)); activeOverlay = bg; rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
+            webViewRef = wv
+            box.addView(wv, LinearLayout.LayoutParams(-1, 0, 1f))
+            frame.addView(box, FrameLayout.LayoutParams(-1, -1))
+            browserFrame = frame
+            topBtns?.visibility = View.GONE
+            rootLayout.addView(frame, FrameLayout.LayoutParams(-1, -1).apply { setMargins(26, 20, 26, 20) })
         }
     }
 
-    private fun openNaviPicker() { closeAllWindows { var ov: View? = null; ov = buildNaviPickerOverlay(ctx, prefs) { closeAllWindows() }; activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
-    private fun openMainSettings() {
-        closeAllWindows {
-            var ov: View? = null
-            ov = buildMainSettingsOverlay(ctx, prefs, onPickFile, { k, t -> openAppSlotPicker(k, t) }, { openCanSettings() }, { openSaverSettings() }, { triggerBootSplash() }, { manualLightTest = true; lightState = it; updateBackgroundPhoto() }, { closeAllWindows() })
-            activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+    private fun launchEmbeddedRadioApp() {
+        val pkg = prefs.getString("radio_pkg", "") ?: ""
+        val host = embeddedRadioHost ?: return
+        if (pkg.isEmpty()) { drawerModeInDrawer = 1; refreshPlayerAndPlaylist(); return }
+        val launch = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: run { drawerModeInDrawer = 1; refreshPlayerAndPlaylist(); return }
+        try {
+            val loc = IntArray(2); host.getLocationOnScreen(loc)
+            val w = host.width.coerceAtLeast(420); val h = host.height.coerceAtLeast(320)
+            if (Build.VERSION.SDK_INT >= 24) {
+                val opts = ActivityOptions.makeBasic()
+                opts.launchBounds = Rect(loc[0], loc[1], loc[0] + w, loc[1] + h)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+                ctx.startActivity(launch, opts.toBundle()); return
+            }
+        } catch (_: Exception) {}
+        drawerModeInDrawer = 1; refreshPlayerAndPlaylist()
+    }
+
+    private fun buildHomePlayerAndPlaylist() {
+        val pBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.START; elevation = 20f }
+        val tvTitle = TextView(ctx).apply {
+            text = musicEngine.currentTitle(); setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD
+            isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; isSelected = true
+            setShadowLayer(8f, 0f, 3f, Color.BLACK); setPadding(8, 0, 8, 8)
+        }
+        tvMarqueeTitle = tvTitle
+        pBox.addView(tvTitle, LinearLayout.LayoutParams(430, -2))
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val bPrev = Round3dMediaButton(ctx, 0, 4, { musicEngine.seekBy(-5000) }) {
+            if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS) else musicEngine.prev()
+        }
+        val bPlay = Round3dMediaButton(ctx, 1) {
+            if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) else musicEngine.togglePlay()
+        }
+        val bNext = Round3dMediaButton(ctx, 3, 5, { musicEngine.seekBy(5000) }) {
+            if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_NEXT) else musicEngine.next()
+        }
+        btnPrevMedia = bPrev; btnPlayMedia = bPlay; btnNextMedia = bNext
+        row.addView(bPrev, LinearLayout.LayoutParams(82, 82).apply { rightMargin = 14 })
+        row.addView(bPlay, LinearLayout.LayoutParams(92, 92).apply { rightMargin = 14 })
+        row.addView(bNext, LinearLayout.LayoutParams(82, 82))
+        pBox.addView(row); homePlayerBox = pBox
+        rootLayout.addView(pBox, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { leftMargin = 28; bottomMargin = 24 })
+
+        val drawer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL; visibility = View.GONE; elevation = 45f; isClickable = true
+            background = null
+            setPadding(12, 12, 12, 12)
+        }
+        val topArea = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
+        val leftHost = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, -1, 1f) }
+
+        val adapter = object : BaseAdapter() {
+            override fun getCount(): Int = if (musicEngine.tracks.isEmpty()) 1 else musicEngine.tracks.size + 4
+            override fun getItem(position: Int): Any = position
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+                val tv = (convertView as? TextView) ?: TextView(ctx).apply {
+                    isSingleLine = true
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(14, 12, 14, 12)
+                    layoutParams = AbsListView.LayoutParams(-1, -2)
+                }
+                if (musicEngine.tracks.isEmpty()) {
+                    tv.text = "Brak utworów w folderze — kliknij w LEWO i wybierz folder"
+                    tv.setTextColor(Color.LTGRAY)
+                    tv.textSize = 14f
+                    tv.background = null
+                    return tv
+                }
+                val trackIdx = position - 2
+                if (trackIdx !in musicEngine.tracks.indices) {
+                    tv.text = ""
+                    tv.textSize = 14f
+                    tv.background = null
+                    return tv
+                }
+                val tr = musicEngine.tracks[trackIdx]
+                val isPlayingTrack = (trackIdx == musicEngine.currentIdx)
+                val isCursorTrack = (drawerZone == 0 && trackIdx == musicEngine.selectedIdx && trackIdx != musicEngine.currentIdx)
+                val prefix = when {
+                    isPlayingTrack && musicEngine.isPlaying -> "▶ "
+                    isPlayingTrack -> "❚❚ "
+                    isCursorTrack -> "➤ "
+                    else -> "${trackIdx + 1}. "
+                }
+                tv.text = prefix + tr.title
+                tv.textSize = if (isPlayingTrack) 16f else 14f
+                tv.typeface = if (isPlayingTrack || isCursorTrack) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                tv.setTextColor(
+                    when {
+                        isPlayingTrack -> Color.WHITE
+                        isCursorTrack -> Color.parseColor("#38BDF8")
+                        else -> Color.parseColor("#E2E8F0")
+                    }
+                )
+                tv.background = when {
+                    isPlayingTrack -> makePlaylistInnerDrawable(16f, "#E21B22", 5)
+                    isCursorTrack -> makePlaylistInnerDrawable(16f, "#38BDF8", 4)
+                    else -> makePlaylistInnerDrawable(16f, "#334155", 1)
+                }
+                return tv
+            }
+        }
+        playlistAdapter = adapter
+
+        val lv = ListView(ctx).apply {
+            this.adapter = adapter
+            divider = null
+            dividerHeight = 6
+            isVerticalScrollBarEnabled = false
+            setBackgroundColor(Color.TRANSPARENT)
+            setCacheColorHint(Color.TRANSPARENT)
+            setOnItemClickListener { _, _, pos, _ ->
+                if (musicEngine.tracks.isEmpty()) return@setOnItemClickListener
+                val trackIdx = pos - 2
+                if (trackIdx in musicEngine.tracks.indices) {
+                    userScrolledPlaylist = false
+                    musicEngine.onTrackClicked(trackIdx)
+                }
+            }
+            setOnScrollListener(object : AbsListView.OnScrollListener {
+                override fun onScrollStateChanged(view: AbsListView?, scrollState: Int) {
+                    if (scrollState == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) {
+                        userScrolledPlaylist = true
+                    }
+                }
+                override fun onScroll(view: AbsListView?, firstVisibleItem: Int, visibleItemCount: Int, totalItemCount: Int) {}
+            })
+        }
+        playlistListView = lv
+        leftHost.addView(lv, FrameLayout.LayoutParams(-1, -1))
+
+        val subScroll = ScrollView(ctx).apply { visibility = View.GONE }
+        val subBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        subScroll.addView(subBox)
+        playlistSubView = subScroll
+        playlistSubBox = subBox
+        leftHost.addView(subScroll, FrameLayout.LayoutParams(-1, -1))
+
+        val radioHost = FrameLayout(ctx).apply { visibility = View.GONE }
+        embeddedRadioHost = radioHost; leftHost.addView(radioHost, FrameLayout.LayoutParams(-1, -1))
+        topArea.addView(leftHost)
+
+        val sideCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(104, -1).apply { leftMargin = 10 } }
+        val sideActions = listOf(
+            "📁" to { drawerModeInDrawer = if (drawerModeInDrawer == 2) 0 else 2; refreshPlayerAndPlaylist() },
+            "💾" to { onPickFile?.invoke(30) },
+            "★" to { val ok = musicEngine.copyCurrentToFavorites(); Toast.makeText(ctx, if (ok) "Skopiowano do Ulubionych" else "Błąd kopiowania", Toast.LENGTH_SHORT).show() },
+            "🗑" to {
+                val idx = if (musicEngine.selectedIdx in musicEngine.tracks.indices) musicEngine.selectedIdx else musicEngine.currentIdx
+                val name = musicEngine.tracks.getOrNull(idx)?.title ?: "utwór"
+                showConfirmDialog("Czy usunąć plik z dysku?\n\"$name\"") {
+                    val ok = musicEngine.deleteCurrentFromDisk()
+                    Toast.makeText(ctx, if (ok) "Plik usunięty z dysku" else "Nie udało się usunąć", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+        sideBtnsList.clear()
+        sideActions.forEach { (ico, act) ->
+            val b = make3dButton(ctx, ico, "#1E293B", "#070A10", "#64748B") { act() }.apply {
+                textSize = 22f; setPadding(4, 4, 4, 4); background = makePlaylistInnerDrawable(20f, "#64748B", 4)
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 4; bottomMargin = 4 }
+            }
+            sideBtnsList.add(b); sideCol.addView(b)
+        }
+        topArea.addView(sideCol); drawer.addView(topArea)
+
+        val botRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, 84).apply { topMargin = 8 } }
+        val botActions = listOf(
+            "📻" to { if (drawerModeInDrawer == 1) { drawerModeInDrawer = 0; refreshPlayerAndPlaylist() } else launchEmbeddedRadioApp() },
+            "🌐" to {
+                val bPkg = prefs.getString("browser_pkg", "") ?: ""
+                if (bPkg.isNotEmpty()) ctx.packageManager.getLaunchIntentForPackage(bPkg)?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }?.let { ctx.startActivity(it) }
+                else openWebBrowserIn3dFrame()
+            },
+            "⚙" to { drawerModeInDrawer = if (drawerModeInDrawer == 3) 0 else 3; refreshPlayerAndPlaylist() }
+        )
+        botBtnsList.clear()
+        botActions.forEach { (ico, act) ->
+            val b = make3dButton(ctx, ico, "#1E293B", "#070A10", "#64748B") { act() }.apply {
+                textSize = 22f; setPadding(4, 4, 4, 4); background = makePlaylistInnerDrawable(20f, "#64748B", 4)
+                layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = 4; rightMargin = 4 }
+            }
+            botBtnsList.add(b); botRow.addView(b)
+        }
+        drawer.addView(botRow)
+        playlistDrawer = drawer
+        val stage1H = (rootLayout.height - 140).coerceAtLeast(320)
+        rootLayout.addView(drawer, FrameLayout.LayoutParams(540, stage1H, Gravity.TOP or Gravity.START).apply { leftMargin = 20; topMargin = 14 })
+    }
+
+    private fun togglePlaylistDrawer(open: Boolean) {
+        if (open) {
+            if (playlistStage == 0) setPlaylistStage(1)
+        } else {
+            setPlaylistStage(0)
         }
     }
 
-    private fun openCanSettings() {
-        closeAllWindows {
-            var ov: View? = null
-            ov = buildCanSettingsOverlay(ctx, prefs, lastKnobKeyInfo, canLightInfo, { tv ->
-                pendingBindKey = ""; learningStep = 0; tvLearnPrompt = tv; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO"
-            }, { key, tv ->
-                learningStep = -1; pendingBindKey = key; tvLearnPrompt = tv; tv.text = "Wciśnij teraz przycisk na kierownicy / radiu..."
-            }) { learningStep = -1; pendingBindKey = ""; closeAllWindows() }
-            activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
+    private fun advancePlaylistStage() {
+        val nextStage = when (playlistStage) {
+            0 -> 1
+            1 -> 2
+            2 -> 3
+            else -> 0
+        }
+        setPlaylistStage(nextStage)
+    }
+
+    private fun setPlaylistStage(stage: Int) {
+        val dr = playlistDrawer ?: return
+        val sideCol = (sideBtnsList.firstOrNull()?.parent as? View)
+        val botRow = (botBtnsList.firstOrNull()?.parent as? View)
+        val screenW = rootLayout.width.takeIf { it > 0 } ?: 1280
+        val screenH = rootLayout.height.takeIf { it > 0 } ?: 720
+        val lp = dr.layoutParams as? FrameLayout.LayoutParams ?: FrameLayout.LayoutParams(540, screenH - 140)
+        val stage1Height = (screenH - 148).coerceAtLeast(240)
+        val stage2Height = (screenH - 28).coerceAtLeast(360)
+
+        when (stage) {
+            1 -> {
+                playlistStage = 1
+                drawerOpen = true
+                drawerZone = 0
+                drawerModeInDrawer = 0
+                userScrolledPlaylist = false
+                musicEngine.selectedIdx = musicEngine.currentIdx
+                tvMarqueeTitle?.visibility = View.GONE
+                topBtns?.visibility = View.GONE
+                sideCol?.visibility = View.GONE
+                botRow?.visibility = View.GONE
+                dr.background = null
+                lp.width = (screenW * 0.44f).toInt().coerceIn(420, 620)
+                lp.height = stage1Height
+                dr.layoutParams = lp
+                dr.translationX = -lp.width.toFloat()
+                dr.visibility = View.VISIBLE
+                dr.bringToFront()
+                homePlayerBox?.bringToFront()
+                dr.post { refreshPlayerAndPlaylist() }
+                dr.animate().translationX(0f).setDuration(500).start()
+            }
+            2 -> {
+                playlistStage = 2
+                drawerOpen = true
+                drawerZone = 0
+                sideCol?.visibility = View.VISIBLE
+                botRow?.visibility = View.VISIBLE
+                dr.background = makePlaylistInnerDrawable(28f, "#64748B", 8)
+                lp.width = (screenW * 0.72f).toInt().coerceIn(660, 1080)
+                lp.height = stage2Height
+                dr.layoutParams = lp
+                dr.visibility = View.VISIBLE
+                dr.bringToFront()
+                refreshPlayerAndPlaylist()
+            }
+            3 -> {
+                playlistStage = 3
+                drawerOpen = true
+                drawerZone = 0
+                drawerModeInDrawer = 0
+                userScrolledPlaylist = false
+                musicEngine.selectedIdx = musicEngine.currentIdx
+                sideCol?.visibility = View.GONE
+                botRow?.visibility = View.GONE
+                dr.background = null
+                lp.width = (screenW * 0.44f).toInt().coerceIn(420, 620)
+                lp.height = stage1Height
+                dr.layoutParams = lp
+                homePlayerBox?.bringToFront()
+                dr.post { refreshPlayerAndPlaylist() }
+            }
+            else -> {
+                playlistStage = 0
+                drawerOpen = false
+                drawerZone = 0
+                drawerModeInDrawer = 0
+                tvMarqueeTitle?.visibility = View.VISIBLE
+                topBtns?.visibility = if (!isScreensaver && !previewMode && !phoneDrawerOpen) View.VISIBLE else View.GONE
+                val hideW = lp.width.coerceAtLeast(540)
+                dr.animate().translationX(-hideW.toFloat()).setDuration(500).withEndAction {
+                    if (playlistStage == 0) {
+                        dr.visibility = View.GONE
+                        dr.background = null
+                        sideCol?.visibility = View.GONE
+                        botRow?.visibility = View.GONE
+                    }
+                }.start()
+            }
         }
     }
 
-    private fun openSaverSettings() { closeAllWindows { var ov: View? = null; ov = buildSaverSettingsOverlay(ctx, prefs, demoMode, { demoMode = it; if (demoMode) handler.post(demoRunnable) }, { onPickFile?.invoke(10) }, { previewMode = true; applySettings() }, { applySettings() }, { closeAllWindows() }); activeOverlay = ov; rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1)) } }
+    private fun refreshPlayerAndPlaylist() {
+        btnPlayMedia?.setIconType(if (musicEngine.isPlaying) 2 else 1)
+        if (!btAudioActive) tvMarqueeTitle?.text = musicEngine.currentTitle()
+        updateDrawerFocusVisuals()
 
-    private fun buildPreviewBar() {
-        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = makeGaugeStyleDrawable(22f, "#64748B"); setPadding(16, 12, 16, 12); elevation = 50f }
-        val items = listOf("Nm", "KM", "Zegar M", "Cyfrowy", "Lewy")
-        val btnTarget = Button(ctx).apply { text = "Edytujesz: Nm"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1E50A2")); setOnClickListener { selectedItem = (selectedItem + 1) % 5; text = "Edytujesz: " + items[selectedItem] } }
-        val btnMinus = Button(ctx).apply { text = " - "; textSize = 14f; setTextColor(Color.WHITE); setOnClickListener { adjustSelectedSize(-20) } }
-        val btnPlus = Button(ctx).apply { text = " + "; textSize = 14f; setTextColor(Color.WHITE); setOnClickListener { adjustSelectedSize(20) } }
-        val btnColor = Button(ctx).apply { text = "KOLOR"; textSize = 11f; setTextColor(Color.WHITE); setOnClickListener { cycleSelectedColor() } }
-        val btnExit = Button(ctx).apply { text = "ZAKOŃCZ PODGLĄD"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#E21B22")); setOnClickListener { previewMode = false; applySettings() } }
-        bar.addView(btnTarget); bar.addView(btnMinus); bar.addView(btnPlus); bar.addView(btnColor); bar.addView(btnExit)
-        rootLayout.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 16 }); previewBar = bar
+        val lv = playlistListView ?: return
+        val subScroll = playlistSubView ?: return
+        val subBox = playlistSubBox ?: return
+        val radioHost = embeddedRadioHost ?: return
+
+        if (drawerModeInDrawer == 0) {
+            lv.visibility = View.VISIBLE
+            subScroll.visibility = View.GONE
+            radioHost.visibility = View.GONE
+            playlistAdapter?.notifyDataSetChanged()
+            if (!userScrolledPlaylist && musicEngine.tracks.isNotEmpty() && musicEngine.currentIdx in musicEngine.tracks.indices) {
+                lv.post {
+                    val targetFirst = musicEngine.currentIdx.coerceIn(0, (playlistAdapter?.count ?: 1) - 1)
+                    lv.setSelectionFromTop(targetFirst, 0)
+                }
+            }
+            return
+        }
+
+        lv.visibility = View.GONE
+        if (drawerModeInDrawer == 1) {
+            subScroll.visibility = View.GONE
+            radioHost.visibility = View.VISIBLE
+            radioHost.removeAllViews()
+            val rBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10) }
+            rBox.addView(TextView(ctx).apply { text = "📻 RADIO INTERNETOWE"; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(4, 0, 4, 8) })
+            val stations = listOf(
+                "RMF FM" to "https://rmfstream.pl",
+                "Radio ZET" to "https://redcdn.pl",
+                "Antyradio" to "https://eurozet.pl",
+                "Eska Rock" to "https://smcdn.pl"
+            )
+            stations.forEach { (stName, url) ->
+                rBox.addView(make3dButton(ctx, "▶  " + stName, "#1E293B", "#070A10", "#38BDF8") {
+                    musicEngine.pauseOnBackground()
+                    stopRadio()
+                    try {
+                        radioPlayer = MediaPlayer().apply {
+                            setOnErrorListener { _, _, _ -> Toast.makeText(ctx, "Błąd strumienia: $stName", Toast.LENGTH_SHORT).show(); true }
+                            setDataSource(url)
+                            setOnPreparedListener { it.start(); tvMarqueeTitle?.text = "📻 $stName" }
+                            prepareAsync()
+                        }
+                    } catch (_: Throwable) {}
+                }.apply { background = makePlaylistInnerDrawable(16f, "#38BDF8", 3); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } })
+            }
+            rBox.addView(make3dButton(ctx, "⏹ ZATRZYMAJ RADIO", "#7F1D1D", "#070A10", "#FCA5A5") {
+                stopRadio(); refreshPlayerAndPlaylist()
+            }.apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4; bottomMargin = 8 } })
+            rBox.addView(make3dButton(ctx, "⬅ WRÓĆ DO LISTY UTWORÓW", "#1E293B", "#070A10", "#64748B") {
+                drawerModeInDrawer = 0; refreshPlayerAndPlaylist()
+            })
+            radioHost.addView(rBox)
+            return
+        }
+
+        radioHost.visibility = View.GONE
+        subScroll.visibility = View.VISIBLE
+        subBox.removeAllViews()
+
+        if (drawerModeInDrawer == 2) {
+            subBox.addView(TextView(ctx).apply { text = "📁 WYBIERZ PODFOLDER"; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(6, 4, 6, 8) })
+            val subs = musicEngine.listSubfolders(musicEngine.getRootMusicDir())
+            subs.forEach { dir ->
+                subBox.addView(make3dButton(ctx, "📂  " + dir.name, "#1E293B", "#070A10", "#38BDF8") {
+                    musicEngine.loadFolder(dir, false)
+                    drawerModeInDrawer = 0
+                    refreshPlayerAndPlaylist()
+                }.apply { background = makePlaylistInnerDrawable(16f, "#38BDF8", 3); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } })
+            }
+            subBox.addView(make3dButton(ctx, "⬅ WRÓĆ DO LISTY", "#334155", "#070A10", "#64748B") { drawerModeInDrawer = 0; refreshPlayerAndPlaylist() })
+        } else if (drawerModeInDrawer == 3) {
+            subBox.addView(TextView(ctx).apply { text = "⚙ USTAWIENIA PLAYLISTY I DŹWIĘKU"; setTextColor(Color.WHITE); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setPadding(6, 4, 6, 8) })
+            val rowSort = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            rowSort.addView(make3dButton(ctx, "SORT A–Z", "#1E293B", "#070A10", "#38BDF8") { musicEngine.sortTracks(true); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 4 } })
+            rowSort.addView(make3dButton(ctx, "SORT Z–A", "#1E293B", "#070A10", "#38BDF8") { musicEngine.sortTracks(false); drawerModeInDrawer = 0; refreshPlayerAndPlaylist() }.apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 4 } })
+            subBox.addView(rowSort)
+
+            subBox.addView(make3dButton(ctx, if (musicEngine.isShuffle()) "🔀 LOSOWO: WŁ" else "🔀 LOSOWO: WYŁ", "#1E293B", "#070A10", "#38BDF8") {
+                prefs.edit().putBoolean("pl_shuffle", !musicEngine.isShuffle()).apply(); refreshPlayerAndPlaylist()
+            }.apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 } })
+
+            subBox.addView(make3dButton(ctx, if (musicEngine.isRepeat()) "🔁 POWTARZANIE: WŁ" else "🔁 POWTARZANIE: WYŁ", "#1E293B", "#070A10", "#38BDF8") {
+                prefs.edit().putBoolean("pl_repeat", !musicEngine.isRepeat()).apply(); refreshPlayerAndPlaylist()
+            }.apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 } })
+
+            subBox.addView(make3dButton(ctx, if (musicEngine.isAutoNextFolder()) "📂 AUTO-KOLEJNY FOLDER: WŁ" else "📂 AUTO-KOLEJNY FOLDER: WYŁ", "#1E293B", "#070A10", "#38BDF8") {
+                prefs.edit().putBoolean("pl_next_folder", !musicEngine.isAutoNextFolder()).apply(); refreshPlayerAndPlaylist()
+            }.apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 } })
+
+            subBox.addView(TextView(ctx).apply { text = "Bas: ${musicEngine.getBassLevel()}%"; setTextColor(Color.WHITE); textSize = 13f; setPadding(4, 10, 4, 2) })
+            subBox.addView(SeekBar(ctx).apply {
+                max = 100; progress = musicEngine.getBassLevel()
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { if (u) musicEngine.setBassLevel(p) }
+                    override fun onStartTrackingTouch(s: SeekBar?) {}
+                    override fun onStopTrackingTouch(s: SeekBar?) {}
+                })
+            })
+
+            subBox.addView(TextView(ctx).apply { text = "Sopran: ${musicEngine.getTrebleLevel()}%"; setTextColor(Color.WHITE); textSize = 13f; setPadding(4, 8, 4, 2) })
+            subBox.addView(SeekBar(ctx).apply {
+                max = 100; progress = musicEngine.getTrebleLevel()
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) { if (u) musicEngine.setTrebleLevel(p) }
+                    override fun onStartTrackingTouch(s: SeekBar?) {}
+                    override fun onStopTrackingTouch(s: SeekBar?) {}
+                })
+            })
+
+            subBox.addView(TextView(ctx).apply { text = "Przezroczystość ramki playlisty: ${prefs.getInt("pl_alpha", 92)}%"; setTextColor(Color.WHITE); textSize = 13f; setPadding(4, 8, 4, 2) })
+            subBox.addView(SeekBar(ctx).apply {
+                max = 85; progress = (prefs.getInt("pl_alpha", 92) - 15).coerceIn(0, 85)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar?, p: Int, u: Boolean) {
+                        if (u) { prefs.edit().putInt("pl_alpha", p + 15).apply(); applyPlaylistTransparency() }
+                    }
+                    override fun onStartTrackingTouch(s: SeekBar?) {}
+                    override fun onStopTrackingTouch(s: SeekBar?) {}
+                })
+            })
+
+            subBox.addView(make3dButton(ctx, "⬅ WRÓĆ DO LISTY", "#334155", "#070A10", "#64748B") {
+                drawerModeInDrawer = 0; refreshPlayerAndPlaylist()
+            }.apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 10 } })
+        }
     }
 
-    private fun adjustSelectedSize(delta: Int) { val keys = listOf("nm_size", "km_size", "aclk_size", "dclk_size", "left_w"); val k = keys[selectedItem]; val def = if (selectedItem == 3) 110 else 230; prefs.edit().putInt(k, (prefs.getInt(k, def) + delta).coerceIn(80, 480)).apply(); applySettings() }
-    private fun cycleSelectedColor() { val keys = listOf("nm_col", "km_col", "aclk_col", "dclk_col", "ect_col"); val k = keys[selectedItem]; prefs.edit().putInt(k, (prefs.getInt(k, 0) + 1) % colorPalette.size).apply(); applySettings() }
+    private fun buildPreviewToolbar() {
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE; elevation = 70f
+            background = makeGaugeStyleDrawable(24f, "#E21B22", 4); setPadding(14, 8, 14, 8)
+        }
+        bar.addView(make3dButton(ctx, "➖ MNIEJ", "#1E293B", "#070A10", "#64748B") { resizeSelectedItem(-22) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6 } })
+        bar.addView(make3dButton(ctx, "➕ WIĘCEJ", "#1E293B", "#070A10", "#64748B") { resizeSelectedItem(22) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6 } })
+        bar.addView(make3dButton(ctx, "🎨 KOLOR", "#1E293B", "#070A10", "#38BDF8") { cycleSelectedColor() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6 } })
+        bar.addView(make3dButton(ctx, "✓ GOTOWE", "#10B981", "#047857", "#6EE7B7") { previewMode = false; applySettings() }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+        previewBar = bar
+        rootLayout.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 14 })
+    }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setupDragAndSelect(v: View, keyX: String, keyY: String, itemIdx: Int) {
-        var dX = 0f; var dY = 0f
-        v.setOnTouchListener { view, ev ->
-            if (!previewMode) return@setOnTouchListener false
-            when (ev.action) {
-                MotionEvent.ACTION_DOWN -> { selectedItem = itemIdx; dX = view.x - ev.rawX; dY = view.y - ev.rawY }
-                MotionEvent.ACTION_MOVE -> { view.x = (ev.rawX + dX).coerceIn(0f, (rootLayout.width - view.width).toFloat().coerceAtLeast(0f)); view.y = (ev.rawY + dY).coerceIn(0f, (rootLayout.height - view.height).toFloat().coerceAtLeast(0f)) }
-                MotionEvent.ACTION_UP -> prefs.edit().putFloat(keyX, view.x).putFloat(keyY, view.y).apply()
-            }; true
+    private fun resizeSelectedItem(delta: Int) {
+        val items = listOf(gNm, gKm, analogClock, digitalClock)
+        val v = items.getOrNull(selectedItem) ?: return
+        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+        val ns = (lp.width + delta).coerceIn(120, 380)
+        lp.width = ns; lp.height = ns; v.layoutParams = lp
+        prefs.edit().putInt("free_size_" + selectedItem, ns).apply()
+    }
+
+    private fun cycleSelectedColor() {
+        val key = "item_color_" + selectedItem
+        val cur = prefs.getString(key, "#E21B22") ?: "#E21B22"
+        val next = colorPalette[(colorPalette.indexOf(cur) + 1) % colorPalette.size]
+        prefs.edit().putString(key, next).apply()
+        applySettings()
+    }
+
+    private fun updatePreviewSelection() {
+        val items = listOf(gNm, gKm, analogClock, digitalClock)
+        items.forEachIndexed { idx, v ->
+            v.alpha = if (!previewMode || idx == selectedItem) 1.0f else 0.72f
+        }
+    }
+
+    private fun saveFreePositions() {
+        listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
+            prefs.edit().putFloat("free_x_" + idx, v.x).putFloat("free_y_" + idx, v.y).apply()
         }
     }
 
     fun applySettings() {
         val showSaver = isScreensaver || previewMode
         saverLayer.visibility = if (showSaver) View.VISIBLE else View.GONE
-        iDriveView?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
-        homePlayerBox?.visibility = if (!showSaver && !isScreensaver) View.VISIBLE else View.GONE
-        if (showSaver) { drawerOpen = false; playlistDrawer?.visibility = View.GONE; phoneDrawerOpen = false; phoneDrawer?.visibility = View.GONE }
-        previewBar?.visibility = if (previewMode && !isScreensaver) View.VISIBLE else View.GONE
+        previewBar?.visibility = if (!isScreensaver && previewMode) View.VISIBLE else View.GONE
+        homePlayerBox?.visibility = if (!showSaver) View.VISIBLE else View.GONE
+        iDriveView?.visibility = if (!showSaver) View.VISIBLE else View.GONE
+        topBtns?.visibility = if (!showSaver && playlistStage == 0 && !phoneDrawerOpen && activeOverlay == null && browserFrame == null) View.VISIBLE else View.GONE
+
+        val dimPct = prefs.getInt("saver_dim", 0).coerceIn(0, 85)
+        dimOverlay.alpha = if (showSaver) (dimPct / 100f) else 0f
+
+        val maxNm = prefs.getInt("max_nm", 400).toFloat()
+        val maxKm = prefs.getInt("max_km", 250).toFloat()
+        gNm.setMaxRange(maxNm, maxNm * 0.85f)
+        gKm.setMaxRange(maxKm, maxKm * 0.86f)
+
+        val lStyle = prefs.getInt("left_frame_style", 1)
+        leftPanel.background = when (lStyle) {
+            1 -> makeGaugeStyleDrawable(26f, "#64748B", 5)
+            2 -> makeGaugeStyleDrawable(26f, "#334155", 2)
+            else -> null
+        }
+
+        val freeMode = prefs.getBoolean("right_free_mode", true)
+        rightPanel.visibility = if (!freeMode && showSaver) View.VISIBLE else View.GONE
+        listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
+            val col = Color.parseColor(prefs.getString("item_color_" + idx, "#E21B22") ?: "#E21B22")
+            when (v) {
+                is PerformanceGaugeView -> v.setAccentColor(col)
+                is MStyleAnalogClockView -> v.setAccentColor(col)
+                is DigitalClockView -> v.setAccentColor(col)
+            }
+            val sz = prefs.getInt("free_size_" + idx, 195)
+            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: FrameLayout.LayoutParams(sz, sz)
+            lp.width = sz; lp.height = sz; v.layoutParams = lp
+            v.x = prefs.getFloat("free_x_" + idx, 320f + (idx % 2) * 230f)
+            v.y = prefs.getFloat("free_y_" + idx, 36f + (idx / 2) * 225f)
+        }
+        updatePreviewSelection()
         updateBackgroundPhoto()
-        val isCleanHome = !showSaver && !isScreensaver && activeOverlay == null && browserFrame == null && confirmOverlay == null && playlistStage == 0 && !phoneDrawerOpen
-        topBtns?.visibility = if (isCleanHome) View.VISIBLE else View.GONE
-        if (isCleanHome) topBtns?.bringToFront()
 
-        rootLayout.post {
-            val w = rootLayout.width; val h = rootLayout.height
-            if (w > 0 && h > 0) {
-                val thirdW = w / 3
-                val idriveSize = (thirdW * 0.80f).toInt().coerceAtMost((h * 0.62f).toInt())
-            val rMarginDrive = (w * 0.03f).toInt()
-            val bMarginDrive = (h * 0.04f).toInt()
-            iDriveView?.layoutParams = FrameLayout.LayoutParams(idriveSize, idriveSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rMarginDrive; bottomMargin = bMarginDrive }
+        val wantDemo = showSaver && prefs.getBoolean("demo_mode", false)
+        if (wantDemo && !demoMode) { demoMode = true; handler.post(demoRunnable) }
+        else if (!wantDemo) { demoMode = false }
+    }
 
-            val isCleanHome = !showSaver && !isScreensaver && activeOverlay == null && browserFrame == null && confirmOverlay == null && playlistStage == 0 && !phoneDrawerOpen
-            topBtns?.visibility = if (isCleanHome) View.VISIBLE else View.GONE
-            if (isCleanHome) topBtns?.bringToFront()
-
-            val btnSize = 114
-            val ringR = (idriveSize / 2f) + 18f + (btnSize / 2f)
-            val cxFromRight = rMarginDrive + (idriveSize / 2f)
-            val cyFromBottom = bMarginDrive + (idriveSize / 2f)
-            (topBtns as? ViewGroup)?.let { vg ->
-                if (vg.childCount >= 2) {
-                    val a1 = Math.toRadians(60.0)
-                    val rm1 = (cxFromRight - ringR * kotlin.math.cos(a1) - btnSize / 2f).toInt().coerceAtLeast(12)
-                    val bm1 = (cyFromBottom + ringR * kotlin.math.sin(a1) - btnSize / 2f).toInt().coerceAtLeast(12)
-                    vg.getChildAt(0).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm1; bottomMargin = bm1 }
-
-                    val a2 = Math.toRadians(108.0)
-                    val rm2 = (cxFromRight - ringR * kotlin.math.cos(a2) - btnSize / 2f).toInt().coerceAtLeast(12)
-                    val bm2 = (cyFromBottom + ringR * kotlin.math.sin(a2) - btnSize / 2f).toInt().coerceAtLeast(12)
-                    vg.getChildAt(1).layoutParams = FrameLayout.LayoutParams(btnSize, btnSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = rm2; bottomMargin = bm2 }
-                }
+    private fun openNaviPicker() {
+        closeAllWindows {
+            val ov = buildNaviPickerOverlay(ctx, prefs) {
+                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                topBtns?.visibility = if (!isScreensaver && !previewMode && playlistStage == 0 && !phoneDrawerOpen) View.VISIBLE else View.GONE
             }
-
-            val mX = (w * 0.20f).toInt(); val mBot = (h * 0.08f).toInt()
-            homePlayerBox?.layoutParams = FrameLayout.LayoutParams(thirdW, 180, Gravity.BOTTOM or Gravity.START).apply { leftMargin = mX; bottomMargin = mBot }
-                playlistDrawer?.layoutParams = FrameLayout.LayoutParams(w / 2, h - 16, Gravity.START).apply { leftMargin = 8; topMargin = 8; bottomMargin = 8 }
-                phoneDrawer?.layoutParams = FrameLayout.LayoutParams(thirdW, (h * 0.86f).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = 8 }
-            }
-        }
-        if (!showSaver) return
-
-        val bright = prefs.getInt("saver_bright", 100).coerceIn(10, 100); dimOverlay.alpha = (100 - bright) / 100f
-        gNm.setMaxValue(prefs.getInt("max_nm", 400).toFloat()); gKm.setMaxValue(prefs.getInt("max_km", 200).toFloat())
-        gNm.setAccentHex(colorPalette[prefs.getInt("nm_col", 0) % colorPalette.size]); gKm.setAccentHex(colorPalette[prefs.getInt("km_col", 1) % colorPalette.size]); gEct.setAccentHex(colorPalette[prefs.getInt("ect_col", 1) % colorPalette.size])
-        analogClock.accentColor = Color.parseColor(colorPalette[prefs.getInt("aclk_col", 0) % colorPalette.size]); digitalClock.textColor = Color.parseColor(colorPalette[prefs.getInt("dclk_col", 2) % colorPalette.size])
-
-        val leftW = prefs.getInt("left_w", 240); leftPanel.layoutParams = (leftPanel.layoutParams as FrameLayout.LayoutParams).apply { width = leftW }; leftPanel.background = buildFrameDrawable(prefs.getInt("left_style", 1))
-        val lSize = (leftW - 32).coerceIn(90, 230); logoView.visibility = if (prefs.getBoolean("show_logo", true)) View.VISIBLE else View.GONE
-        logoView.layoutParams = LinearLayout.LayoutParams((lSize * 0.72f).toInt(), (lSize * 0.72f).toInt()).apply { bottomMargin = 10 }
-        listOf(gEct to "show_ect", gEot to "show_eot", gVolt to "show_volt").forEach { (g, k) -> g.visibility = if (prefs.getBoolean(k, true)) View.VISIBLE else View.GONE; g.layoutParams = LinearLayout.LayoutParams(lSize, lSize).apply { topMargin = 6; bottomMargin = 6 } }
-
-        val rightFrameMode = prefs.getBoolean("right_frame_mode", false); val rightW = prefs.getInt("right_w", 260)
-        listOf(gNm, gKm, analogClock, digitalClock).forEach { (it.parent as? ViewGroup)?.removeView(it) }
-        gNm.visibility = if (prefs.getBoolean("show_nm", true)) View.VISIBLE else View.GONE; gKm.visibility = if (prefs.getBoolean("show_km", true)) View.VISIBLE else View.GONE
-        analogClock.visibility = if (prefs.getBoolean("show_analog_clk", true)) View.VISIBLE else View.GONE; digitalClock.visibility = if (prefs.getBoolean("show_digital_clk", false)) View.VISIBLE else View.GONE
-
-        val aSize = prefs.getInt("aclk_size", 240); val dSize = prefs.getInt("dclk_size", 110)
-        freeLayer.addView(analogClock, FrameLayout.LayoutParams(aSize, aSize)); freeLayer.addView(digitalClock, FrameLayout.LayoutParams((dSize * 2.5f).toInt(), dSize))
-
-        if (rightFrameMode) {
-            rightPanel.visibility = View.VISIBLE; rightPanel.layoutParams = (rightPanel.layoutParams as FrameLayout.LayoutParams).apply { width = rightW }; rightPanel.background = buildFrameDrawable(prefs.getInt("right_style", 1))
-            val rSize = (rightW - 32).coerceIn(100, 300); gNm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { bottomMargin = 14 }; gKm.layoutParams = LinearLayout.LayoutParams(rSize, rSize).apply { topMargin = 14 }
-            rightPanel.addView(gNm); rightPanel.addView(gKm)
-        } else {
-            rightPanel.visibility = View.GONE
-            val nmS = prefs.getInt("nm_size", 230); val kmS = prefs.getInt("km_size", 230)
-            freeLayer.addView(gNm, FrameLayout.LayoutParams(nmS, nmS)); freeLayer.addView(gKm, FrameLayout.LayoutParams(kmS, kmS))
-            rootLayout.post {
-                val maxW = (rootLayout.width - nmS - 20).toFloat().coerceAtLeast((leftW + 12).toFloat()); val maxH = (rootLayout.height - nmS - 10).toFloat().coerceAtLeast(10f)
-                gNm.x = prefs.getFloat("nm_x", maxW).coerceIn(0f, maxW); gNm.y = prefs.getFloat("nm_y", 95f).coerceIn(0f, maxH)
-                gKm.x = prefs.getFloat("km_x", maxW).coerceIn(0f, maxW); gKm.y = prefs.getFloat("km_y", (nmS + 115).toFloat()).coerceIn(0f, maxH)
-            }
-        }
-        rootLayout.post {
-            val cx = ((rootLayout.width - aSize) / 2f).coerceAtLeast(10f); val cy = ((rootLayout.height - aSize) / 2f).coerceAtLeast(10f)
-            analogClock.x = prefs.getFloat("aclk_x", cx).coerceIn(0f, (rootLayout.width - aSize).toFloat().coerceAtLeast(0f))
-            analogClock.y = prefs.getFloat("aclk_y", cy).coerceIn(0f, (rootLayout.height - aSize).toFloat().coerceAtLeast(0f))
-            digitalClock.x = prefs.getFloat("dclk_x", cx).coerceIn(0f, (rootLayout.width - dSize * 2).toFloat().coerceAtLeast(0f))
-            digitalClock.y = prefs.getFloat("dclk_y", 30f).coerceIn(0f, (rootLayout.height - dSize).toFloat().coerceAtLeast(0f))
+            activeOverlay = ov
+            topBtns?.visibility = View.GONE
+            rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
         }
     }
 
-    private fun buildFrameDrawable(style: Int): GradientDrawable? = when (style) {
-        1 -> makeGaugeStyleDrawable(24f, "#64748B")
-        2 -> GradientDrawable().apply { setColor(Color.parseColor("#B30B0F19")); setStroke(2, Color.parseColor("#475569")); cornerRadius = 16f }
-        else -> null
+    private fun openSettingsOverlay() {
+        val ov = buildE60SettingsOverlay(
+            ctx = ctx,
+            prefs = prefs,
+            musicEngine = musicEngine,
+            getCanInfo = { "$canLightInfo | $lastKnobKeyInfo" },
+            onTestLight = { st -> manualLightTest = true; lightState = st; updateBackgroundPhoto() },
+            onStartCalibration = { tv -> tvLearnPrompt = tv; learningStep = 0; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO" },
+            onBindSingleKey = { k, tv -> tvLearnPrompt = tv; pendingBindKey = k; tv.text = "Naciśnij przycisk na kierownicy/iDrive..." },
+            onPickFile = { slot -> onPickFile?.invoke(slot) },
+            onOpenFolderBrowser = {
+                val fb = buildFolderChooserOverlay(ctx, "WYBIERZ GŁÓWNY FOLDER Z MUZYKĄ", musicEngine.getRootMusicDir(), { dir ->
+                    prefs.edit().putString("music_root_dir", dir.absolutePath).apply()
+                    musicEngine.loadFolder(dir, false)
+                }) {
+                    activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                    openSettingsOverlay()
+                }
+                activeOverlay?.let { rootLayout.removeView(it) }
+                activeOverlay = fb
+                rootLayout.addView(fb, FrameLayout.LayoutParams(-1, -1))
+            },
+            onStartPreview = {
+                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                previewMode = true
+                applySettings()
+            },
+            onSettingsChanged = { applySettings(); applyPlaylistTransparency() },
+            onClose = {
+                learningStep = -1; pendingBindKey = ""; tvLearnPrompt = null
+                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                applySettings()
+            }
+        )
+        activeOverlay = ov
+        topBtns?.visibility = View.GONE
+        rootLayout.addView(ov, FrameLayout.LayoutParams(-1, -1))
     }
 }
