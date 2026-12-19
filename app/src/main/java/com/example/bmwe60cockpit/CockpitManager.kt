@@ -1393,26 +1393,33 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         val dimPct = prefs.getInt("saver_dim", 0).coerceIn(0, 85)
         dimOverlay.alpha = if (showSaver) (dimPct / 100f) else 0f
 
-        val maxNm = prefs.getInt("max_nm", 400).toFloat()
-        val maxKm = prefs.getInt("max_km", 250).toFloat()
-        gNm.maxV = maxNm; gNm.invalidate()
-        gKm.maxV = maxKm; gKm.invalidate()
+               val maxNm = prefs.getInt("max_nm", 400).toFloat()
+        val maxKm = prefs.getInt("max_km", 200).toFloat()
+        gNm.setMaxValue(maxNm)
+        gKm.setMaxValue(maxKm)
 
-        val lStyle = prefs.getInt("left_frame_style", 1)
+        val lStyle = prefs.getInt("left_style", 1)
         leftPanel.background = when (lStyle) {
             1 -> makeGaugeStyleDrawable(26f, "#64748B", 5)
             2 -> makeGaugeStyleDrawable(26f, "#334155", 2)
             else -> null
         }
 
-        val freeMode = prefs.getBoolean("right_free_mode", true)
-        rightPanel.visibility = if (!freeMode && showSaver) View.VISIBLE else View.GONE
+        val rFrame = prefs.getBoolean("right_frame_mode", false)
+        rightPanel.visibility = if (rFrame && showSaver) View.VISIBLE else View.GONE
+        val rStyle = prefs.getInt("right_style", 1)
+        rightPanel.background = when (rStyle) {
+            1 -> makeGaugeStyleDrawable(26f, "#64748B", 5)
+            2 -> makeGaugeStyleDrawable(26f, "#334155", 2)
+            else -> null
+        }
+
         listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
             val colHex = prefs.getString("item_color_" + idx, "#E21B22") ?: "#E21B22"
             when (v) {
-                is PerformanceGaugeView -> { v.accentHex = colHex; v.invalidate() }
-                is MStyleAnalogClockView -> { v.accentHex = colHex; v.invalidate() }
-                is DigitalClockView -> { v.accentHex = colHex; v.invalidate() }
+                is PerformanceGaugeView -> v.setAccentHex(colHex)
+                is MStyleAnalogClockView -> { v.accentColor = Color.parseColor(colHex); v.invalidate() }
+                is DigitalClockView -> { v.textColor = Color.parseColor(colHex); v.invalidate() }
             }
             val sz = prefs.getInt("free_size_" + idx, 195)
             val lp = v.layoutParams as? FrameLayout.LayoutParams ?: FrameLayout.LayoutParams(sz, sz)
@@ -1440,28 +1447,50 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         }
     }
 
+    private fun openAppSlotPicker(prefKey: String, title: String) {
+        val bg = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#F5060911")); isClickable = true }
+        val scroll = ScrollView(ctx)
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 32, 44, 44) }
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(TextView(ctx).apply { text = title; setTextColor(Color.WHITE); textSize = 17f; typeface = Typeface.DEFAULT_BOLD; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+        top.addView(make3dButton(ctx, "✕ ZAMKNIJ", "#475569", "#1E293B", "#94A3B8") {
+            activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+            openSettingsOverlay()
+        }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+        box.addView(top)
+        val pm = ctx.packageManager
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }, 0)
+            .sortedBy { it.loadLabel(pm).toString() }
+            .forEach { info ->
+                val pkgName = info.activityInfo.packageName
+                if (pkgName != ctx.packageName) {
+                    box.addView(make3dButton(ctx, info.loadLabel(pm).toString(), "#1E293B", "#0F172A", "#64748B") {
+                        prefs.edit().putString(prefKey, pkgName).apply()
+                        activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                        openSettingsOverlay()
+                    })
+                }
+            }
+        scroll.addView(box); bg.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        activeOverlay?.let { rootLayout.removeView(it) }
+        activeOverlay = bg
+        rootLayout.addView(bg, FrameLayout.LayoutParams(-1, -1))
+    }
+
     private fun openSettingsOverlay() {
         val ov = buildMainSettingsOverlay(
             ctx = ctx,
             prefs = prefs,
             onPickPhoto = { slot -> onPickFile?.invoke(slot) },
-            onPickAppSlot = { key, title ->
-                val ap = buildAppSlotPickerOverlay(ctx, prefs, key, title) {
-                    activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
-                    openSettingsOverlay()
-                }
-                activeOverlay?.let { rootLayout.removeView(it) }
-                activeOverlay = ap
-                rootLayout.addView(ap, FrameLayout.LayoutParams(-1, -1))
-            },
+            onPickAppSlot = { key, title -> openAppSlotPicker(key, title) },
             onOpenCanMenu = {
                 val cm = buildCanSettingsOverlay(
                     ctx = ctx,
                     prefs = prefs,
-                    getLastKeyInfo = { "$canLightInfo | $lastKnobKeyInfo" },
-                    onTestLight = { st -> manualLightTest = true; lightState = st; updateBackgroundPhoto() },
-                    onStartCalibration = { tv -> tvLearnPrompt = tv; learningStep = 0; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO" },
-                    onBindSingleKey = { k, tv -> tvLearnPrompt = tv; pendingBindKey = k; tv.text = "Naciśnij przycisk na kierownicy/iDrive..." }
+                    lastKeyInfo = lastKnobKeyInfo,
+                    canLightInfo = canLightInfo,
+                    onStartKnobCalibration = { tv -> tvLearnPrompt = tv; learningStep = 0; tv.text = "1/7: Obróć pokrętłem iDrive w LEWO" },
+                    onStartKeyBind = { k, tv -> tvLearnPrompt = tv; pendingBindKey = k; tv.text = "Naciśnij przycisk na kierownicy/iDrive..." }
                 ) {
                     learningStep = -1; pendingBindKey = ""; tvLearnPrompt = null
                     activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
@@ -1475,13 +1504,19 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 val sm = buildSaverSettingsOverlay(
                     ctx = ctx,
                     prefs = prefs,
-                    onPickSaverBg = { onPickFile?.invoke(10) },
-                    onStartPreview = {
+                    isDemo = demoMode,
+                    onDemoToggle = { chk ->
+                        prefs.edit().putBoolean("demo_mode", chk).apply()
+                        if (chk && !demoMode) { demoMode = true; handler.post(demoRunnable) }
+                        else if (!chk) { demoMode = false }
+                    },
+                    onPickSaverPhoto = { onPickFile?.invoke(10) },
+                    onOpenPreview = {
                         activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
                         previewMode = true
                         applySettings()
                     },
-                    onSettingsChanged = { applySettings() }
+                    onRefresh = { applySettings() }
                 ) {
                     activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
                     openSettingsOverlay()
@@ -1489,7 +1524,13 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 activeOverlay?.let { rootLayout.removeView(it) }
                 activeOverlay = sm
                 rootLayout.addView(sm, FrameLayout.LayoutParams(-1, -1))
-            }
+            },
+            onShowBootSplash = {
+                activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                applySettings()
+                triggerBootSplash()
+            },
+            onTestLight = { st -> manualLightTest = true; lightState = st; updateBackgroundPhoto() }
         ) {
             activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
             applySettings()
