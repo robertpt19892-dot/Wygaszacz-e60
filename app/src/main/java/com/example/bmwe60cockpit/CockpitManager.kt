@@ -678,7 +678,8 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         box.addView(bTts)
 
         val favGrid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4; bottomMargin = 4 } }
-        var contacts = emptyList<E60Contact>()
+        var contacts = if (false) loadPhoneContacts(ctx) else emptyList()
+
         fun renderFavs() {
 
             favGrid.removeAllViews()
