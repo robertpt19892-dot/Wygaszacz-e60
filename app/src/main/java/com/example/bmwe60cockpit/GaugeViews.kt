@@ -64,7 +64,7 @@ class MStyleAnalogClockView(c: Context) : View(c) {
         cv.drawLine(cx - (r * 0.16f * cos(aS)).toFloat(), cy - (r * 0.16f * sin(aS)).toFloat(), cx + (r * 0.80f * cos(aS)).toFloat(), cy + (r * 0.80f * sin(aS)).toFloat(), p)
         p.clearShadowLayer(); p.color = accentColor; cv.drawCircle(cx, cy, r * 0.06f, p)
         p.color = Color.parseColor("#0F172A"); cv.drawCircle(cx, cy, r * 0.025f, p)
-        postInvalidateDelayed(50)
+        postInvalidateDelayed(500)
     }
 }
 
