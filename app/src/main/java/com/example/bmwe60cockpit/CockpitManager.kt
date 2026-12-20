@@ -678,8 +678,9 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         box.addView(bTts)
 
         val favGrid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4; bottomMargin = 4 } }
-        val contacts = loadPhoneContacts(ctx)
+        var contacts = emptyList<PhoneContactItem>()
         fun renderFavs() {
+
             favGrid.removeAllViews()
             for (r in 0..1) {
                 val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -722,7 +723,14 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 contactsList.addView(row)
             }
         }
-        renderContacts("")
+         Thread {
+            val loaded = try { loadPhoneContacts(ctx) } catch (_: Throwable) { emptyList() }
+            handler.post {
+                contacts = loaded
+                renderContacts(searchEt.text?.toString() ?: "")
+            }
+        }.start()
+
         searchEt.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) { renderContacts(s?.toString() ?: "") }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -752,7 +760,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     fun triggerBootSplash() {
         if (!prefs.getBoolean("boot_logo", true)) return
         splashOverlay?.let { rootLayout.removeView(it) }
-        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#04060A")); isClickable = true; alpha = 1f }
+        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.parseColor("#04060A")); isClickable = false; alpha = 1f }
         val bigLogo = Bmw3dLogoView(ctx).apply { scaleX = 0.78f; scaleY = 0.78f; alpha = 0f }
         box.addView(bigLogo, FrameLayout.LayoutParams(420, 420, Gravity.CENTER))
         rootLayout.addView(box, FrameLayout.LayoutParams(-1, -1)); splashOverlay = box
