@@ -708,23 +708,6 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                 rootLayout.addView(dp, FrameLayout.LayoutParams(-1, -1))
             }
         }.apply { textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#64748B", 4) })
-        })
-
-        val callRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val bAns = make3dButton(ctx, "📞", "#1E293B", "#070A10", "#10B981") { answerOrEndCall(ctx, true) }.apply {
-            textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#10B981", 4)
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6; topMargin = 4; bottomMargin = 4 }
-        }
-        val bRej = make3dButton(ctx, "📵", "#1E293B", "#070A10", "#E21B22") { answerOrEndCall(ctx, false) }.apply {
-            textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#E21B22", 4)
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 6; topMargin = 4; bottomMargin = 4 }
-        }
-        callRow.addView(bAns); callRow.addView(bRej)
-        box.addView(callRow)
-
-        box.addView(make3dButton(ctx, "🔢", "#1E293B", "#070A10", "#64748B") {
-            try { ctx.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-        }.apply { textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#64748B", 4) })
 
         var ttsOn = prefs.getBoolean("read_sms_tts", true)
         val bTts = make3dButton(ctx, "🔊", "#1E293B", "#070A10", if (ttsOn) "#10B981" else "#64748B") {}.apply {
