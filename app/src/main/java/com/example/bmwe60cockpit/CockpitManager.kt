@@ -830,19 +830,20 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         saverLayer = FrameLayout(ctx); rootLayout.addView(saverLayer, FrameLayout.LayoutParams(-1, -1))
         leftPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18, 12, 18, 12) }
         logoView = Bmw3dLogoView(ctx); leftPanel.addView(logoView, LinearLayout.LayoutParams(90, 90).apply { bottomMargin = 6 })
-        gNm = PerformanceGaugeView(ctx, "MOMENT", "Nm", 0f, 400f, "#E21B22", 3).apply { setValue(185f) }
-        gKm = PerformanceGaugeView(ctx, "MOC", "KM", 0f, 250f, "#00A3E0", 4).apply { setValue(142f) }
-        analogClock = MStyleAnalogClockView(ctx)
-        digitalClock = DigitalClockView(ctx)
-        listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
+        gEct = PerformanceGaugeView(ctx, "ECT", "°C", 50f, 130f, "#E21B22", 0).apply { setValue(90f) }
+        gEot = PerformanceGaugeView(ctx, "EOT", "°C", 50f, 150f, "#F59E0B", 1).apply { setValue(95f) }
+        gVolt = PerformanceGaugeView(ctx, "VOLT", "V", 10f, 16f, "#38BDF8", 2).apply { setValue(14.2f) }
+        listOf(gEct, gEot, gVolt).forEach { leftPanel.addView(it, LinearLayout.LayoutParams(170, 0, 1f).apply { topMargin = 2; bottomMargin = 2 }) }
         saverLayer.addView(leftPanel, FrameLayout.LayoutParams(220, -1, Gravity.START).apply { leftMargin = 24; topMargin = 16; bottomMargin = 16 })
         freeLayer = FrameLayout(ctx); saverLayer.addView(freeLayer, FrameLayout.LayoutParams(-1, -1))
         rightPanel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18, 14, 18, 14) }
         freeLayer.addView(rightPanel, FrameLayout.LayoutParams(420, 420))
         gNm = PerformanceGaugeView(ctx, "MOMENT", "Nm", 0f, 400f, "#E21B22", 3).apply { setValue(185f) }
         gKm = PerformanceGaugeView(ctx, "MOC", "KM", 0f, 250f, "#00A3E0", 4).apply { setValue(142f) }
+        analogClock = MStyleAnalogClockView(ctx)
         digitalClock = DigitalClockView(ctx)
         listOf(gNm, gKm, analogClock, digitalClock).forEachIndexed { idx, v ->
+
             freeLayer.addView(v, FrameLayout.LayoutParams(200, 200))
             v.setOnTouchListener { view, ev ->
                 if (!previewMode) return@setOnTouchListener false
