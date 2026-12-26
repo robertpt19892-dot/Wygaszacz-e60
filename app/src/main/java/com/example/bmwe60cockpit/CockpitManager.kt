@@ -415,9 +415,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
 
     private fun isPlaylistCenteredOnCurrent(): Boolean {
         if (musicEngine.tracks.isEmpty() || musicEngine.currentIdx !in musicEngine.tracks.indices) return true
-        if (userScrolledPlaylist || musicEngine.selectedIdx != musicEngine.currentIdx) return false
-        val lv = playlistListView ?: return true
-        return lv.firstVisiblePosition == musicEngine.currentIdx
+        return !userScrolledPlaylist && musicEngine.selectedIdx == musicEngine.currentIdx
     }
 
     private fun handleLeftActionOnPlaylist() {
@@ -440,6 +438,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         }
         advancePlaylistStage()
     }
+
 
     fun handleHardwareKey(rawKeyCode: Int, event: KeyEvent?): Boolean {
         if (event != null && event.action != KeyEvent.ACTION_DOWN) return false
@@ -976,7 +975,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         val leftHost = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, -1, 1f) }
 
         val adapter = object : BaseAdapter() {
-            override fun getCount(): Int = if (musicEngine.tracks.isEmpty()) 1 else musicEngine.tracks.size + 4
+            override fun getCount(): Int = if (musicEngine.tracks.isEmpty()) 1 else musicEngine.tracks.size + 10
             override fun getItem(position: Int): Any = position
             override fun getItemId(position: Int): Long = position.toLong()
             override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
@@ -984,7 +983,7 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                     isSingleLine = true
                     ellipsize = TextUtils.TruncateAt.END
                     setPadding(14, 12, 14, 12)
-                    layoutParams = AbsListView.LayoutParams(-1, 56)
+                    layoutParams = AbsListView.LayoutParams(-1, 64)
                 }
                 if (musicEngine.tracks.isEmpty()) {
                     tv.text = "Brak utworów w folderze — kliknij w LEWO i wybierz folder"
@@ -1232,11 +1231,14 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
             radioHost.visibility = View.GONE
             playlistAdapter?.notifyDataSetChanged()
             if (!userScrolledPlaylist && musicEngine.tracks.isNotEmpty() && musicEngine.currentIdx in musicEngine.tracks.indices) {
+                val targetPos = (musicEngine.currentIdx + 2).coerceIn(0, (playlistAdapter?.count ?: 1) - 1)
+                val thirdRowOffsetPx = 2 * 70
+                lv.setSelectionFromTop(targetPos, thirdRowOffsetPx)
                 lv.post {
-                    val targetFirst = musicEngine.currentIdx.coerceIn(0, (playlistAdapter?.count ?: 1) - 1)
-                    lv.setSelectionFromTop(targetFirst, 0)
+                    lv.setSelectionFromTop(targetPos, thirdRowOffsetPx)
                 }
             }
+
             return
         }
 
