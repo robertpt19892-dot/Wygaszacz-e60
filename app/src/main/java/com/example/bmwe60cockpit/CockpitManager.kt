@@ -181,6 +181,9 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
             val filter = android.content.IntentFilter().apply {
                 addAction("com.zq.canbus.action.KEY"); addAction("com.zq.action.KEY_EVENT"); addAction("com.dofun.carsetting.KEY")
                 addAction("android.intent.action.MEDIA_BUTTON"); addAction("com.zq.canbus.action.LIGHT"); addAction("com.zq.action.ILL_STATE"); addAction("com.dofun.carsetting.ILL")
+                addAction("com.zq.bluetooth.action.CALL_STATE"); addAction("com.zq.bluetooth.action.INCOMING_CALL"); addAction("com.dofun.bluetooth.STATE")
+                addAction("com.goodocom.gocsdk.action.HFP_STATE"); addAction("com.syu.bt.CALL_STATE")
+                addAction("com.android.music.metachanged"); addAction("com.zq.bluetooth.action.META_CHANGED")
             }
             val rcv = object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: Context?, i: Intent?) {
@@ -189,11 +192,35 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
                         val st = i?.getIntExtra("state", i.getIntExtra("ill", i.getIntExtra("light", 1))) ?: 1
                         canIllActive = st > 0; manualLightTest = false; lightState = if (canIllActive) 1 else 0; updateBackgroundPhoto(); return
                     }
+                    if (act.contains("META", true)) {
+                        val tr = i?.getStringExtra("track") ?: i?.getStringExtra("title") ?: ""
+                        val ar = i?.getStringExtra("artist") ?: ""
+                        if (btAudioActive && tr.isNotEmpty()) {
+                            tvMarqueeTitle?.text = if (ar.isNotEmpty()) "BT: $ar — $tr" else "BT: $tr"
+                        }
+                        return
+                    }
+                    if (act.contains("CALL", true) || act.contains("HFP", true) || act.contains("BLUETOOTH.STATE", true)) {
+                        val st = i?.getIntExtra("state", i.getIntExtra("status", -1)) ?: -1
+                        val num = i?.getStringExtra("number") ?: i?.getStringExtra("num") ?: ""
+                        if (st == 1 || act.contains("INCOMING", true)) {
+                            handleIncomingBtCall(num)
+                        } else if (st == 2 || st == 3) {
+                            inCallActive = true
+                            incomingCallBanner?.visibility = View.GONE
+                        } else if (st == 0) {
+                            inCallActive = false
+                            incomingCallBanner?.visibility = View.GONE
+                            if (musicEngine.isPlaying) musicEngine.fadeToVolume(1.0f, 600)
+                        }
+                        return
+                    }
                     val code = i?.getIntExtra("key", i.getIntExtra("keycode", i.getIntExtra("cmd", -1))) ?: -1
                     lastKnobKeyInfo = "CAN ZQ9109: " + act + " [" + code + "]"
                     if (code > 0) handleHardwareKey(code, null)
                 }
             }
+
             if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(rcv, filter, Context.RECEIVER_EXPORTED) else ctx.registerReceiver(rcv, filter)
         } catch (_: Throwable) {}
         startZqCanLogWatcher()
@@ -412,6 +439,18 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
             }, PhoneStateListener.LISTEN_CALL_STATE)
         } catch (_: Exception) {}
     }
+    private fun handleIncomingBtCall(phoneNumber: String) {
+        inCallActive = true
+        ctx.sendBroadcast(Intent("com.example.bmwe60cockpit.CLOSE_SAVER"))
+        if (musicEngine.isPlaying) musicEngine.fadeToVolume(0.0f, 150)
+        val num = phoneNumber.trim()
+        val contact = if (num.isNotEmpty()) loadPhoneContacts(ctx).firstOrNull { it.phone.endsWith(num.takeLast(7)) } else null
+        val label = contact?.name ?: if (num.isNotEmpty()) num else "Połączenie Bluetooth"
+        E60SpeechBridge.speak("Połączenie przychodzące: $label")
+        tvIncomingCaller?.text = "📞 BT: $label"
+        incomingCallBanner?.visibility = View.VISIBLE
+        incomingCallBanner?.bringToFront()
+    }
 
     private fun isPlaylistCenteredOnCurrent(): Boolean {
         if (musicEngine.tracks.isEmpty() || musicEngine.currentIdx !in musicEngine.tracks.indices) return true
@@ -628,25 +667,47 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
         })
         val btDevList = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         val btRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 6 } }
-        btRow.addView(make3dButton(ctx, "🔗 BT", "#1E293B", "#070A10", "#38BDF8") {
-            btDevList.visibility = if (btDevList.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            if (btDevList.visibility == View.VISIBLE) {
-                btDevList.removeAllViews()
-                val devs = getPairedBtDevices(ctx)
-                if (devs.isEmpty()) btDevList.addView(make3dButton(ctx, "PARUJ BLUETOOTH", "#2563EB", "#1E3A8A", "#60A5FA") { try { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} })
-                else devs.forEach { d -> @SuppressLint("MissingPermission") val n = try { d.name ?: d.address } catch (_: Throwable) { d.address }; btDevList.addView(make3dButton(ctx, "📱 Połącz: $n", "#1E293B", "#070A10", "#38BDF8") { connectOrOpenBtDevice(ctx, d) }) }
-            }
-        }.apply { textSize = 14f; setPadding(8, 10, 8, 10); background = makePlaylistInnerDrawable(20f, "#38BDF8", 5); layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 4 } })
         btRow.addView(make3dButton(ctx, "🎵 BT AUDIO", "#1E293B", "#070A10", "#38BDF8") {
             btAudioActive = !btAudioActive
-            if (btAudioActive) { musicEngine.pauseOnBackground(); tvMarqueeTitle?.text = "Bluetooth Audio (A2DP) — Sterowanie telefonem"; triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY) }
-            else refreshPlayerAndPlaylist()
+            if (btAudioActive) {
+                musicEngine.pauseOnBackground()
+                tvMarqueeTitle?.text = "Bluetooth Audio (A2DP) — Sterowanie telefonem"
+                setBtAudioMode(ctx, true)
+            } else {
+                setBtAudioMode(ctx, false)
+                refreshPlayerAndPlaylist()
+            }
             Toast.makeText(ctx, if (btAudioActive) "Tryb BT Audio WŁĄCZONY" else "Tryb lokalnej playlisty E60", Toast.LENGTH_SHORT).show()
         }.apply { textSize = 14f; setPadding(8, 10, 8, 10); background = makePlaylistInnerDrawable(20f, "#38BDF8", 5); layoutParams = LinearLayout.LayoutParams(0, -2, 1.3f).apply { leftMargin = 4 } })
         box.addView(btRow); box.addView(btDevList)
 
         box.addView(make3dButton(ctx, "🎤", "#1E293B", "#070A10", "#38BDF8") { startVoiceCommand() }.apply {
             textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#38BDF8", 4)
+        })
+
+        val callRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        val bAns = make3dButton(ctx, "📞", "#1E293B", "#070A10", "#10B981") { answerOrEndCall(ctx, true) }.apply {
+            textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#10B981", 4)
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6; topMargin = 4; bottomMargin = 4 }
+        }
+        val bRej = make3dButton(ctx, "📵", "#1E293B", "#070A10", "#E21B22") { answerOrEndCall(ctx, false) }.apply {
+            textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#E21B22", 4)
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 6; topMargin = 4; bottomMargin = 4 }
+        }
+        callRow.addView(bAns); callRow.addView(bRej)
+        box.addView(callRow)
+
+        box.addView(make3dButton(ctx, "🔢", "#1E293B", "#070A10", "#64748B") {
+            closeAllWindows {
+                val dp = buildE60DialpadOverlay(ctx) {
+                    activeOverlay?.let { rootLayout.removeView(it); activeOverlay = null }
+                    topBtns?.visibility = if (!isScreensaver && !previewMode && playlistStage == 0 && !phoneDrawerOpen) View.VISIBLE else View.GONE
+                }
+                activeOverlay = dp
+                topBtns?.visibility = View.GONE
+                rootLayout.addView(dp, FrameLayout.LayoutParams(-1, -1))
+            }
+        }.apply { textSize = 20f; setPadding(8, 12, 8, 12); background = makePlaylistInnerDrawable(20f, "#64748B", 4) })
         })
 
         val callRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
