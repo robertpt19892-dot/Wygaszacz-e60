@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://android.com">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -8,7 +8,9 @@
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
   <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
   <uses-permission android:name="android.permission.BLUETOOTH" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
   <uses-permission android:name="android.permission.CALL_PHONE" />
   <uses-permission android:name="android.permission.READ_CONTACTS" />
   <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -43,6 +45,16 @@
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
       <intent-filter android:priority="1000">
+        <action android:name="android.intent.action.DIAL" />
+        <action android:name="android.intent.action.CALL_BUTTON" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="tel" />
+      </intent-filter>
+      <intent-filter android:priority="1000">
         <action android:name="android.intent.action.VOICE_COMMAND" />
         <action android:name="android.intent.action.ASSIST" />
         <action android:name="android.intent.action.SEARCH_LONG_PRESS" />
@@ -51,7 +63,6 @@
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
-    <activity android:name=".ScreensaverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="landscape" />
     <activity android:name=".ScreensaverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:screenOrientation="landscape" />
     <service android:name=".E60DreamService" android:exported="true" android:label="Cocpit E60" android:permission="android.permission.BIND_DREAM_SERVICE">
       <intent-filter>
@@ -70,7 +81,7 @@
       </intent-filter>
     </receiver>
     <receiver android:name=".BootReceiver" android:enabled="true" android:exported="true">
-      <intent-filter>
+      <intent-filter android:priority="1000">
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.QUICKBOOT_POWERON" />
       </intent-filter>
