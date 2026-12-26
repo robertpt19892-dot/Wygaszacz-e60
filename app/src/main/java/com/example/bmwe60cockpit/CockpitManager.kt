@@ -108,6 +108,108 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
     private var btAudioActive = false
     private var logcatCanActive = false
     private var initialBrightness = -1
+    private val activeFocusList = mutableListOf<View>()
+    private var activeFocusIdx = 0
+    private var editingSeekBar: SeekBar? = null
+    private var lastAppliedOverlayTitle = ""
+
+    private fun getScaledPlaylistRowHeight(): Int {
+        val dm = ctx.resources.displayMetrics
+        val fontScale = ctx.resources.configuration.fontScale.coerceAtLeast(1.0f)
+        return (44f * dm.density * fontScale).toInt().coerceAtLeast(64)
+    }
+
+    private fun scanFocusableControls(root: View?): List<View> {
+        val res = mutableListOf<View>()
+        if (root == null || root.visibility != View.VISIBLE) return res
+        fun walk(v: View) {
+            if (v.visibility != View.VISIBLE) return
+            if (v is Button || v is Switch || v is SeekBar || (v is EditText && v.isFocusable)) {
+                res.add(v)
+                return
+            }
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+        }
+        walk(root)
+        return res
+    }
+
+    private fun refreshUniversalFocus(resetIndex: Boolean = false) {
+        val targetRoot: View? = activeOverlay ?: (if (phoneDrawerOpen) phoneDrawer else null)
+        if (targetRoot == null) {
+            activeFocusList.clear()
+            editingSeekBar = null
+            return
+        }
+        val list = scanFocusableControls(targetRoot)
+        activeFocusList.clear()
+        activeFocusList.addAll(list)
+        if (resetIndex || activeFocusIdx !in activeFocusList.indices) {
+            activeFocusIdx = 0
+            editingSeekBar = null
+        }
+        activeFocusList.forEachIndexed { idx, v ->
+            val focused = (idx == activeFocusIdx)
+            val isEditingThis = (editingSeekBar != null && v === editingSeekBar)
+            when (v) {
+                is Button -> {
+                    val stroke = when {
+                        isEditingThis -> "#E21B22"
+                        focused -> "#38BDF8"
+                        else -> "#64748B"
+                    }
+                    v.background = makePlaylistInnerDrawable(20f, stroke, if (focused) 6 else 3)
+                }
+                is Switch -> {
+                    v.setTextColor(if (focused) Color.parseColor("#38BDF8") else Color.WHITE)
+                }
+                is SeekBar -> {
+                    v.alpha = if (focused) 1.0f else 0.72f
+                    v.scaleY = if (isEditingThis) 1.35f else if (focused) 1.15f else 1.0f
+                }
+            }
+        }
+        val cur = activeFocusList.getOrNull(activeFocusIdx) ?: return
+        var p = cur.parent
+        while (p is View) {
+            if (p is ScrollView) {
+                val rect = Rect(0, 0, cur.width, cur.height)
+                p.requestChildRectangleOnScreen(cur, rect, false)
+                break
+            }
+            p = p.parent
+        }
+    }
+
+    private fun handleUniversalRotary(step: Int): Boolean {
+        val sb = editingSeekBar
+        if (sb != null) {
+            val delta = (sb.max / 20).coerceAtLeast(1) * step
+            sb.progress = (sb.progress + delta).coerceIn(0, sb.max)
+            return true
+        }
+        if (activeFocusList.isEmpty()) refreshUniversalFocus(true)
+        if (activeFocusList.isEmpty()) return true
+        activeFocusIdx = (activeFocusIdx + step + activeFocusList.size) % activeFocusList.size
+        refreshUniversalFocus(false)
+        return true
+    }
+
+    private fun handleUniversalCenterClick(): Boolean {
+        if (activeFocusList.isEmpty()) refreshUniversalFocus(true)
+        val cur = activeFocusList.getOrNull(activeFocusIdx) ?: return false
+        if (cur is SeekBar) {
+            editingSeekBar = if (editingSeekBar === cur) null else cur
+            refreshUniversalFocus(false)
+            Toast.makeText(ctx, if (editingSeekBar != null) "Obróć pokrętłem, aby zmienić wartość" else "Zatwierdzono", Toast.LENGTH_SHORT).show()
+            return true
+        }
+        cur.performClick()
+        handler.postDelayed({ refreshUniversalFocus(false) }, 120)
+        return true
+    }
 
     private val beepRunnable = object : Runnable {
         override fun run() {
@@ -515,12 +617,96 @@ class CockpitManager(private val ctx: Context, private val isScreensaver: Boolea
             }
             return true
         }
-        if (keyCode == KeyEvent.KEYCODE_MENU) {
-            if (phoneDrawerOpen) { togglePhoneDrawer(false); return true }
-            if (drawerOpen) { handleTwoStepPlaylistClose(); return true }
-            closeAllWindows(); return true
+        if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_BACK) {
+            if (editingSeekBar != null) { editingSeekBar = null; refreshUniversalFocus(false); return true }
+            if (activeOverlay != null) {
+                val closeBtn = activeFocusList.firstOrNull { it is Button && it.text.toString().contains("ZAMKNIJ") }
+                if (closeBtn != null) closeBtn.performClick() else closeAllWindows()
+                return true
+            }
+        if (confirmOverlay != null) { confirmYesSelected = !confirmYesSelected; updateConfirmHighlight(); return true }
+        if (activeOverlay != null || phoneDrawerOpen) { return handleUniversalRotary(if (delta > 0) 1 else -1) }
+        if (drawerOpen) { moveDrawerSelection(if (delta > 0) 1 else -1); return true }
+
+            if (browserFrame != null) { closeAllWindows(); return true }
+            if (previewMode) { previewMode = false; applySettings(); return true }
+            return true
+        }
+        if (activeOverlay != null || phoneDrawerOpen) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    if (phoneDrawerOpen && activeOverlay == null && activeFocusIdx == 0) {
+                        togglePhoneDrawer(false)
+                    } else {
+                        handleUniversalRotary(-1)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    if (phoneDrawerOpen && activeOverlay == null && editingSeekBar == null) {
+                        handleUniversalRotary(1)
+                    } else {
+                        handleUniversalRotary(1)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    if (editingSeekBar != null) handleUniversalRotary(-1)
+                    else handleUniversalRotary(-1)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (editingSeekBar != null) handleUniversalRotary(1)
+                    else handleUniversalRotary(1)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    handleUniversalCenterClick()
+                    return true
+                }
+            }
         }
         if (drawerOpen) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> { moveDrawerSelection(-1); return true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { moveDrawerSelection(1); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (playlistStage == 2) {
+                        if (drawerZone == 0) { drawerZone = 1; sideBtnIdx = 0 }
+                        else if (drawerZone == 2) { botBtnIdx = (botBtnIdx + 1) % 3 }
+                        updateDrawerFocusVisuals()
+                        playlistAdapter?.notifyDataSetChanged()
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    handleLeftActionOnPlaylist()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { executeDrawerSelection(); return true }
+            }
+        }
+        val centerPlay = prefs.getBoolean("idrive_center_play", false)
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> { openPhoneBtOverlay(); return true }
+            KeyEvent.KEYCODE_DPAD_DOWN -> { launchIndependentScreensaver(); return true }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> { prefs.edit().putBoolean("navi_was_active", true).apply(); launchConfiguredNavi(ctx, prefs) { openNaviPicker() }; return true }
+            KeyEvent.KEYCODE_DPAD_LEFT -> { advancePlaylistStage(); return true }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (centerPlay) {
+                    if (btAudioActive) triggerBtAudioCommand(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) else musicEngine.togglePlay()
+                } else toggleSaverPause()
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_NEXT -> { if (isLong) musicEngine.seekBy(5000) else musicEngine.next(); return true }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (isLong) musicEngine.seekBy(-5000) else musicEngine.prev(); return true }
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { musicEngine.seekBy(5000); return true }
+            KeyEvent.KEYCODE_MEDIA_REWIND -> { musicEngine.seekBy(-5000); return true }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { musicEngine.togglePlay(); return true }
+        }
+        return false
+    }
+
             when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP -> { moveDrawerSelection(-1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { moveDrawerSelection(1); return true }
