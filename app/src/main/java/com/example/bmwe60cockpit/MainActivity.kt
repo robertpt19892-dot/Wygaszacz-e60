@@ -1,4 +1,5 @@
 package com.example.bmwe60cockpit
+
 import android.Manifest
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -25,6 +26,7 @@ class MediaButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (!ActiveCockpitBridge.isForeground) return
         if (intent.action == Intent.ACTION_MEDIA_BUTTON) {
+            @Suppress("DEPRECATION")
             val ke = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
             if (ke != null && ke.action == KeyEvent.ACTION_DOWN) {
                 ActiveCockpitBridge.currentManager?.handleHardwareKey(ke.keyCode, ke)
@@ -35,16 +37,33 @@ class MediaButtonReceiver : BroadcastReceiver() {
 }
 
 class MainActivity : AppCompatActivity() {
-    private var manager: CockpitManager? = null; private var pendingSlot = 0; private var firstStart = true
+    private var manager: CockpitManager? = null
+    private var pendingSlot = 0
+    private var firstStart = true
+    private var dynMediaRcv: MediaButtonReceiver? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Thread.setDefaultUncaughtExceptionHandler { _, e -> getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit().putString("last_crash", e.stackTraceToString().take(800)).apply() }
+        Thread.setDefaultUncaughtExceptionHandler { _, e ->
+            getSharedPreferences("e60_cockpit_cfg", Context.MODE_PRIVATE).edit()
+                .putString("last_crash", e.stackTraceToString().take(800)).apply()
+        }
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         if (Build.VERSION.SDK_INT >= 23) {
             try {
-                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.SEND_SMS, Manifest.permission.READ_EXTERNAL_STORAGE, "android.permission.READ_MEDIA_AUDIO"), 3001)
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.READ_CONTACTS,
+                        Manifest.permission.CALL_PHONE,
+                        Manifest.permission.READ_PHONE_STATE,
+                        Manifest.permission.SEND_SMS,
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        "android.permission.READ_MEDIA_AUDIO"
+                    ), 3001
+                )
             } catch (_: Throwable) {}
         }
         manager = CockpitManager(this, isScreensaver = false) { slot ->
@@ -60,7 +79,9 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "Brak silnika mowy offline w systemie", Toast.LENGTH_SHORT).show()
                 }
             } else if (slot == 30 && Build.VERSION.SDK_INT >= 21) {
-                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply { addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }, 2002)
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                }, 2002)
             } else {
                 startActivityForResult(Intent.createChooser(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, "Wybierz zdjęcie"), 2001)
             }
@@ -77,25 +98,53 @@ class MainActivity : AppCompatActivity() {
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleVoiceIntent(intent) }
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent?.hasCategory(Intent.CATEGORY_HOME) == true && ActiveCockpitBridge.isForeground) {
+            manager?.handleHardwareKey(KeyEvent.KEYCODE_MENU, null)
+            return
+        }
+        handleVoiceIntent(intent)
+    }
+
     private fun handleVoiceIntent(i: Intent?) {
         val act = i?.action ?: return
         if (act.contains("VOICE", true) || act.contains("ASSIST", true) || act.contains("SEARCH", true)) {
             manager?.rootLayout?.postDelayed({ manager?.startVoiceCommand() }, 200)
         }
     }
-    override fun onPause() { ActiveCockpitBridge.isForeground = false; manager?.saveStateOnPause(); super.onPause() }
-    override fun onStop() { ActiveCockpitBridge.isForeground = false; manager?.onAppStopped(); super.onStop() }
+
+    override fun onPause() {
+        ActiveCockpitBridge.isForeground = false
+        try { dynMediaRcv?.let { unregisterReceiver(it) }; dynMediaRcv = null } catch (_: Throwable) {}
+        manager?.saveStateOnPause()
+        super.onPause()
+    }
+
+    override fun onStop() {
+        ActiveCockpitBridge.isForeground = false
+        manager?.onAppStopped()
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         ActiveCockpitBridge.isForeground = true
         ActiveCockpitBridge.currentManager = manager
+        try {
+            val r = MediaButtonReceiver()
+            val f = IntentFilter(Intent.ACTION_MEDIA_BUTTON).apply { priority = 2147483647 }
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_EXPORTED) else registerReceiver(r, f)
+            dynMediaRcv = r
+        } catch (_: Throwable) {}
         manager?.onAppResumed()
         manager?.rootLayout?.requestFocus()
         updateScreenOnFlag()
         if (!firstStart) manager?.triggerBootSplash()
         firstStart = false
     }
+
     override fun onUserInteraction() {
         super.onUserInteraction()
         manager?.notifyUserActivity()
@@ -131,9 +180,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { manager?.handleHardwareKey(KeyEvent.KEYCODE_BACK, null) }
-    override fun onDestroy() { if (ActiveCockpitBridge.currentManager == manager) ActiveCockpitBridge.currentManager = null; manager?.destroy(); super.onDestroy() }
+    override fun onBackPressed() {
+        manager?.handleHardwareKey(KeyEvent.KEYCODE_BACK, null)
+    }
+
+    override fun onDestroy() {
+        if (ActiveCockpitBridge.currentManager == manager) ActiveCockpitBridge.currentManager = null
+        manager?.destroy()
+        super.onDestroy()
+    }
 }
 
 class ScreensaverActivity : AppCompatActivity() {
@@ -167,7 +224,9 @@ class E60DreamService : DreamService() {
     private var manager: CockpitManager? = null
     private var closeRcv: BroadcastReceiver? = null
     override fun onAttachedToWindow() {
-        super.onAttachedToWindow(); isInteractive = true; isFullscreen = true
+        super.onAttachedToWindow()
+        isInteractive = true
+        isFullscreen = true
         manager = CockpitManager(this, isScreensaver = true)
         setContentView(manager!!.rootLayout)
         closeRcv = object : BroadcastReceiver() {
@@ -181,7 +240,8 @@ class E60DreamService : DreamService() {
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean { finish(); return true }
     override fun onDetachedFromWindow() {
         try { closeRcv?.let { unregisterReceiver(it) } } catch (_: Throwable) {}
-        manager?.destroy(); super.onDetachedFromWindow()
+        manager?.destroy()
+        super.onDetachedFromWindow()
     }
 }
 
